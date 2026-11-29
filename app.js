@@ -1893,7 +1893,7 @@ const DICT = {
     shopNameEffectNames:{'nameeffect-lueur':'Moonlight glow','nameeffect-blink':'Twinkling chalk','nameeffect-pulse':'Highlighter stroke','nameeffect-gradient':'Scrolling felt pens','nameeffect-sparks':'Chalk stars','nameeffect-glitch':'Eraser swipe','nameeffect-rainbow':'Coloured pencils','nameeffect-flammes':'Red ink','nameeffect-glace':'Blue chalk','nameeffect-or':'Gold leaf'},
     shopTitlesTitle:'🏷️ Titles',
     shopTitleNames:{'title-zangbeto':'Zangbeto Hunter','title-tactician':'Tactician','title-strategist':'The Strategist','title-quizmaster':'Quiz Master','title-snakeking':'Snake King','title-unbeaten':'Undefeated','title-champion':'Champion','title-legend':'Living Legend','title-sage':'The Wise','title-wordking':'Word King','title-unstoppable':'Unstoppable','title-generous':'The Generous','title-brain':'Big Brain','title-globetrotter':'Globetrotter','title-live-champion':'Libero Champion','title-live-champion2':'Golden Libero','title-live-vice2':'Silver Libero','title-live-podium2':'Bronze Libero','title-live-remontada':'The Comeback','title-live-eclair':'Cool Head','title-live-vice':'Runner-up','title-live-podium':'Podium','title-live-finalist':'Finalist','title-live-semi':'Semifinalist','title-live-complet':'Ironman'},
-    honorTitleNames:{'honor-rank1-global':'#1 Global','honor-creator':'Creator'},
+    honorTitleNames:{'honor-rank1-global':'#1 Global','honor-weekly-champ':'Champion of the week','honor-creator':'Creator'},
     shopHonoraryBadge:'🏆 Honorary',
     shopHonoraryOwned:'Earned',
     shopHonoraryNote:'Reach #1 on the global leaderboard to earn this title.',
@@ -2186,7 +2186,6 @@ const DICT = {
         { icon:'💥', title:'Click Particles', desc:"Replace the particles shown when you click buttons and cards on the site. Examples: Bubbles 🫧, Confetti 🎊, Firework 🎆. Rarity: Common to Epic." },
         { icon:'🌈', title:'Emoji Packs', desc:"Replace the emoji set in the animated emoji rain on the first page load. Examples: Party Pack 🎉, Gaming Pack 🎮, Cosmos Pack 🌌. Rarity: Common to Rare." },
         { icon:'🏆', title:'Victory Banners', desc:"Customize the style and animation of the end-of-game banner (win screen). Shown at the result screen of classic games and quizzes. Examples: Neon Triumph, Champion Flames, Coronation. Rarity: Epic to Legendary." },
-        { icon:'🔊', title:'Sound Packs', desc:"Replace some site sounds (purchase, win, click, Libs counter change) with a themed audio set. Packs respect your sound preference (⚙️ → Sound). Examples: Retro Arcade, Crystal, Epic. Rarity: Rare to Epic." },
         { icon:'😎', title:'Emotes', desc:"<strong>20 quick reactions</strong> to send in the chat of classic multiplayer games, including <strong>3 free for everyone</strong> (👋 Hello, 👍 GG, 😢 Sniff). Manage them from the <strong>Profile tab → Emotes card</strong>: you can <strong>equip up to 5</strong>, shown in the in-game reaction bar. The rest are <strong>bought directly in this Emotes card</strong> (10 to 100 ⚡): emotes are not sold in the object shop." },
         { icon:'🎓', title:'Tutorial', desc:"On your first visit, a guide appears automatically to walk you through each feature screen by screen. Once a step has been seen, it won't show again. To restart from the beginning, clear your browser cache (localStorage)." },
       ],
@@ -2492,6 +2491,7 @@ window._arcade = (() => {
 function applyLang() {
   try { window._hkApply?.(); window._bingoApply?.(); window._qrApply?.(); window._wkApply?.(); } catch {}
   const d = t();
+  document.querySelectorAll('[data-sp-label]').forEach(el => { const v = d[el.dataset.spLabel]; if (v) el.textContent = v; });
   document.documentElement.lang = currentLang;
   document.title = d.siteTitle;
   const pmt = $('profile-modal-title'); if (pmt) pmt.textContent = d.profileTitle;
@@ -7158,11 +7158,26 @@ socket.on('server-announcement', ({ id, msgFr, msgEn } = {}) => {
   if (dismissed.includes(id)) return;
   const overlay = $('overlay-announcement');
   if (!overlay) return;
-  const msgEl = $('announcement-msg');
-  if (msgEl) msgEl.innerHTML = currentLang === 'fr' ? msgFr : msgEn;
-  overlay.dataset.announcementId = id;
-  overlay.classList.remove('hidden');
+  _quandCalmeAccueil('annonce', () => {
+    const msgEl = $('announcement-msg');
+    if (msgEl) msgEl.innerHTML = currentLang === 'fr' ? msgFr : msgEn;
+    overlay.dataset.announcementId = id;
+    overlay.classList.remove('hidden');
+  });
 });
+
+// Une fenetre spontanee attend que le joueur soit sur l'accueil, sans autre fenetre ouverte.
+const _attentes = {};
+function _accueilCalme() {
+  const s = document.querySelector('.screen.active');
+  return !!s && (s.id === 'screen-landing' || s.id === 'screen-home') && !document.getElementById('boot')
+    && !['overlay-welcome', 'overlay-onboard', 'overlay-account', 'overlay-pfp', 'overlay-portrait', 'overlay-announcement', 'overlay-joinname'].some(i => { const o = document.getElementById(i); return o && !o.classList.contains('hidden'); });
+}
+function _quandCalmeAccueil(cle, fn) {
+  clearTimeout(_attentes[cle]);
+  if (_accueilCalme()) return fn();
+  _attentes[cle] = setTimeout(() => _quandCalmeAccueil(cle, fn), 2000);
+}
 
 // ── Libs : handlers socket ────────────────────────────────────────────────────
 socket.on('libs-update', ({ name: serverName, refCode, referrals, xp, level, iq, iqUnlocked, iqQuizDone, wheelDone, vipUntil, balance, pendingBoostHint, delta, nextAt, ownedCosmetics: newOwned, equippedCosmetic: newEquipped, equippedFont: newFont, equippedBubble: newBubble, equippedBackground: newBg, equippedNameEffect: newNameEffect, equippedTitle: newTitle, equippedCursorSnake: newCursorSnake, equippedAvatar: newAvatar, equippedP4Token: newP4Token, equippedTtt: newTtt, equippedChess: newChess, equippedSnakeSkin: newSnakeSkin, equippedClickFx: newClickFx, equippedEmojiPack: newEmojiPack, equippedVictoryBan: newVictoryBan, equippedSoundPack: newSoundPack, equippedUnoSkin: newUnoSkin, equippedFlagFrame: newFlagFrame, equippedPFrame: newPFrame, hwGift: newHwGift, equippedEmotes: newEmotes, refundCards: newRefundCards, refundCardsNextRefill: newRefillAt, honorTitle: newHonorTitle, pendingHonorModal: newHonorModal, badges: newBadges, onboard: newOnboard, hasAccount: newHasAccount, portrait: newPortrait, pushOn, pushPaused } = {}) => {
@@ -16353,13 +16368,13 @@ try { restoreSoloTrivia(); } catch (e) { clearTriviaSession(); }
     let shown = false; try { shown = sessionStorage.getItem('libero_pfp_rem') === '1'; } catch {}
     if (shown || !ov) return;
     { let sc = 'home'; try { sc = sessionStorage.getItem('libero_screen') || 'home'; } catch {} if (!['home', 'landing'].includes(sc)) return; }
-    try { sessionStorage.setItem('libero_pfp_rem', '1'); } catch {}
-    setTimeout(() => {
+    setTimeout(() => _quandCalmeAccueil('portrait', () => {
       if (myPortrait || !document.getElementById('overlay-portrait')?.classList.contains('hidden')) return;
+      try { if (sessionStorage.getItem('libero_pfp_rem') === '1') return; sessionStorage.setItem('libero_pfp_rem', '1'); } catch {}
       paint();
       const av = document.getElementById('pfp-av'); if (av && window.LiberoPortrait) av.innerHTML = window.LiberoPortrait.blank();
       ov.classList.remove('hidden');
-    }, 4000);
+    }), 4000);
   };
   document.getElementById('pfp-go')?.addEventListener('click', () => { ov.classList.add('hidden'); window._openPortraitEditor?.(); });
   document.getElementById('pfp-later')?.addEventListener('click', () => ov.classList.add('hidden'));

@@ -8,7 +8,7 @@
    - Images, sons, polices, icones : cache a part, garde d'une version a l'autre.
    - Recoit les notifications push (tournoi, defis, annonces). */
 
-const CACHE = 'libero-v240';
+const CACHE = 'libero-v241';
 const MEDIA = 'libero-media-v1';
 const SHELL = ['./index.html', './style.css', './cahier.css', './weekend.css?v=4', './app.js', './weekend.js?v=1', './portrait.js', './onb-quick.js', './config.js', './wordle-words.js', './libe-faq.js', './flags-data.js', './icons3d.js',
   './vendor/socket.io.min.js', './manifest.json', './assets/icon-192.png', './assets/logo-full.svg?v=2', './assets/logo-icon.svg'];

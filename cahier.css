@@ -3958,3 +3958,42 @@ body:has(.screen.game-screen.active) .live-pill { display: none !important; }
 :root:root:not(.light) .lb-top1 .lb-d { color: #f3f6ef; }
 :root:root:not(.light) .lb-top1 .lb-name .lb-nm { text-shadow: 0 1px 0 rgba(0,0,0,.35); }
 :root:root:not(.light) .fh-lb-pin .lb-w { color: #e4ffec; }
+
+/* v241 Corrections relevees par l'audit */
+/* Idees : l'etat vide est ecrit a la craie (il etait en encre sombre sur le tableau en theme clair), et le tableau ne deborde plus */
+:root:root #screen-ideas .ideas-status .feed-status-text, :root:root #screen-ideas .ideas-status .feed-status-icon { color: #eef1ea; }
+@media (max-width: 520px) { :root:root #screen-ideas .ideas-wrap { box-sizing: border-box; width: calc(100% - 12px); } }
+/* Accueil sur ordinateur : les bandeaux (quiz en direct, events) sont sous le titre, plus sous les mentions legales */
+@media (min-width: 1024px) {
+  :root:root #screen-landing.active { grid-template-areas: none; }
+  :root:root #screen-landing > * { order: -1; grid-column: 1 / -1; }
+  :root:root #screen-landing > .landing-head { order: -2; grid-area: auto; grid-column: 1 / -1; }
+  :root:root #screen-landing > .landing-grid { order: 0; grid-area: auto; grid-column: 1; }
+  :root:root #screen-landing > .global-lb-card { order: 0; grid-area: auto; grid-column: 2; }
+  :root:root #screen-landing > .landing-footer { order: 1; grid-area: auto; grid-column: 1 / -1; }
+}
+/* La pastille du quiz en direct ne recouvre plus les touches du Mot ni les cartes */
+body:has(#screen-wordle.active) .live-pill, body:has(#screen-uno.active) .live-pill, body:has(#screen-undercover.active) .live-pill { display: none !important; }
+/* Plateaux sur ordinateur peu haut : tout tient sans defiler */
+@media (min-width: 1024px) and (min-height: 501px) {
+  :root { --chess-cell: clamp(40px, calc((100dvh - 240px) / 8), 72px); }
+  .ck-board { --ck-cell: clamp(40px, calc((100dvh - 200px) / 8), 72px); }
+  .ck-board.ck-10 { --ck-cell: clamp(32px, calc((100dvh - 200px) / 10), 60px); }
+  :root:root #screen-game .ldo-wrap { width: min(100%, 560px, max(340px, calc(100dvh - 300px))); }
+}
+/* Petit telephone debout : le de du Ludo reste visible */
+@media (orientation: portrait) and (max-width: 599px) and (max-height: 700px) {
+  :root:root #screen-game .ldo-wrap { width: min(100%, max(270px, calc(100dvh - 350px))); }
+}
+/* Telephone en paysage : le plateau commence en haut, l'etat de la partie passe a droite */
+@media (orientation: landscape) and (max-height: 500px) {
+  :root { --chess-cell: clamp(26px, calc((100dvh - 84px) / 8), 46px); --cell: clamp(28px, calc((100dvh - 90px) / 7), 46px); --ttt-cell: clamp(54px, calc((100dvh - 60px) / 3), 110px); }
+  .ck-board { --ck-cell: clamp(26px, calc((100dvh - 70px) / 8), 46px); }
+  .ck-board.ck-10 { --ck-cell: clamp(22px, calc((100dvh - 66px) / 10), 46px); }
+  :root:root #screen-game:not(.ludo-game) > .game-header { grid-column: 2; grid-row: 1; }
+  :root:root #screen-game:not(.ludo-game) > #board-area { grid-column: 1; grid-row: 1 / span 8; }
+  :root:root #screen-game.ludo-game .ldo-wrap { grid-template-columns: min(calc(100dvh - 100px), 52vw) minmax(0, 1fr); box-sizing: border-box; }
+  :root:root #screen-game.ludo-game .ldo-wrap > * { min-width: 0; }
+  :root:root #screen-game.ludo-game #ludo-roll { width: 100%; max-width: 100%; box-sizing: border-box; }
+  body:has(#screen-game.active) #btn-help { display: none; }
+}

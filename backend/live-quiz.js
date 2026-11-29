@@ -73,10 +73,13 @@ module.exports = function createLive(ctx) {
     const prev = state.done[cfg.sessions[i - 1].id];
     return !!(prev && prev.qualified.includes(pid));
   }
+  // Trois heures apres l'heure prevue, une session que personne n'a jouee est consideree comme annulee.
+  const EXPIRE_MS = 3 * 3600_000;
+  const expired = s => !state.done[s.id] && !(run && run.sid === s.id && run.status !== 'lobby') && Date.now() > startMs(s) + EXPIRE_MS;
   function status(s) {
     const d = state.done[s.id];
     if (d) return 'done';
-    if (s.cancelled) return 'cancelled';
+    if (s.cancelled || expired(s)) return 'cancelled';
     if (run && run.sid === s.id) return run.status === 'lobby' ? 'lobby' : 'live';
     const i = idx(s.id);
     if (i > 0 && !state.done[cfg.sessions[i - 1].id]) return 'scheduled';
@@ -152,7 +155,10 @@ module.exports = function createLive(ctx) {
   }
   function begin(r) {
     if (r.status !== 'lobby') return;
-    if (!r.players.size) { r.startAt = Date.now() + 120000; return; } // personne : on reporte plutot que de jouer a vide
+    if (!r.players.size) {                                             // personne : on reporte plutot que de jouer a vide
+      if (!r.test && r === run && Date.now() > startMs(r.s) + EXPIRE_MS) { run = null; phase(); } else r.startAt = Date.now() + 120000;
+      return;
+    }
     if (!r.drawn) doDraw(r);
     r.questions = buildQuestions(r);
     r.status = 'question'; r.cur = -1;
@@ -354,7 +360,7 @@ module.exports = function createLive(ctx) {
       else if (!run) {
         for (const s of cfg.sessions) {
           const i = idx(s.id);
-          if (state.done[s.id] || s.cancelled) continue;
+          if (state.done[s.id] || s.cancelled || expired(s)) continue;
           if (i > 0 && !state.done[cfg.sessions[i - 1].id]) break;
           if (Date.now() >= startMs(s) - cfg.lobbyMin * 60000) openLobby(s);
           break;
