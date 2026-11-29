@@ -409,7 +409,14 @@ try {
     function preload() {
       const ctx = ac();
       if (!ctx || !sfxSupported) return;
-      for (const [name, src] of Object.entries(SFX_FILES)) {
+      if (window.__netLent) return;          // connexion faible : chaque son se charge au premier usage (voir play)
+      for (const name of Object.keys(SFX_FILES)) charger(name);
+    }
+    const enCours = new Set();
+    function charger(name) {
+      const src = SFX_FILES[name], ctx = ac();
+      if (!src || !ctx || enCours.has(name)) return;
+      enCours.add(name);
         (async () => {
           try {
             const res = await fetch(src);
@@ -422,9 +429,8 @@ try {
               if (p && p.then) p.then(b => { if (!done) { done = true; resolve(b); } }, e => { if (!done) { done = true; reject(e); } });
             });
             buffers[name] = buf;
-          } catch { unavailable.add(name); warn('son illisible: ' + src.split('/').pop()); }
+          } catch { if (!window.__netLent) unavailable.add(name); else enCours.delete(name); warn('son illisible: ' + src.split('/').pop()); }
         })();
-      }
     }
 
     function play(name) {
@@ -433,7 +439,7 @@ try {
         if (unavailable.has(name)) return;
         const buf = buffers[name];
         const ctx = actx;
-        if (!buf || !ctx) return;               // pas encore decode : on ignore (jamais d'attente)
+        if (!buf || !ctx) { if (window.__netLent) charger(name); return; } // pas encore decode : on ignore (jamais d'attente)
         if (ctx.state === 'suspended') { try { ctx.resume(); } catch {} }
         const src = ctx.createBufferSource();
         const g = ctx.createGain();

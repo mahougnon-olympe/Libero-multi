@@ -1,51 +1,78 @@
 /* Service worker de Libero's Multi.
-   - Reseau d'abord, MAIS avec un delai : si le reseau ne repond pas en 2,5 s on
-     sert la copie gardee et le telechargement continue en arriere-plan (il
-     rafraichit le cache pour la prochaine fois). Avant, le service worker
-     attendait le reseau sans limite : sur une connexion qui traine sans echouer,
-     le cache ne servait jamais et la page « ne revenait pas ».
+   Objectif : le site doit s'ouvrir meme avec une connexion tres mauvaise.
+   - Code (HTML, JS, CSS) : servi depuis le cache de la version, tout de suite.
+     Une nouvelle version s'installe en arriere-plan et sert a l'ouverture suivante.
+     L'installation est « tout ou rien » : si un fichier manque (reseau coupe), on
+     garde l'ancienne version complete au lieu de se retrouver sans rien.
+     Consequence : TOUJOURS bumper CACHE a chaque deploiement.
+   - Images, sons, polices, icones : cache a part, garde d'une version a l'autre.
    - Recoit les notifications push (tournoi, defis, annonces). */
 
-const CACHE = 'libero-v239';
-const SHELL = ['./', './index.html', './style.css', './cahier.css', './app.js', './portrait.js', './onb-quick.js', './config.js', './wordle-words.js', './libe-faq.js', './flags-data.js', './icons3d.js',
-  './vendor/socket.io.min.js', './manifest.json', './assets/icon-192.png', './assets/logo-full.svg', './assets/logo-icon.svg'];
-const DELAI_RESEAU_MS = 2500;
+const CACHE = 'libero-v240';
+const MEDIA = 'libero-media-v1';
+const SHELL = ['./index.html', './style.css', './cahier.css', './weekend.css?v=4', './app.js', './weekend.js?v=1', './portrait.js', './onb-quick.js', './config.js', './wordle-words.js', './libe-faq.js', './flags-data.js', './icons3d.js',
+  './vendor/socket.io.min.js', './manifest.json', './assets/icon-192.png', './assets/logo-full.svg?v=2', './assets/logo-icon.svg'];
+const POLICES = ['fonts.googleapis.com', 'fonts.gstatic.com', 'esm.sh'];
+// En local, on veut toujours voir les derniers fichiers : le reseau passe d'abord.
+const LOCAL = ['localhost', '127.0.0.1'].includes(self.location.hostname);
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).catch(() => {}));
-  self.skipWaiting();
+  // Pas de .catch ici : un echec doit faire echouer l'installation (l'ancienne version reste en place).
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
   e.waitUntil(
-    caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+    caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== MEDIA).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
 
-self.addEventListener('fetch', (e) => {
-  const url = new URL(e.request.url);
-  // Jamais de cache pour l'API/socket (autre origine), l'admin ni les requetes non GET.
-  if (e.request.method !== 'GET' || url.origin !== location.origin || url.pathname.startsWith('/stats')) return;
-
-  const reseau = fetch(e.request).then(res => {
-    if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {}); }
+// Va chercher sur le reseau et garde une copie des reponses completes (pas les morceaux 206).
+function reseauEtGarde(e, nom, cle) {
+  return fetch(e.request).then(res => {
+    if (res.status === 200) { const copy = res.clone(); e.waitUntil(caches.open(nom).then(c => c.put(cle || e.request, copy)).catch(() => {})); }
     return res;
   });
-  reseau.catch(() => {}); // evite un « unhandled rejection » si on a servi le cache entre-temps
-  const secours = () => caches.match(e.request).then(m => m || (e.request.mode === 'navigate' ? caches.match('./index.html') : undefined));
+}
+// La copie gardee d'abord, et on la rafraichit en arriere-plan.
+function cacheEtRafraichit(e) {
+  return caches.open(MEDIA).then(c => c.match(e.request)).then(m => {
+    const r = reseauEtGarde(e, MEDIA);
+    if (!m) return r;
+    e.waitUntil(r.catch(() => {}));
+    return m;
+  });
+}
+const copieDeVersion = (cle) => caches.open(CACHE).then(c => c.match(cle));
 
-  e.respondWith(
-    caches.match(e.request).then(enCache => {
-      // Rien en cache (premiere visite) : on attend le reseau, il n'y a pas d'alternative.
-      if (!enCache && e.request.mode !== 'navigate') return reseau.catch(() => secours()).then(r => r || Response.error());
-      const delai = new Promise(res => setTimeout(() => res('delai'), DELAI_RESEAU_MS));
-      return Promise.race([reseau, delai]).then(r => (r === 'delai' ? (enCache || reseau) : r))
-        .catch(() => secours().then(r => r || Response.error()));
-    })
-  );
-  // La requete reseau continue meme si on a servi le cache : le cache sera frais la prochaine fois.
-  e.waitUntil(reseau.catch(() => {}));
+self.addEventListener('fetch', (e) => {
+  const req = e.request, url = new URL(req.url);
+  // Jamais de cache pour les requetes non GET, les morceaux de fichiers (audio) et l'admin.
+  if (req.method !== 'GET' || req.headers.has('range')) return;
+  if (url.origin !== location.origin) {
+    if (POLICES.includes(url.hostname)) e.respondWith(cacheEtRafraichit(e));
+    return;                                   // l'API et le socket (autre origine) ne sont jamais gardes
+  }
+  if (url.pathname.startsWith('/stats') || url.pathname.startsWith('/backend')) return;
+
+  if (/\/(assets|sounds)\//.test(url.pathname)) {
+    e.respondWith(copieDeVersion(req).then(m => m || cacheEtRafraichit(e)));
+    return;
+  }
+
+  // La page du jeu (avec ou sans ?join=CODE) : toujours la meme copie, celle de la version.
+  const accueil = req.mode === 'navigate' && /\/(index\.html)?$/.test(url.pathname);
+  const cle = accueil ? './index.html' : req;
+  if (LOCAL) {
+    e.respondWith(reseauEtGarde(e, CACHE, cle).catch(() => copieDeVersion(cle).then(m => m || Response.error())));
+    return;
+  }
+  if (req.mode === 'navigate' && !accueil) {  // autres pages (mentions legales) : reseau, puis copie
+    e.respondWith(reseauEtGarde(e, CACHE).catch(() => copieDeVersion(req).then(m => m || copieDeVersion('./index.html'))));
+    return;
+  }
+  e.respondWith(copieDeVersion(cle).then(m => m || reseauEtGarde(e, CACHE, cle)));
 });
 
 // ── Notifications push ────────────────────────────────────────────────────────

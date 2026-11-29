@@ -24,6 +24,13 @@
   <!-- Le serveur de jeu : on ouvre la connexion (DNS + TLS) pendant que la page charge. -->
   <link rel="preconnect" href="https://libero-multi.onrender.com" crossorigin />
   <script>
+    // Connexion faible ou « economiseur de donnees » : on saute tout ce qui n'est pas indispensable pour jouer.
+    (function(){var c=navigator.connection;window.__netLent=!!(c&&(c.saveData||/2g|3g/.test(c.effectiveType||'')||(c.downlink&&c.downlink<1.5)));
+      if(window.__netLent)document.documentElement.classList.add('net-lent');})();
+  </script>
+  <!-- Le gros du jeu est demande des le debut de la page. -->
+  <link rel="preload" href="app.js" as="script" fetchpriority="high" />
+  <script>
     // Theme avant le premier pixel (meme regle que app.js) : l'ecran de demarrage
     // est deja une ardoise ou une page de cahier, jamais un flash de la mauvaise couleur.
     (function(){try{var m=localStorage.getItem('themeMode'),h=new Date().getHours();
@@ -34,6 +41,9 @@
        il doit s'afficher au premier pixel. Un morpion se dessine a la craie
        (theme sombre) ou a l'encre sur une page Seyes (theme clair). */
     html, body { margin: 0; background: #1f2a26; }
+    html:not(.css-ok) .screen:not(.active), html:not(.css-ok) .hidden { display: none; }
+    /* Les photos de l'accueil attendent que le jeu soit pret. */
+    html:not(.app-ok) .lc-pic::after { background-image: none !important; }
     html.light, html.light body { background: #fdfdf9; }
     #boot {
       /* Dimensions prises sur le viewport, et non « inset: 0 » : tant que
@@ -112,10 +122,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <!-- Typographie de l'interface (Space Grotesk pour les titres, Karla pour le
        texte) : chargee avant les polices cosmetiques, qui restent des articles. -->
-  <link media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Karla:wght@400;600;700&family=Archivo:wght@400;600;700;800&family=Archivo+Black&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
-  <!-- Polices cosmetiques : chargees sans bloquer le rendu (media=print puis all).
-       Elles n'habillent que des pseudos achetes, l'interface n'en depend pas. -->
-  <link media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Rajdhani:wght@700&family=Chakra+Petch:wght@700&family=Audiowide&family=Exo+2:wght@700&family=Bungee&family=Black+Ops+One&family=Russo+One&family=Press+Start+2P&family=VT323&family=Share+Tech+Mono&family=Major+Mono+Display&family=Cinzel:wght@700&family=Tektur:wght@700&family=Pacifico&family=Lobster&family=Fredoka:wght@700&family=Monoton&display=swap" rel="stylesheet">
+  <script>
+    // Polices : tout de suite sur une bonne connexion, apres le jeu sur une connexion faible.
+    (function(){var u=['https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Karla:wght@400;600;700&family=Archivo:wght@400;600;700;800&family=Archivo+Black&family=Caveat:wght@600;700&display=swap',
+      'https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Rajdhani:wght@700&family=Chakra+Petch:wght@700&family=Audiowide&family=Exo+2:wght@700&family=Bungee&family=Black+Ops+One&family=Russo+One&family=Press+Start+2P&family=VT323&family=Share+Tech+Mono&family=Major+Mono+Display&family=Cinzel:wght@700&family=Tektur:wght@700&family=Pacifico&family=Lobster&family=Fredoka:wght@700&family=Monoton&display=swap'];
+      function poser(){u.forEach(function(h){var l=document.createElement('link');l.rel='stylesheet';l.crossOrigin='anonymous';l.href=h;document.head.appendChild(l);});}
+      if(window.__netLent)window.addEventListener('load',poser);else poser();})();
+  </script>
   <link rel="stylesheet" href="style.css" media="print"
         onload="this.media='all'; if (window.__cssPret) window.__cssPret();" />
   <noscript><link rel="stylesheet" href="style.css" /></noscript>
@@ -123,12 +136,12 @@
   <link rel="stylesheet" href="cahier.css" media="print"
         onload="this.media='all'; if (window.__cssPret) window.__cssPret();" />
   <noscript><link rel="stylesheet" href="cahier.css" /></noscript>
-  <link rel="stylesheet" href="weekend.css?v=4" />
+  <link rel="stylesheet" href="weekend.css?v=4" media="print" onload="this.media='all'" />
   <script>(function(){try{var n=Date.now();if(n>=Date.parse('2026-10-28T00:00:00+01:00')&&n<Date.parse('2026-11-02T00:00:00+01:00')&&localStorage.getItem('libero_hw_off')!=='1'){var r=document.documentElement;r.classList.add('hw-boot');if(sessionStorage.getItem('libero_hw_boot'))r.classList.add('hw-seen');else sessionStorage.setItem('libero_hw_boot','1');}}catch(e){}})();</script>
   <script>(function(){var s=sessionStorage.getItem('libero_screen');if(s&&s!=='landing'){document.documentElement.classList.add('restoring');document.documentElement.setAttribute('data-restore',s);}
     // Une partie multijoueur (ou un quiz en salon) est en cours : le serveur doit repondre avant qu'il y ait quoi que ce soit a afficher.
     // On garde donc l'ecran de demarrage, avec un message, plutot que de montrer un plateau vide qui ressemble a un bug.
-    try{document.documentElement.classList.add('ic3d-wait');setTimeout(function(){document.documentElement.classList.remove('ic3d-wait');},7000);}catch(e){}
+    try{if(!window.__netLent){document.documentElement.classList.add('ic3d-wait');setTimeout(function(){document.documentElement.classList.remove('ic3d-wait');},2500);}}catch(e){}
     try{var h=!!sessionStorage.getItem('p4session');var q=sessionStorage.getItem('triviaSession');if(q&&!JSON.parse(q).isSolo)h=true;if(h)document.documentElement.classList.add('boot-hold');}catch(e){}})();</script>
 </head>
 <body>
@@ -161,7 +174,9 @@
   (function () {
     var b = document.getElementById('boot');
     if (!b) return;
-    var t0 = Date.now(), parti = false, pret = false;
+    var t0 = Date.now(), parti = false, pret = false, jeu = false;
+    var en = false; try { en = (localStorage.getItem('lang') || ((navigator.language || '').indexOf('en') === 0 ? 'en' : 'fr')) === 'en'; } catch (e) {}
+    var dire = function (fr, an) { var el = document.getElementById('boot-sub'); if (el) el.textContent = en ? an : fr; };
     var root = document.documentElement, sub = document.getElementById('boot-sub');
     var hold = root.classList.contains('boot-hold');
     // Halloween : 1re ouverture de la session = on laisse la citrouille se sculpter (2,7 s), sinon plancher habituel.
@@ -172,7 +187,7 @@
     var holdMaint = true, dejaFerme = false;
     try { dejaFerme = localStorage.getItem('libero_site_closed') === '1' && !localStorage.getItem('libero_admin_key'); } catch (e) {}
     if (dejaFerme) root.classList.add('site-closed');
-    window.__relacherMaint = function () { holdMaint = false; if (pret && !hold) quitter(); };
+    window.__relacherMaint = function () { holdMaint = false; if (pret && !hold && jeu) quitter(); };
     setTimeout(window.__relacherMaint, dejaFerme ? 15000 : 3500);
     function quitter() {
       if (parti) return;
@@ -182,26 +197,42 @@
         setTimeout(function () { if (b.parentNode) b.parentNode.removeChild(b); }, root.classList.contains('hw-boot') ? 720 : 460);
       }, Math.max(0, (hwFloor) - (Date.now() - t0)));
     }
-    function partir() { pret = true; if (!hold && !holdMaint) quitter(); }
+    function partir() { pret = true; if (!hold && !holdMaint && jeu) quitter(); }
+    // app.js a fini de s'executer : les boutons repondent, on peut montrer le site.
+    window.__appPret = function () {
+      jeu = true; root.classList.add('app-ok'); root.classList.remove('boot-lent');
+      if (!hold && sub) sub.textContent = '';
+      if (pret && !hold && !holdMaint) quitter();   // les styles, eux, sont signales par partir()
+    };
+    // app.js n'a pas pu etre telecharge : on le dit et on propose de reessayer.
+    var echec = false;
+    window.__appEchec = function () {
+      echec = true; root.classList.add('boot-lent');
+      dire('Le chargement a échoué. Vérifie ta connexion, puis réessaie.', 'Loading failed. Check your connection, then try again.');
+      var b2 = document.getElementById('boot-btn'); if (b2) b2.textContent = en ? 'Try again' : 'Réessayer';
+    };
+    setTimeout(function () { if (!jeu && !echec) dire('Connexion lente : le jeu continue de se charger…', 'Slow connection: the game is still loading…'); }, 6000);
+    setTimeout(function () { if (!jeu && !echec) { dire('C\'est plus long que prévu. La prochaine ouverture sera bien plus rapide.', 'This is taking a while. Next time will be much faster.'); root.classList.add('boot-lent'); var b2 = document.getElementById('boot-btn'); if (b2) b2.textContent = en ? 'Try again' : 'Réessayer'; } }, 30000);
     // Appelee par app.js des que le serveur a repondu pour la partie reprise (ou a dit qu'elle n'existe plus).
-    window.__relacherBoot = function () { hold = false; root.classList.remove('boot-hold', 'boot-lent'); if (pret && !holdMaint) quitter(); };
+    window.__relacherBoot = function () { hold = false; root.classList.remove('boot-hold', 'boot-lent'); if (pret && !holdMaint && jeu) quitter(); };
     if (hold && sub) {
-      sub.textContent = 'Retour dans ta partie…';
-      setTimeout(function () { if (hold && sub) sub.textContent = 'Le serveur met un peu de temps à répondre, ta partie est conservée…'; }, 6000);
-      setTimeout(function () { if (hold && sub) { sub.textContent = 'La connexion est lente. Tu peux attendre ou revenir à l\'accueil.'; root.classList.add('boot-lent'); } }, 20000);
-      var bt = document.getElementById('boot-btn');
-      if (bt) bt.addEventListener('click', function () {
-        try { sessionStorage.removeItem('p4session'); sessionStorage.removeItem('triviaSession'); sessionStorage.setItem('libero_screen', 'landing'); } catch (e) {}
-        location.reload();
-      });
+      dire('Retour dans ta partie…', 'Back to your game…');
+      setTimeout(function () { if (hold && jeu) dire('Le serveur met un peu de temps à répondre, ta partie est conservée…', 'The server is slow to answer, your game is kept…'); }, 8000);
+      setTimeout(function () { if (hold && jeu) { dire('La connexion est lente. Tu peux attendre ou revenir à l\'accueil.', 'The connection is slow. Wait or go back home.'); root.classList.add('boot-lent'); var b3 = document.getElementById('boot-btn'); if (b3) b3.textContent = en ? 'Back to home' : 'Revenir à l\'accueil'; } }, 20000);
     }
+    // Un seul bouton : « Reessayer » tant que le jeu n'est pas la, « Revenir a l'accueil » ensuite.
+    document.addEventListener('click', function (ev) {
+      if (!ev.target || ev.target.id !== 'boot-btn') return;
+      if (jeu && hold) { try { sessionStorage.removeItem('p4session'); sessionStorage.removeItem('triviaSession'); sessionStorage.setItem('libero_screen', 'landing'); } catch (e) {} }
+      location.reload();
+    });
     // Declencheur principal : la feuille de style est appliquee, le site est
     // presentable. « load » sert de second filet, et le plafond evite de rester
     // bloque si une ressource ne repond jamais.
     // Deux feuilles (style.css puis cahier.css) : on attend les deux pour ne jamais montrer l'ancien design.
     var feuilles = 2;
-    window.__cssPret = function () { if (--feuilles <= 0) partir(); };
-    window.addEventListener('load', partir);
+    window.__cssPret = function () { if (--feuilles <= 0) { root.classList.add('css-ok'); partir(); } };
+    window.addEventListener('load', function () { root.classList.add('css-ok'); partir(); });
     setTimeout(partir, 15000);
   })();
 </script>
@@ -2120,8 +2151,8 @@
   <script src="portrait.js"></script>
   <script src="onb-quick.js"></script>
   <script src="flags-data.js"></script>
-  <script src="app.js"></script>
-  <script src="weekend.js?v=1"></script>
+  <script src="app.js" fetchpriority="high" onload="window.__appPret&&window.__appPret()" onerror="window.__appEchec&&window.__appEchec()"></script>
+  <script src="weekend.js?v=1" defer></script>
   <!-- Icones en relief : vrai paquet lucide-react en module ES, charge apres
        le reste. Si le CDN ne repond pas, le jeu a trait de UI_ICONS reste. -->
   <script type="module" src="icons3d.js"></script>

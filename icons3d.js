@@ -193,7 +193,8 @@ function quandCalme(fn) {
   setTimeout(() => { attendre.fini = true; }, 25000); // jamais bloque indefiniment
   if (document.readyState === 'complete') attendre(); else window.addEventListener('load', attendre, { once: true });
 }
-quandCalme(() => charger().then(() => {
+if (window.__netLent) document.documentElement.classList.remove('ic3d-wait');
+else quandCalme(() => charger().then(() => {
   peindre3d();
   window._peindre3d = peindre3d;
   /* app.js repeint des icones a chaque rendu dynamique (casier, boutique,
