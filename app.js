@@ -16134,6 +16134,7 @@ socket.on('claim-challenge-result', ({ ok, reward, allDoneBonus } = {}) => {
       const close = () => { wrap.classList.add('pa-out'); setTimeout(() => wrap.remove(), 300); document.removeEventListener('keydown', onKey); };
       const onKey = e => { if (e.key === 'Escape') close(); };
       document.addEventListener('keydown', onKey);
+      window._paClose = close;
       wrap.querySelector('.pa-dim').addEventListener('click', close);
       wrap.querySelector('[data-a="no"]').addEventListener('click', close);
       wrap.querySelector('[data-a="yes"]').addEventListener('click', () => { close(); enable(); });
@@ -16141,6 +16142,9 @@ socket.on('claim-challenge-result', ({ ok, reward, allDoneBonus } = {}) => {
     } catch {}
   };
 })();
+
+// Une nouvelle partie commence (revanche comprise) : les fetes de la partie precedente s'effacent.
+socket.on('game-start', () => { try { window._paClose?.(); window._paClose = null; document.getElementById('lu-show')?.remove(); } catch {} });
 
 // ── Boutique : offre flash ────────────────────────────────────────────────────
 (function initFlashOffer() {
