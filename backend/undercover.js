@@ -267,6 +267,7 @@ module.exports = function createUndercover(ctx) {
         ctx.pushHistory(pid, { game: 'undercover', result: res }, { noXp: gone }); ctx.updateLastActive(pid, p.name);
         if (res === 'win' && !room.solo && !gone) ctx.bumpChallenge(pid, 'gamesWon');
         if (!gone) ctx.xp(pid, room.solo ? (res === 'win' ? 12 : 5) : (res === 'win' ? 25 : 10));
+        if (res === 'win' && !gone && ctx.goalWin) ctx.goalWin(pid, (room.played || []).filter(id => { const q = player(room, id) || (room.left || []).find(x => x.pid === id); return q && !q.bot; }).length);
       } catch {}
     });
     try { ctx.refreshBoards(); } catch {}

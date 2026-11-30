@@ -470,6 +470,7 @@ async function loadData() {
   hk.load(configDocs.find(d => d._id === 'hk_state')?.value);
   bingo.load(configDocs.find(d => d._id === 'bingo_state')?.value);
   weekend.load(configDocs.find(d => d._id === 'wk_state')?.value);
+  commonGoal.load(configDocs.find(d => d._id === 'goal_state')?.value);
   const nextDistDoc = configDocs.find(d => d._id === 'nextDistributionAt');
   if (nextDistDoc) nextDistributionAt = nextDistDoc.value;
   const cbDoc = configDocs.find(d => d._id === 'chess_book');
@@ -1737,6 +1738,7 @@ const ucGame = require('./undercover')({
   bumpDaily: f => bumpDaily(f), updateLeaderboard: (...a) => updateLeaderboard(...a), pushHistory: (...a) => pushHistory(...a),
   updateLastActive: (...a) => updateLastActive(...a), bumpChallenge: (...a) => bumpChallenge(...a),
   xp: (pid, amount) => { const e = libs.get(pid); if (e) awardXp(pid, e, amount); },
+  goalWin: (pid, humans) => commonGoal.win(pid, { game: 'undercover', humans }),
   containsBanned: w => containsBanned(w),
   refreshBoards: () => { io.emit('leaderboard-update', getLeaderboardData()); io.emit('global-leaderboard-update', getGlobalLeaderboardData()); },
 });
@@ -1803,6 +1805,31 @@ const bingo = require('./bingo')({
   },
 });
 const _areFriends = (a, b) => { const e = a && libs.get(a); return !!(e && Array.isArray(e.friends) && e.friends.includes(b)); };
+
+// ── Objectif commun (5 et 6 dec.) : moteur dans common-goal.js ──
+const commonGoal = require('./common-goal')({
+  io, saveConfig, safePlayerId,
+  getEntry: pid => getLibsEntry(pid),
+  emitTo: (pid, ev, d) => _emitToPlayer(pid, ev, d),
+  beninHour: () => _beninDate().getUTCHours(),
+  adminAlert: (t, b) => adminAlert(t, b),
+  logError: (w, e) => logServerError(w, e),
+  pushAll: (fr, en) => {
+    if (!webpush) return 0;
+    let n = 0;
+    for (const pid of pushSubs.keys()) {
+      const e = libs.get(pid); const m = e && e.lang === 'en' ? en : fr;
+      n += sendPush(pid, { title: m[0], body: m[1], url: 'https://libero-multi.vercel.app', tag: 'libero-objectif' });
+    }
+    return n;
+  },
+  credit: (pid, n) => {
+    const e = getLibsEntry(pid); if (!e) return;
+    e.balance = Math.min(MAX_BALANCE, e.balance + n);
+    libs.set(pid, e); dbUpsertLibs(pid, e);
+    _emitToPlayer(pid, 'libs-update', { balance: e.balance, pendingBoostHint: e.pendingBoostHint, delta: n, nextAt: nextDistributionAt });
+  },
+});
 
 // ── Week-end du 28 nov. : Defi du robot difficile + Week-end des duels (moteur dans weekend.js) ──
 const weekend = require('./weekend')({
@@ -3040,6 +3067,9 @@ function finishTriviaGame(code) {
     if (isFlags) bingo.event(s.playerId, { k: 'played', game: 'flags' });
     bumpChallenge(s.playerId, 'triviaGames'); // défi « termine N quiz »
   }
+  // Objectif commun : le ou les premiers d'un quiz a plusieurs.
+  const quizHumans = new Set(scores.map(s => s.playerId).filter(Boolean)).size;
+  if (quizHumans >= 2 && scores[0].score > 0) scores.filter(s => s.score === scores[0].score).forEach(s => commonGoal.win(s.playerId, { game: isFlags ? 'flags' : isMix ? 'mix' : 'trivia', humans: quizHumans }));
   io.emit('trivia-leaderboard-update', getTriviaLeaderboardData());
   io.emit('global-leaderboard-update', getGlobalLeaderboardData());
 
@@ -3413,6 +3443,7 @@ function unoFinish(room) {
     bingo.event(pid, { k: 'played', game: 'uno', won: res === 'win', humans: all.filter(q => { const pl = _unoPlayer(room, q) || (room.left || []).find(x => x.pid === q); return pl && !pl.bot; }).length });
     updateLastActive(pid, p.name);
     if (res === 'win') bumpChallenge(pid, 'gamesWon');
+    if (res === 'win' && !(room.left || []).some(x => x.pid === pid)) commonGoal.win(pid, { game: 'uno', humans: all.filter(q => { const pl = _unoPlayer(room, q) || (room.left || []).find(x => x.pid === q); return pl && !pl.bot; }).length });
   });
   io.emit('leaderboard-update', getLeaderboardData());
   io.emit('global-leaderboard-update', getGlobalLeaderboardData());
@@ -3453,6 +3484,7 @@ io.on('connection', (socket) => {
   hk.attach(socket, allowAction);
   bingo.attach(socket, allowAction);
   weekend.attach(socket);
+  commonGoal.attach(socket);
   ucGame.attach(socket);
   let roomCode      = null;
   let myPlayer      = null;
@@ -3596,6 +3628,8 @@ io.on('connection', (socket) => {
       updateLastActive(pid, nm);
     });
     if (status === 'won') {
+      const w = players.find(p => p.role === winner);
+      if (w && w.id && !w.gone) commonGoal.win(w.id, { game: 'ludo', humans: new Set(players.map(p => p.id || p.name)).size, diff: room.botSeats?.length ? room.botDifficulty : undefined });
       bumpChallenge(room.playerIds?.[winner], 'gamesWon');
       bumpChallenge(room.playerIds?.[winner], 'ludoWins');
     }
@@ -3962,7 +3996,8 @@ io.on('connection', (socket) => {
         pushHistory(room.playerIds?.[loserRole], { game: room.gameType, result: 'loss' });
         { const wp = room.playerIds?.[winner], lp = room.playerIds?.[loserRole], fr = _areFriends(wp, lp);
           bingo.event(wp, { k: 'played', game: room.gameType, won: true, humans: 2, friend: fr });
-          bingo.event(lp, { k: 'played', game: room.gameType, won: false, humans: 2, friend: fr }); }
+          bingo.event(lp, { k: 'played', game: room.gameType, won: false, humans: 2, friend: fr });
+          if (wp && wp !== lp) commonGoal.win(wp, { game: room.gameType, humans: 2 }); }
         bumpChallenge(room.playerIds?.[winner], 'gamesWon');
         if (room.gameType === 'ludo') bumpChallenge(room.playerIds?.[winner], 'ludoWins');
       } else {
@@ -3988,6 +4023,7 @@ io.on('connection', (socket) => {
           pushHistory(room.playerIds?.R, { game: room.gameType, result: humanWon ? 'win' : 'loss', diff: room.botDifficulty });
           bingo.event(room.playerIds?.R, { k: 'played', game: room.gameType, won: humanWon, humans: 1, diff: room.botDifficulty });
           weekend.event(room.playerIds?.R, { k: 'played', game: room.gameType, won: humanWon, humans: 1, diff: room.botDifficulty });
+          if (humanWon) commonGoal.win(room.playerIds?.R, { game: room.gameType, humans: 1, diff: room.botDifficulty });
           if (humanWon) bumpChallenge(room.playerIds?.R, 'gamesWon');
           if (humanWon && room.gameType === 'ludo') bumpChallenge(room.playerIds?.R, 'ludoWins');
         } else {
@@ -7306,6 +7342,14 @@ app.post('/admin/weekend', (req, res) => {
   if (action && action !== 'status') adminAudit('weekend', { action: String(action) });
   res.json(weekend.admin(String(action || 'status')));
 });
+// Objectif commun : suivi (status) et remise a zero. Avec GOAL_TEST=1 (tests locaux seulement) : 'win' injecte une victoire.
+app.post('/admin/goal', (req, res) => {
+  if (!isAdmin(req)) return res.status(401).json({ error: 'Clé invalide.' });
+  const { action, pid, info } = req.body || {};
+  if (action === 'win' && process.env.GOAL_TEST === '1') { commonGoal.win(pid, info || { humans: 2 }); return res.json({ ok: true }); }
+  if (action && action !== 'status') adminAudit('goal', { action: String(action) });
+  res.json(commonGoal.admin(String(action || 'status')));
+});
 app.post('/admin/hacker', (req, res) => {
   if (!isAdmin(req)) return res.status(401).json({ error: 'Clé invalide.' });
   const { action, value } = req.body || {};
@@ -8394,5 +8438,6 @@ async function mergeDuplicateNames() {
   hk.start();
   bingo.start();
   weekend.start();
+  commonGoal.start();
   server.listen(PORT, () => console.log(`Serveur démarré sur le port ${PORT}`));
 })();

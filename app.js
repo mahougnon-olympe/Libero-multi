@@ -2352,24 +2352,21 @@ const EV_CAL = [
     ['c2','dices','Coupe Ludo','Ludo Cup','Tournoi à élimination : salons de 4, le vainqueur passe au tour suivant.','Knockout tournament: rooms of 4, the winner goes to the next round.','2000 Libs et un plateau exclusif','2000 Libs and an exclusive board','Samedi après-midi','Saturday afternoon'],
     ['c3','crown','Problème d\'échecs','Chess puzzle','Une position à résoudre (mat en 2), une seule tentative.','A position to solve (mate in 2), one attempt only.','300 Libs et un tampon « Stratège »','300 Libs and a "Strategist" stamp','Dimanche','Sunday']]],
   ['2026-12-05', [
-    ['c3','robot','Défi du robot difficile','Hard bot challenge','Bats le robot difficile aux échecs, aux dames ou au Puissance 4 : chaque victoire tamponne ta carte de 5 cases.','Beat the hard bot at chess, checkers or Connect 4: each win stamps your 5-box card.','300 Libs à la carte pleine','300 Libs for a full card'],
-    ['c1','swords','Week-end des duels','Duel weekend','Les mises entre amis rapportent un bonus au vainqueur, payé par le site.','Stakes between friends give the winner a bonus, paid by the site.','+20 % sur chaque mise gagnée','+20% on every stake won','Dimanche','Sunday']]],
+    ['c4','target','Objectif commun','Common goal','Tout le site joue pour le même compteur : chaque victoire ajoute un bâton. Paliers à 100, 250 et 500 victoires. Contre le robot, seulement en moyen ou difficile ; Uno et Undercover à deux joueurs au moins.','The whole site plays for one counter: every win adds a stroke. Tiers at 100, 250 and 500 wins. Against the bot, medium or hard only; Uno and Undercover with at least two players.','50, 75 puis 125 Libs (250 au total) dès 3 victoires','50, 75 then 125 Libs (250 in all) from 3 wins']]],
   ['2026-12-12', [
-    ['c4','target','Objectif commun','Common goal','Tout le site joue ensemble pour atteindre 5000 victoires ce week-end.','The whole site plays together to reach 5000 wins this weekend.','250 Libs à tous les participants si c\'est réussi','250 Libs to every player if it works']]],
-  ['2026-12-19', [
     ['c4','sticker','Album d\'autocollants','Sticker album','Chaque partie donne un autocollant parmi 12. Les doubles s\'échangent entre amis.','Every game gives one of 12 stickers. Duplicates can be swapped with friends.','Album complet : un fond d\'écran exclusif','Full album: an exclusive background']]],
-  ['2026-12-26', [
+  ['2026-12-19', [
     ['c3','robot','Revanche du robot','The bot strikes back','Le robot difficile défie tout le monde : le classement compte qui lui résiste le plus longtemps.','The hard bot challenges everyone: the leaderboard counts who holds out the longest.','Titre « Briseur de robot »','"Bot breaker" title'],
     ['c2','book','Chasse au trésor des romans','Novel treasure hunt','Des indices cachés dans les chapitres gratuits mènent à un mot secret.','Clues hidden in the free chapters lead to a secret word.','Un chapitre payant offert et des Libs','A paid chapter for free and Libs','Dimanche','Sunday']]],
-  ['2027-01-02', [
+  ['2026-12-26', [
     ['c5','sun','Saison « Vacances »','"Holidays" season','Quatre week-ends reliés, un passe de saison avec des paliers de récompenses.','Four linked weekends, a season pass with reward tiers.','Cosmétiques de saison','Season cosmetics']]],
-  ['2027-01-09', [
+  ['2027-01-02', [
     ['c5','worm','Snake à plusieurs','Multiplayer Snake','Lancement : plusieurs serpents dans la même arène, le dernier en vie gagne la manche.','Launch: several snakes in the same arena, the last one alive wins the round.','Bonus de survie en Libs','Survival bonus in Libs']]],
-  ['2027-01-16', [
+  ['2027-01-09', [
     ['c5','run','Libero Run en duel','Libero Run duel','Lancement : deux coureurs sur la même piste, le premier qui tombe perd.','Launch: two runners on the same track, the first to fall loses.','500 Libs au 1er du classement des duels','500 Libs for the top of the duel leaderboard']]],
-  ['2027-01-23', [
+  ['2027-01-16', [
     ['c2','flag','Le Grand Quiz Bénin','The Great Benin Quiz','Pour la fête du 10 janvier : seul le thème Bénin rapporte des points d\'event.','For the 10 January holiday: only the Benin theme earns event points.','1000 Libs au 1er et le titre « Fierté du Bénin »','1000 Libs for 1st and the "Pride of Benin" title']]],
-  ['2027-01-30', [
+  ['2027-01-23', [
     ['c5','awale','Lancement de l\'Awalé','Awale launch','Le jeu de graines d\'Afrique de l\'Ouest arrive sur Libero, avec un tournoi d\'ouverture.','The West African seed game arrives on Libero, with an opening tournament.','1000 Libs au champion','1000 Libs for the champion']]],
 ];
 const _EV_DAY = 86_400_000;
@@ -2489,7 +2486,7 @@ window._arcade = (() => {
 })();
 
 function applyLang() {
-  try { window._hkApply?.(); window._bingoApply?.(); window._qrApply?.(); window._wkApply?.(); } catch {}
+  try { window._hkApply?.(); window._bingoApply?.(); window._qrApply?.(); window._wkApply?.(); window._goalApply?.(); } catch {}
   const d = t();
   document.querySelectorAll('[data-sp-label]').forEach(el => { const v = d[el.dataset.spLabel]; if (v) el.textContent = v; });
   document.documentElement.lang = currentLang;
