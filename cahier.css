@@ -3997,3 +3997,23 @@ body:has(#screen-wordle.active) .live-pill, body:has(#screen-uno.active) .live-p
   :root:root #screen-game.ludo-game #ludo-roll { width: 100%; max-width: 100%; box-sizing: border-box; }
   body:has(#screen-game.active) #btn-help { display: none; }
 }
+
+/* v242 En-tete du quiz : le numero de question ne se coupe plus en trois lignes */
+:root:root #screen-trivia-game .tg-q-num { white-space: nowrap; flex: none; }
+:root:root #screen-trivia-game .tg-theme-lbl { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Arcade en paysage telephone : la partie tient sur l'ecran, commandes a cote */
+@media (orientation: landscape) and (max-height: 500px) {
+  :root:root #screen-snake:has(.snake-game-wrap:not(.hidden)) > .btn-back, :root:root #screen-snake:has(.snake-game-wrap:not(.hidden)) > .logo,
+  :root:root #screen-luffy:has(#luffy-game-wrap:not(.hidden)) > .btn-back, :root:root #screen-luffy:has(#luffy-game-wrap:not(.hidden)) > .logo { display: none; }
+  :root:root #screen-snake.active:has(.snake-game-wrap:not(.hidden)), :root:root #screen-luffy.active:has(#luffy-game-wrap:not(.hidden)) { padding-top: 6px; padding-bottom: 6px; justify-content: flex-start; }
+  :root:root #screen-snake #snake-game-wrap:not(.hidden) {
+    display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto 1fr; justify-content: center; align-items: center; column-gap: 24px; row-gap: 8px; width: 100%; max-width: none;
+  }
+  :root:root #screen-snake #snake-game-wrap > .snake-canvas-wrap { grid-column: 1; grid-row: 1 / span 3; }
+  :root:root #screen-snake #snake-game-wrap > * { grid-column: 2; }
+  :root:root #screen-snake #snake-canvas { width: min(calc(100dvh - 24px), 50vw); height: auto; }
+  :root:root #screen-snake .snake-hint { display: none; }
+}
+@media (max-width: 480px) { :root:root #screen-trivia-game .tg-header { display: grid; grid-template-columns: auto auto auto auto minmax(0, 1fr); align-items: center; row-gap: 2px; }
+  :root:root #screen-trivia-game .tg-header > .tg-timer { grid-column: 5; grid-row: 1; justify-self: end; }
+  :root:root #screen-trivia-game .tg-header > .tg-theme-lbl { grid-column: 1 / -1; grid-row: 2; text-align: center; } }
