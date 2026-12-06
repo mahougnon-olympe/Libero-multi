@@ -204,7 +204,9 @@
     fxP.push(...list); if (!fxRaf) fxRaf = requestAnimationFrame(fxLoop);
   }
   /* 1. canons a confettis : deux canons dans les coins du bas, papier qui tourne en tombant */
+  const snd = n => { try { window._sound?.play(n); } catch {} };
   function cannons(n) {
+    snd('xm-pop');
     const cols = ['#ffd23f', '#d23a4f', '#2fa35c', '#4c8dff', '#ff8fb1', '#ffffff'], W = innerWidth, H = innerHeight, list = [];
     for (let i = 0; i < (n || 70); i++) {
       const left = i % 2 === 0, a = (left ? -62 : -118) * Math.PI / 180 + (Math.random() - .5) * .5, v = (H > 600 ? 13 : 10) + Math.random() * 7;
@@ -214,7 +216,7 @@
   }
   /* 2. pluie de Libs : des eclairs tombent, rebondissent, puis volent vers le compteur */
   function rain(libs) {
-    if (!(libs > 0)) return; const W = innerWidth, list = [], n = Math.max(8, Math.min(16, 6 + Math.round(libs / 20)));
+    if (!(libs > 0)) return; snd('xm-rain'); const W = innerWidth, list = [], n = Math.max(8, Math.min(16, 6 + Math.round(libs / 20)));
     for (let i = 0; i < n; i++) list.push({ bolt: 1, x: 30 + Math.random() * (W - 60), y: -20 - i * 30, vx: 0, vy: 0, g: .38, fr: 1, r: (Math.random() - .5) * .8, vr: (Math.random() - .5) * .08, s: .8 + Math.random() * .6, d: 0, bn: 0, life: 70 + i * 4 });
     fxAdd(list); setTimeout(() => { try { window._libsBolts && window._libsBolts(libs); } catch {} }, calm() ? 0 : 1100);
   }
@@ -224,7 +226,7 @@
     const g = $('xm-gifts'); if (!g) return; const n = openCount(), slots = [58, 80, 154, 176, 100, 134, 118, 68], cols = ['#d23a4f', '#4c8dff', '#ffd23f', '#2f9e5b', '#f5f5f0'];
     const show = Math.min(n, slots.length), had = giftN < 0 ? show : Math.min(giftN, show);
     let h = ''; for (let i = 0; i < show; i++) { const x = slots[i], w = 16 - (i % 3) * 2, hh = 12 + (i % 2) * 3, c = cols[i % 5]; h += `<g class="xg${i >= had ? ' drop' : ''}" style="--i:${i - had}" transform="translate(${x},${216 - hh})"><rect width="${w}" height="${hh}" rx="1.5" fill="${c}"/><path d="M${w / 2} 0v${hh}M0 ${hh / 2}h${w}" stroke="#22252b" stroke-width="1.4"/><path d="M${w / 2} 0c-5-5-8-1-4 0M${w / 2} 0c5-5 8-1 4 0" fill="none" stroke="#22252b" stroke-width="1.4"/><rect width="${w}" height="${hh}" rx="1.5" fill="none" stroke="#22252b" stroke-width="1.6"/></g>`; }
-    g.innerHTML = h; giftN = show;
+    g.innerHTML = h; if (show > had) setTimeout(() => snd('xm-gift'), 450); giftN = show;
   }
   /* 4. Libe en bonnet de Noel qui traverse l'ecran en trottinant */
   function libeWalk() {
@@ -276,7 +278,7 @@
         + (r.dup ? `<p class="xm-sh-sub">${tx.dup}</p>` : '');
     }
     box.innerHTML = h + `<button type="button" class="btn btn-primary recovery-reset-btn" id="advent-ok">${tx.sheetBtn}</button>`;
-    ov.classList.remove('hidden'); try { window._sound?.play('success'); } catch {}
+    ov.classList.remove('hidden'); if (r && r.day === 25) snd('xm-env'); else snd('success');
     setTimeout(() => $('advent-ok')?.focus(), 40);
   }
   function closeSheet() { $('overlay-advent')?.classList.add('hidden'); }
@@ -286,7 +288,7 @@
     const wasQueue = queue.length > 0 || summary;
     S = state;
     const el = $('xm-doors') && document.querySelector(`.xd[data-d="${reward.day}"]`);
-    if (reward.day === 25) { render(); } else if (el) { const r = el._at || el.getBoundingClientRect(); el.className = 'xd st-open pop'; el.innerHTML = doorHtml(reward.day).replace(/^<button[^>]*>|<\/button>$/g, ''); sync(); confetti(r.left + r.width / 2, r.top + r.height / 2); if (!queue.length && !summary) cannons(60); }
+    if (reward.day === 25) { render(); } else if (el) { const r = el._at || el.getBoundingClientRect(); snd('xm-door'); el.className = 'xd st-open pop'; el.innerHTML = doorHtml(reward.day).replace(/^<button[^>]*>|<\/button>$/g, ''); sync(); confetti(r.left + r.width / 2, r.top + r.height / 2); if (!queue.length && !summary) cannons(60); }
     else render();
     if (reward.libs && !queue.length) rain(reward.libs);
     drawHome();

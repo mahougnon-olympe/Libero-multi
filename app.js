@@ -366,11 +366,12 @@ try {
       'snake-eat': 'sounds/snake-eat.mp3', 'snake-over': 'sounds/snake-over.mp3',
       'run-jump': 'sounds/run-jump.mp3', 'run-duck': 'sounds/run-duck.mp3', 'run-star': 'sounds/run-star.mp3',
       'run-crash': 'sounds/run-crash.mp3', 'run-record': 'sounds/run-record.mp3',
+      'xm-door': 'sounds/xmas/door.mp3', 'xm-gift': 'sounds/xmas/gift.mp3', 'xm-pop': 'sounds/xmas/pop.mp3', 'xm-rain': 'sounds/xmas/rain.mp3', 'xm-env': 'sounds/xmas/env.mp3',
     };
     // Une musique par ambiance (ElevenLabs) : l'ecran courant choisit la piste.
-    const TRACKS = { main: 'sounds/bg-music.mp3', arcade: 'sounds/arcade-music.mp3', run: 'sounds/run-music.mp3', game: 'sounds/game-music.mp3' };
+    const TRACKS = { get main() { return document.documentElement.classList.contains('xmas') ? 'sounds/xmas/music.mp3' : 'sounds/bg-music.mp3'; }, arcade: 'sounds/arcade-music.mp3', run: 'sounds/run-music.mp3', game: 'sounds/game-music.mp3' };
     let curTrack = 'main';
-    const MUSIC_FILE = TRACKS.main;
+    const MUSIC_FILE = 'sounds/bg-music.mp3';
     const DEF_SFX_VOL = 0.5, DEF_MUSIC_VOL = 0.25;
 
     const LS = {
