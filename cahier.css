@@ -4127,3 +4127,22 @@ html.xmas body::before { animation: xmWash 1.8s linear infinite; }
 html.xmas #screen-landing::after, html.xmas #screen-advent::after { transform-origin: 50% 100%; animation: xmSway 4s ease-in-out infinite; }
 @keyframes xmSway { 0%, 100% { transform: skewX(-1.2deg); } 50% { transform: skewX(1.2deg); } }
 @media (prefers-reduced-motion: reduce) { html.xmas body::before, .xt.full .star, .xt .orn.on.k0, .xt .orn.on.k1, .xt .orn.on.k2, .xt .orn.on.k3, html.xmas #screen-landing::after, html.xmas #screen-advent::after { animation: none !important; } }
+
+/* ══ NOËL : animations de fete (canons, pluie de Libs, cadeaux, Libé, enveloppe, chiffres) ══ */
+.xt .xg { transform-box: fill-box; } .xt .xg.drop { animation: xmGift .7s cubic-bezier(.3,1.5,.5,1) both; animation-delay: calc(var(--i) * .3s + .2s); }
+@keyframes xmGift { 0% { opacity: 0; transform: translateY(-120px) rotate(-30deg); } 20% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+#xm-walk { position: fixed; left: -60px; bottom: 6px; width: 44px; z-index: 9990; pointer-events: none; animation: xmWalk 7s linear both; }
+#xm-walk svg { width: 100%; display: block; transform-origin: 50% 100%; animation: xmBob .42s ease-in-out infinite; }
+@keyframes xmWalk { to { transform: translateX(calc(100vw + 120px)); } } @keyframes xmBob { 50% { transform: translateY(-4px) rotate(3deg); } }
+.xm-sh-env { display: grid; place-items: center; height: 130px; }
+.xm-env2 { width: 120px; height: 84px; position: relative; margin-top: 40px; }
+.xm-env2 .bk { position: absolute; inset: 0; background: var(--card); border: 2.4px solid var(--ink); border-radius: 6px; }
+.xm-env2 .ltr { position: absolute; left: 12px; right: 12px; top: 8px; height: 66px; background: #fffdf5; border: 2px solid var(--ink); border-radius: 4px; color: #22252b; font: 700 15px var(--font-hand, Caveat, cursive); display: grid; place-items: center; text-align: center; line-height: 1; padding: 4px; animation: xmLtr 1s cubic-bezier(.3,1.2,.5,1) .5s both; }
+.xm-env2 .fr2 { position: absolute; inset: 0; z-index: 2; background: linear-gradient(135deg, transparent 49%, var(--ink) 50%, transparent 52%), linear-gradient(225deg, transparent 49%, var(--ink) 50%, transparent 52%); opacity: .5; pointer-events: none; }
+.xm-env2 .flp { position: absolute; left: 0; right: 0; top: 0; height: 46px; background: #d23a4f; border: 2.4px solid var(--ink); clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: 50% 0; z-index: 3; animation: xmFlp .6s ease-in-out .1s both; }
+@keyframes xmFlp { 0% { transform: rotateX(0); z-index: 3; } 49% { z-index: 3; } 50% { z-index: 0; } 100% { transform: rotateX(180deg); z-index: 0; } }
+@keyframes xmLtr { to { transform: translateY(-50px) scale(1.08); z-index: 4; } }
+.xm-cd b { display: inline-block; min-width: 1.7em; padding: 2px 6px; border-radius: 6px; background: var(--ink); color: var(--card); font-weight: 400; text-align: center; margin: 0 1px; }
+.xm-cd i { font-style: normal; opacity: .6; }
+.xm-cd b.f { animation: xmFlip .5s ease-in-out; } @keyframes xmFlip { 0% { transform: rotateX(0); } 50% { transform: rotateX(-90deg); } 100% { transform: rotateX(0); } }
+@media (prefers-reduced-motion: reduce) { #xm-walk, .xm-env2 .ltr, .xm-env2 .flp, .xm-cd b.f, .xt .xg.drop { animation: none !important; } .xm-env2 .flp { transform: rotateX(180deg); z-index: 0; } .xm-env2 .ltr { transform: translateY(-50px); } }

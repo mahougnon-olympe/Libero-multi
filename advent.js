@@ -138,7 +138,7 @@
   function treeSvg() {
     const rows = [3, 4, 5, 6, 6], y0 = 52; let s = '', i = 0;
     rows.forEach((n, r) => { for (let k = 0; k < n && i < 24; k++, i++) { const w = 22 + r * 18, x = 120 - w + (w * 2) * ((k + .5) / n), y = y0 + r * 28 + (k % 2) * 7; s += `<circle class="orn k${i % 4}" data-i="${i}" cx="${x.toFixed(1)}" cy="${y}" r="5.5"/>`; } });
-    return `<svg class="xt" id="xm-tree" viewBox="0 0 240 230" role="img" aria-label="${L().tree}"><path class="pine" d="M120 18l36 52h-18l44 56h-24l50 64H32l50-64H58l44-56H84z"/><rect x="108" y="190" width="24" height="26" class="trunk"/>${s}<path class="star" d="M120 2l4.4 9.6 10.4 1.2-7.7 7.1 2.1 10.3-9.2-5.2-9.2 5.2 2.1-10.3-7.7-7.1 10.4-1.2z"/></svg>`;
+    return `<svg class="xt" id="xm-tree" viewBox="0 0 240 230" role="img" aria-label="${L().tree}"><path class="pine" d="M120 18l36 52h-18l44 56h-24l50 64H32l50-64H58l44-56H84z"/><rect x="108" y="190" width="24" height="26" class="trunk"/>${s}<g id="xm-gifts"></g><path class="star" d="M120 2l4.4 9.6 10.4 1.2-7.7 7.1 2.1 10.3-9.2-5.2-9.2 5.2 2.1-10.3-7.7-7.1 10.4-1.2z"/></svg>`;
   }
   function render() {
     const root = $('advent-root'); if (!root) return;
@@ -164,7 +164,7 @@
     const tx = L(), m = missed(), n = openCount();
     $('xm-catch').hidden = !m.length; $('xm-catch-t').textContent = tx.catchT(m.length);
     $('xm-count').innerHTML = `${n}<small> / 24</small>`; $('xm-opened').textContent = n >= 24 ? tx.treeFull : tx.opened(n);
-    const tr = $('xm-tree'); $$('.orn', tr).forEach((o, i) => o.classList.toggle('on', i < n)); tr.classList.toggle('full', n >= 24);
+    const tr = $('xm-tree'); $$('.orn', tr).forEach((o, i) => o.classList.toggle('on', i < n)); tr.classList.toggle('full', n >= 24); gifts();
     const env = $('xm-env'), ready = envReady(), done = S.open.includes(25);
     env.classList.toggle('ready', ready); env.classList.toggle('done', done); env.disabled = !ready;
     $('xm-env-s').textContent = done ? tx.allOpen : ready ? tx.envReady : (S.phase === 'on' && S.day >= 25 ? tx.envNeed(24 - n) : tx.envS);
@@ -173,13 +173,75 @@
   }
   function tick() {
     const cd = $('xm-cd'); if (!cd || !S) return;
-    if (S.phase !== 'on' || S.day >= 25) { cd.textContent = ''; $('xm-cd-l').textContent = ''; return; }
-    cd.textContent = hms(S.nextAt - Date.now()); $('xm-cd-l').textContent = L().next;
+    if (S.phase !== 'on' || S.day >= 25) { cd.textContent = ''; cd.dataset.v = ''; $('xm-cd-l').textContent = ''; return; }
+    flip(cd, hms(S.nextAt - Date.now())); $('xm-cd-l').textContent = L().next;
     const h = $('xm-home-cd'); if (h) h.textContent = hms(S.nextAt - Date.now());
   }
   const $$ = (q, r) => Array.from((r || document).querySelectorAll(q));
 
   /* ── Ouverture d'une porte ──────────────────────────────────────────────── */
+
+  /* ── Animations de fete ─────────────────────────────────────────────────── */
+  const BOLT = 'M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z';
+  let fxCv = null, fxP = [], fxRaf = 0;
+  function fxLoop() {
+    const g = fxCv.getContext('2d'), W = innerWidth, H = innerHeight; g.clearRect(0, 0, W, H);
+    fxP = fxP.filter(p => {
+      if (p.d > 0) { p.d--; return true; }
+      p.vy += p.g; p.x += p.vx; p.y += p.vy; p.vx *= p.fr; p.r += p.vr;
+      if (p.bolt && p.y > H - 24 && p.vy > 0 && p.bn < 1) { p.y = H - 24; p.vy *= -.45; p.bn++; }
+      if (p.bolt && p.life-- < 0 || p.y > H + 30 && !p.bolt || p.life < -40) return false;
+      g.save(); g.translate(p.x, p.y); g.rotate(p.r);
+      if (p.bolt) { g.scale(p.s, p.s); g.translate(-12, -12); const q = new Path2D(BOLT); g.fillStyle = '#ffd84a'; g.strokeStyle = '#1d2433'; g.lineWidth = 1.6; g.lineJoin = 'round'; g.fill(q); g.stroke(q); }
+      else { g.scale(1, Math.abs(Math.cos(p.r * 1.7)) * .8 + .2); g.fillStyle = p.c; g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); }
+      g.restore(); return p.bolt ? p.life > -40 : true;
+    });
+    if (fxP.length) fxRaf = requestAnimationFrame(fxLoop); else { fxRaf = 0; fxCv.remove(); fxCv = null; }
+  }
+  function fxAdd(list) {
+    if (calm()) return;
+    if (!fxCv) { fxCv = document.createElement('canvas'); fxCv.id = 'xm-fx2'; fxCv.setAttribute('aria-hidden', 'true'); const d = 1; fxCv.width = innerWidth; fxCv.height = innerHeight; fxCv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:10000;pointer-events:none'; document.body.appendChild(fxCv); }
+    fxP.push(...list); if (!fxRaf) fxRaf = requestAnimationFrame(fxLoop);
+  }
+  /* 1. canons a confettis : deux canons dans les coins du bas, papier qui tourne en tombant */
+  function cannons(n) {
+    const cols = ['#ffd23f', '#d23a4f', '#2fa35c', '#4c8dff', '#ff8fb1', '#ffffff'], W = innerWidth, H = innerHeight, list = [];
+    for (let i = 0; i < (n || 70); i++) {
+      const left = i % 2 === 0, a = (left ? -62 : -118) * Math.PI / 180 + (Math.random() - .5) * .5, v = (H > 600 ? 13 : 10) + Math.random() * 7;
+      list.push({ x: left ? 16 : W - 16, y: H - 10, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: .32, fr: .985, c: cols[i % 6], w: 6 + Math.random() * 6, h: 3 + Math.random() * 4, r: Math.random() * 6, vr: (Math.random() - .5) * .4, d: (i >> 1) % 6, life: 1e3 });
+    }
+    fxAdd(list);
+  }
+  /* 2. pluie de Libs : des eclairs tombent, rebondissent, puis volent vers le compteur */
+  function rain(libs) {
+    if (!(libs > 0)) return; const W = innerWidth, list = [], n = Math.max(8, Math.min(16, 6 + Math.round(libs / 20)));
+    for (let i = 0; i < n; i++) list.push({ bolt: 1, x: 30 + Math.random() * (W - 60), y: -20 - i * 30, vx: 0, vy: 0, g: .38, fr: 1, r: (Math.random() - .5) * .8, vr: (Math.random() - .5) * .08, s: .8 + Math.random() * .6, d: 0, bn: 0, life: 70 + i * 4 });
+    fxAdd(list); setTimeout(() => { try { window._libsBolts && window._libsBolts(libs); } catch {} }, calm() ? 0 : 1100);
+  }
+  /* 3. cadeaux sous le sapin : un paquet par porte recente, qui tombe avec un rebond */
+  let giftN = -1;
+  function gifts() {
+    const g = $('xm-gifts'); if (!g) return; const n = openCount(), slots = [58, 80, 154, 176, 100, 134, 118, 68], cols = ['#d23a4f', '#4c8dff', '#ffd23f', '#2f9e5b', '#f5f5f0'];
+    const show = Math.min(n, slots.length), had = giftN < 0 ? show : Math.min(giftN, show);
+    let h = ''; for (let i = 0; i < show; i++) { const x = slots[i], w = 16 - (i % 3) * 2, hh = 12 + (i % 2) * 3, c = cols[i % 5]; h += `<g class="xg${i >= had ? ' drop' : ''}" style="--i:${i - had}" transform="translate(${x},${216 - hh})"><rect width="${w}" height="${hh}" rx="1.5" fill="${c}"/><path d="M${w / 2} 0v${hh}M0 ${hh / 2}h${w}" stroke="#22252b" stroke-width="1.4"/><path d="M${w / 2} 0c-5-5-8-1-4 0M${w / 2} 0c5-5 8-1 4 0" fill="none" stroke="#22252b" stroke-width="1.4"/><rect width="${w}" height="${hh}" rx="1.5" fill="none" stroke="#22252b" stroke-width="1.6"/></g>`; }
+    g.innerHTML = h; giftN = show;
+  }
+  /* 4. Libe en bonnet de Noel qui traverse l'ecran en trottinant */
+  function libeWalk() {
+    if (calm() || !inSeason() || hidden() || document.getElementById('xm-walk')) return;
+    const d = document.createElement('div'); d.id = 'xm-walk'; d.setAttribute('aria-hidden', 'true');
+    d.innerHTML = '<svg viewBox="0 0 44 54"><rect x="14" y="14" width="16" height="30" rx="3" fill="#fff" stroke="#22252b" stroke-width="2.4"/><path d="M14 34h16" stroke="#22252b" stroke-width="2"/><path d="M10 14h24c-1-9-5-13-12-13S11 5 10 14z" fill="#d23a4f" stroke="#22252b" stroke-width="2.4" stroke-linejoin="round"/><rect x="9" y="12" width="26" height="6" rx="3" fill="#fff" stroke="#22252b" stroke-width="2.2"/><circle cx="32" cy="3" r="3.4" fill="#fff" stroke="#22252b" stroke-width="2"/><circle cx="19" cy="24" r="1.7" fill="#22252b"/><circle cx="26" cy="24" r="1.7" fill="#22252b"/><path d="M19 44v8M26 44v8" stroke="#22252b" stroke-width="2.4" stroke-linecap="round"/></svg>';
+    document.body.appendChild(d); d.addEventListener('animationend', e => { if (e.animationName === 'xmWalk') d.remove(); });
+    setTimeout(() => d.remove(), 9000);
+  }
+  /* 6. chiffres du compte a rebours qui basculent comme un tableau de gare */
+  function flip(el, txt) {
+    if (el.dataset.v === txt) return; const parts = txt.split(':');
+    if (el.children.length !== parts.length) { el.innerHTML = parts.map(() => '<b></b>').join('<i>:</i>').replace(/<\/b><i>:<\/i><b>/g, '</b><i>:</i><b>'); }
+    const bs = el.querySelectorAll('b');
+    parts.forEach((p, i) => { if (bs[i] && bs[i].textContent !== p) { const first = !el.dataset.v; bs[i].textContent = p; if (!first && !calm()) { bs[i].classList.remove('f'); void bs[i].offsetWidth; bs[i].classList.add('f'); } } });
+    el.dataset.v = txt; el.setAttribute('aria-label', txt);
+  }
   function toast(msg) {
     let t = $('xm-toast'); if (!t) { t = document.createElement('div'); t.id = 'xm-toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
     t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600);
@@ -207,8 +269,8 @@
       h = `<h2 class="profile-modal-title">${tx.sumT}</h2><p class="recovery-intro">${tx.sumS(many.n, many.libs)}</p>`
         + (many.items.length ? `<p class="xm-sh-sub">${tx.sumItems}</p><ul class="xm-sh-list">${many.items.map(c => `<li>${sv(iconFor(c))} ${tx.names[c] || c}</li>`).join('')}</ul>` : '');
     } else {
-      const item = r.cosmeticId, big = item ? sv(iconFor(item), 'xm-sh-ic') : `<span class="xm-sh-coin">${bolt}</span>`;
-      h = `<h2 class="profile-modal-title">${tx.door(r.day === 25 ? 25 : r.day)}</h2><div class="xm-sh-gem">${big}</div>`
+      const item = r.cosmeticId, big = r.day === 25 ? '<div class="xm-env2"><div class="bk"></div><div class="ltr">' + (lang() === 'en' ? 'Merry<br>Christmas!' : 'Joyeux<br>Noël !') + '</div><div class="fr2"></div><div class="flp"></div></div>' : item ? sv(iconFor(item), 'xm-sh-ic') : `<span class="xm-sh-coin">${bolt}</span>`;
+      h = `<h2 class="profile-modal-title">${tx.door(r.day === 25 ? 25 : r.day)}</h2><div class="${r.day === 25 ? 'xm-sh-env' : 'xm-sh-gem'}">${big}</div>`
         + `<p class="xm-sh-nm">${item ? (tx.names[item] || item) : tx.libs(r.libs)}</p>`
         + (item && r.libs ? `<p class="recovery-intro">${tx.plus(r.libs)}</p>` : item ? `<p class="recovery-intro">${tx.gotItem}</p>` : `<p class="recovery-intro">${tx.plus(r.libs)}</p>`)
         + (r.dup ? `<p class="xm-sh-sub">${tx.dup}</p>` : '');
@@ -224,14 +286,15 @@
     const wasQueue = queue.length > 0 || summary;
     S = state;
     const el = $('xm-doors') && document.querySelector(`.xd[data-d="${reward.day}"]`);
-    if (reward.day === 25) { render(); } else if (el) { const r = el._at || el.getBoundingClientRect(); el.className = 'xd st-open pop'; el.innerHTML = doorHtml(reward.day).replace(/^<button[^>]*>|<\/button>$/g, ''); sync(); confetti(r.left + r.width / 2, r.top + r.height / 2); }
+    if (reward.day === 25) { render(); } else if (el) { const r = el._at || el.getBoundingClientRect(); el.className = 'xd st-open pop'; el.innerHTML = doorHtml(reward.day).replace(/^<button[^>]*>|<\/button>$/g, ''); sync(); confetti(r.left + r.width / 2, r.top + r.height / 2); if (!queue.length && !summary) cannons(60); }
     else render();
+    if (reward.libs && !queue.length) rain(reward.libs);
     drawHome();
     if (queue.length) { summary = summary || { n: 0, libs: 0, items: [] }; }
     if (summary) { summary.n++; summary.libs += reward.libs || 0; if (reward.cosmeticId) summary.items.push(reward.cosmeticId); }
     if (queue.length) { const nx = queue.shift(); setTimeout(() => ask(nx), calm() ? 60 : 360); return; }
     busy = false;
-    if (summary) { const sm = summary; summary = null; sheet(null, sm); } else { sheet(reward); if (reward.day !== 25) { /* confetti deja lance */ } else { const e = $('xm-env'); if (e) { const r = e.getBoundingClientRect(); confetti(r.left + r.width / 2, r.top + r.height / 2); } } }
+    if (summary) { const sm = summary; summary = null; sheet(null, sm); cannons(80); rain(sm.libs); } else { sheet(reward); if (reward.day !== 25) { /* confetti deja lance */ } else { const e = $('xm-env'); if (e) { const r = e.getBoundingClientRect(); confetti(r.left + r.width / 2, r.top + r.height / 2); cannons(110); } } }
   });
   socket.on('advent-error', ({ err, state } = {}) => {
     if (state) { S = state; if ($('screen-advent')?.classList.contains('active')) render(); drawHome(); }
@@ -254,7 +317,7 @@
   }
 
   /* ── Ecran ──────────────────────────────────────────────────────────────── */
-  function enter() { try { socket.emit('get-advent', { playerId: getPlayerId() }); } catch {} render(); drawTitle(); }
+  function enter() { try { socket.emit('get-advent', { playerId: getPlayerId() }); } catch {} giftN = -1; render(); drawTitle(); setTimeout(libeWalk, 900); }
   function drawTitle() { const t = $('advent-title'); if (t) t.textContent = L().title; const b = $('btn-back-advent'); if (b) b.querySelector('.xm-back')?.replaceChildren(document.createTextNode(' ' + L().back)); }
   window._advent = { enter, retexte() { drawTitle(); render(); drawHome(); } };
 
