@@ -281,6 +281,7 @@
     <div id="bingo-home" class="hk-home bingo-home" hidden></div>
     <div id="wk-home" class="hk-home bingo-home" hidden></div>
     <div id="goal-home" class="hk-home bingo-home" hidden></div>
+    <button id="advent-home" class="advent-home" type="button" hidden></button>
 
     <div class="landing-grid">
       <!-- Les deux jeux phares tiennent toute la largeur : c'est la hierarchie
@@ -790,6 +791,15 @@
     <div class="evcal" id="evcal"></div>
   </div>
 
+  <!-- ── Écran Calendrier de l'Avent (décembre 2026), rempli par advent.js ── -->
+  <div id="screen-advent" class="screen">
+    <button class="btn-back" id="btn-back-advent"><span class="ui-ic" data-ic="back">←</span><span class="xm-back"> Retour</span></button>
+    <div class="logo">
+      <h1><span class="ui-ic ttl" data-ic="gift"></span> <span id="advent-title">Calendrier de l'Avent</span></h1>
+    </div>
+    <div id="advent-root"></div>
+  </div>
+
   <!-- ── Écran Snake (jeu permanent, dans l'Arcade) ── -->
   <div id="screen-snake" class="screen">
     <button class="btn-back" id="btn-back-snake"><span class="ui-ic" data-ic="back">←</span> Retour</button>
@@ -1132,6 +1142,7 @@
     <button id="sp-gold-btn" class="sp-toggle sp-ck hidden" type="button"></button>
     <button id="sp-fx-btn" class="sp-toggle sp-ck" type="button"></button>
     <button id="sp-hw-btn" class="sp-toggle sp-ck hidden" type="button"></button>
+    <button id="sp-xm-btn" class="sp-toggle sp-ck hidden" type="button"></button>
     <button id="sp-hk-btn" class="sp-toggle sp-ck hidden" type="button"></button>
     <div class="sp-divider"></div>
     <div class="sp-row sp-row-refund">
@@ -1774,6 +1785,10 @@
   </div>
 
   <!-- ── Modal : Cadeau du jour (theme ete) ── -->
+  <div id="overlay-advent" class="overlay hidden">
+    <div class="recovery-modal giftrecv-modal" id="advent-sheet" role="dialog" aria-modal="true"></div>
+  </div>
+
   <div id="overlay-dailygift" class="overlay hidden">
     <div class="recovery-modal giftrecv-modal">
       <div id="dailygift-emoji" class="dailygift-emoji"></div>
@@ -2157,6 +2172,7 @@
   <script src="app.js" fetchpriority="high" onload="window.__appPret&&window.__appPret()" onerror="window.__appEchec&&window.__appEchec()"></script>
   <script src="weekend.js?v=1" defer></script>
   <script src="goal.js?v=1" defer></script>
+  <script src="advent.js?v=1" defer></script>
   <!-- Icones en relief : vrai paquet lucide-react en module ES, charge apres
        le reste. Si le CDN ne repond pas, le jeu a trait de UI_ICONS reste. -->
   <script type="module" src="icons3d.js"></script>

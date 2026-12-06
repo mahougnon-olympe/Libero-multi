@@ -2650,6 +2650,7 @@ function applyLang() {
   setTxt('ideanew-send', d.ideaNewSend);
   setTxt('ideas-filter-mine', d.ideasFilterMine); setPh('ideas-search', d.ideasSearchPh);
   if (window._ideasBoard) window._ideasBoard.retexte();
+  if (window._advent) window._advent.retexte();
   setTxt('account-title', d.accountTitle); setTxt('btn-logout', d.logoutBtn); setTxt('logout-note', d.logoutNote); setTxt('account-tab-create', d.accountTabCreate); setTxt('account-tab-login', d.accountTabLogin); setTxt('account-tab-change', d.accountTabChange);
   setTxt('account-pseudo-label', d.accountPseudoLabel); setTxt('account-pw-label', d.accountPwLabel); setTxt('account-pw2-label', d.accountPwConfirmLabel); setTxt('account-oldpw-label', d.accountOldPwLabel);
   setTxt('account-card-title', d.accountCardTitle); setTxt('account-card-sub', d.accountCardSub);
@@ -3051,6 +3052,7 @@ function showScreen(name) {
   if (!wasRestoring && name === 'trivia-home') window._whoReset?.['trivia-who']?.();
   if (name !== 'trivia-game') { try { window._sound?.quizLoop.stop(); } catch {} } // la musique du site revient
   if (name === 'events') window._evCal?.render();
+  if (name === 'advent') window._advent?.enter();
   try {
     const trk = (name === 'arcade' || name === 'snake') ? 'arcade' : name === 'luffy' ? 'run' : (name === 'game' || name === 'waiting') ? 'game' : 'main';
     window._sound?.music.track(trk);
@@ -8834,6 +8836,7 @@ function _updateSettingsPanel() {
   _spCk('sp-fx-btn', fxOn(), d.fxLabel);
   { const kb = document.getElementById('sp-hk-btn'); if (kb) { const on = !!(window._hk && window._hk.phase === 'locked'); kb.classList.toggle('hidden', !on); _spCk(kb, localStorage.getItem('libero_hk_pranks') !== '0', _hkT().pranks); } }
   { const hb = document.getElementById('sp-hw-btn'); if (hb) { hb.classList.toggle('hidden', !window._hwOn?.()); _spCk(hb, !!window._hwHidden?.(), d.spCkHw); } }
+  { const xb = document.getElementById('sp-xm-btn'); if (xb) { xb.classList.toggle('hidden', !window._xmOn?.()); _spCk(xb, !window._xmHidden?.(), window._xmLabel?.() || ''); } }
   { const n = document.getElementById('sp-libeai-note'); if (n) { n.textContent = d.libeAi.spNote; n.classList.toggle('hidden', !window._libeAiOn?.()); } }
   document.getElementById('sp-vol-slider')?.closest('.sp-vol-row')?.classList.toggle('hidden', !sfxEnabled);
   const volSlider = document.getElementById('sp-vol-slider');
@@ -9013,6 +9016,10 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('sp-hk-btn')?.addEventListener('click', () => { const on = localStorage.getItem('libero_hk_pranks') !== '0'; try { localStorage.setItem('libero_hk_pranks', on ? '0' : '1'); } catch {} _spCk('sp-hk-btn', !on, _hkT().pranks); });
   document.getElementById('sp-hw-btn')?.addEventListener('click', () => {
     window._hwSetHidden?.(!window._hwHidden?.());
+    _updateSettingsPanel();
+  });
+  document.getElementById('sp-xm-btn')?.addEventListener('click', () => {
+    window._xmSetHidden?.(!window._xmHidden?.());
     _updateSettingsPanel();
   });
   document.getElementById('sp-gold-btn')?.addEventListener('click', () => {
@@ -10226,26 +10233,18 @@ function showCursorSnakeToast(msg) {
     }
     c.closePath();
   }
+  // Gommette ronde (bonus d'invincibilite) : disque dore a bord blanc, coin qui se decolle, reflet qui balaie.
   const POWERUP_DEF = { id: 'tonneauP', w: 28, h: 30, draw: (c, x, y, w, h) => {
-    const now = performance.now();
-    const cx = x + w / 2, cy = y + h / 2;
-    const pulse = 0.85 + 0.15 * Math.sin(now / 120); // scintillement
-    c.save();
-    // Rayons tournants derrière l'étoile
-    c.translate(cx, cy);
-    c.rotate(now / 900);
-    c.strokeStyle = _rDark() ? 'rgba(255,225,105,.7)' : 'rgba(23,58,138,.55)';
-    c.lineWidth = 2;
-    for (let i = 0; i < 4; i++) {
-      c.rotate(Math.PI / 4);
-      c.beginPath(); c.moveTo(0, -h * 0.75 * pulse); c.lineTo(0, -h * 0.45); c.stroke();
-    }
-    c.restore();
-    // Étoile dorée avec halo lumineux
-    c.save();
-    drawStarShape(c, cx, cy, (w / 2) * pulse);
-    c.fillStyle = '#ffe169'; c.fill();
-    c.strokeStyle = _rInk(); c.lineWidth = 2; c.lineJoin = 'round'; c.stroke();
+    const now = performance.now(), t = now / 1000, ink = _rInk();
+    const cx = x + w / 2, cy = y + h / 2 + Math.sin(now / 200) * 2, r = 12;
+    c.save(); c.translate(cx, cy);
+    c.fillStyle = 'rgba(0,0,0,.12)'; c.beginPath(); c.ellipse(0, (y + h) - cy + 1, 10, 2.5, 0, 0, 7); c.fill();
+    c.fillStyle = '#fff'; c.strokeStyle = ink; c.lineWidth = 2.2; c.beginPath(); c.arc(0, 0, r + 2.5, 0, 7); c.fill(); c.stroke();
+    c.fillStyle = '#ffd23f'; c.lineWidth = 1.6; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill(); c.stroke();
+    c.fillStyle = '#fff3b0'; c.beginPath(); c.moveTo(-r * .6, -r * .1); c.quadraticCurveTo(-r * .5, -r * .7, 0, -r * .75); c.quadraticCurveTo(-r * .4, -r * .5, -r * .6, -r * .1); c.fill();
+    c.fillStyle = '#e0a800'; c.lineWidth = 1.4; drawStarShape(c, 0, 1, 7); c.fill(); c.stroke();
+    c.save(); c.beginPath(); c.arc(0, 0, r + 2.5, 0, 7); c.clip(); c.fillStyle = 'rgba(255,255,255,.7)'; c.rotate(.6); c.fillRect(((t * 40) % 60) - 30, -30, 6, 60); c.restore();
+    c.fillStyle = _rDark() ? '#1f2a26' : '#fdfdf9'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(r + 2.5, 2); c.quadraticCurveTo(r + 2, r + 2, 2, r + 2.5); c.quadraticCurveTo(r - 2, r - 2, r + 2.5, 2); c.fill(); c.stroke();
     c.restore();
   } };
   const ALL_DEFS = {};
@@ -10329,7 +10328,7 @@ function showCursorSnakeToast(msg) {
       const overlapY = oTop < lb.bottom && oBottom > lb.top;
       if (overlapX && overlapY) {
         obstacles.splice(i, 1);
-        invincibleUntil = performance.now() + INVINCIBILITY_MS;
+        invincibleUntil = performance.now() + INVINCIBILITY_MS; pickAt = performance.now();
         window._sound?.play('run-star');
       }
     }
@@ -10470,35 +10469,135 @@ function showCursorSnakeToast(msg) {
     c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
   }
 
-  // Libero, griffonne au stylo (maquette validee) : tete ronde, casquette rouge,
-  // corps en baton. Meme boite de collision qu'avant (luffyBox).
+  // ── Libero v2 (maquette validee) : genoux, coudes, echarpe, ombre, poussiere, glissade, K.O. anime ──
+  // Les tailles de collision ne changent pas (luffyBox). Le bonnet de Noel suit le decor (html.xmas).
+  const _xmasOn = () => document.documentElement.classList.contains('xmas');
+  const _rc = () => _rDark()
+    ? { ink: '#eef1ea', head: '#26332e', red: '#ff8e8e', cap: '#e2485d', gold: '#ffe169', page: '#1f2a26' }
+    : { ink: '#22252b', head: '#fff', red: '#d23a4f', cap: '#e2485d', gold: '#e0a800', page: '#fdfdf9' };
+  function _hHat(g, hx, hy, r, c, rot = 0) { if (!_xmasOn()) return; g.save(); g.translate(hx, hy); g.rotate(rot); g.fillStyle = '#d23a4f'; g.strokeStyle = c.ink; g.lineWidth = 2.4; g.beginPath(); g.moveTo(-r * 1.0, -r * .35); g.quadraticCurveTo(-r * .3, -r * 2.3, r * 1.3, -r * 1.35); g.lineTo(r * 1.0, -r * .35); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.roundRect(-r * 1.1, -r * .6, r * 2.2, r * .5, 3); g.fill(); g.stroke(); g.beginPath(); g.arc(r * 1.35, -r * 1.35, r * .3, 0, 7); g.fill(); g.stroke(); g.restore(); }
+  function _hHero(g, x, y, mode, tm, c, d) {
+      const ph = d.ph !== undefined ? d.ph : Math.sin(tm * 13), run = mode === 'run', air = mode === 'jump' || mode === 'fall';
+      let sx = 1, sy = 1; if (air) { sy = mode === 'jump' ? 1.08 : .96; sx = 1 / sy; } if (d.land > 0) { sy = 1 - d.land * .18; sx = 1 + d.land * .18; }
+      g.save(); g.translate(x, y); g.scale(sx, sy); g.lineCap = 'round'; g.lineJoin = 'round';
+      // ombre au sol (seulement quand on saute : repere de hauteur)
+      g.restore(); g.save();
+      if (d.h !== undefined) { const k = Math.max(.35, 1 - d.h / 90); g.fillStyle = 'rgba(0,0,0,.14)'; g.beginPath(); g.ellipse(x + 2, y + d.h + 2, 17 * k, 3.4 * k, 0, 0, 7); g.fill(); }
+      g.restore();
+      g.save(); g.translate(x, y); g.scale(sx, sy); g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = c.ink; g.lineWidth = 3.2;
+      const kn = (kx, ky) => { g.save(); g.fillStyle = c.head; g.lineWidth = 2.2; g.beginPath(); g.arc(kx, ky, 2.5, 0, 7); g.fill(); g.stroke(); g.restore(); };
+      const shoe = (fx, fy, r) => { g.save(); g.fillStyle = c.cap; g.lineWidth = 2.2; g.beginPath(); g.ellipse(fx + 3, fy - .5, 5, 3, r || 0, 0, 7); g.fill(); g.stroke(); g.restore(); };
+      const lim = (pts, back, hand) => { g.save(); if (back) { g.globalAlpha = back; if (hand) g.lineWidth = 2.4; } g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]); g.stroke(); const e = pts[pts.length - 1]; if (hand) { g.fillStyle = c.head; g.lineWidth = 2.2; g.beginPath(); g.arc(e[0], e[1], 2.8, 0, 7); g.fill(); g.stroke(); } else { shoe(e[0], e[1]); } g.restore(); if (!hand) kn(pts[1][0], pts[1][1]); };
+      if (mode === 'dead') {
+        // K.O. : a plat dos, jambe pliee, bras en croix, memes membres que la course
+        lim([[4, -7], [14, -19], [22, -5]], 0, false); lim([[4, -7], [17, -6], [31, -3]], .8, false);
+        lim([[-12, -8], [-5, -20], [5, -26]], 0, true); lim([[-12, -8], [-8, -3], [2, -2]], .55, true);
+        g.beginPath(); g.moveTo(4, -7); g.lineTo(-12, -8); g.stroke();
+        _hHead(g, -28, -12, 11, c, 'dead', tm); if (!d.noHat) _hHat(g, -50, -5, 7, c, 1.25); g.restore(); if (!d.noStars) _hStars(g, x - 28, y - 28, tm, c); return;
+      }
+      const lean = mode === 'duck' ? 0 : run ? .13 : air ? (mode === 'jump' ? .18 : -.05) : .1;
+      if (mode === 'duck') {
+        // GLISSADE : buste tres penche en arriere, jambe d'attaque tendue semelle au sol, jambe arriere repliee dessous,
+        // une main en appui derriere, l'autre bras en balancier. Le tout ralentit : leger roulis.
+        const sw = Math.sin(tm * 9) * .8;
+        lim([[2, -10], [10, -20 + sw * .4], [3, -3]], 0, false);            // jambe repliee (genou en haut)
+        lim([[2, -10], [16, -12], [30, -4]], 0, false);                     // jambe d'attaque tendue
+        lim([[-15, -15], [-23, -8], [-29, -1]], .55, true);                 // main d'appui, derriere
+        g.beginPath(); g.moveTo(2, -10); g.lineTo(-15, -15); g.stroke();   // buste
+        lim([[-15, -15], [-7, -24 + sw], [4, -25 + sw]], 0, true);          // bras de balancier
+        _hScarf(g, -15, -15, tm, c, 1.2, true);
+        _hHead(g, -21, -25, 10.5, c, 'run', tm); _hHat(g, -21, -25, 10.5, c, -.25);
+        g.restore(); _hDust(g, x + 27, y, tm, c); _hDust(g, x - 20, y, tm, c); _hSpeed(g, x - 34, y - 2, tm, c); return;
+      }
+      g.rotate(lean);
+      const hip = -26, sh = -43;
+      // jambes (cuisse + mollet + chaussure)
+      const P = (x0, y0, ang, len) => [x0 + Math.sin(ang) * len, y0 + Math.cos(ang) * len];
+      const knee = (kx, ky) => { g.save(); g.fillStyle = c.head; g.lineWidth = 2.2; g.beginPath(); g.arc(kx, ky, 2.5, 0, 7); g.fill(); g.stroke(); g.restore(); };
+      // jambes : cuisse, genou visible, mollet, chaussure
+      const leg = (th, bend, back) => { const [kx, ky] = P(0, hip, th, 13), [fx, fy] = P(kx, ky, th - bend, 13); g.save(); if (back) { g.globalAlpha = .8; } g.beginPath(); g.moveTo(0, hip); g.lineTo(kx, ky); g.lineTo(fx, fy); g.stroke(); g.fillStyle = c.cap; g.beginPath(); g.ellipse(fx + 3, fy - .5, 5, 3, 0, 0, 7); g.fill(); g.stroke(); g.restore(); knee(kx, ky); };
+      const lg = (p, back) => { if (air) { return back ? leg(-.45, 1.5, true) : leg(.95, 1.45, false); } const th = p * .9, bend = p > 0 ? .3 + p * .15 : .35 + (-p) * 1.25; leg(th, bend, back); };
+      // bras du fond d'abord (plus fin, plus clair), puis tronc, puis bras de devant
+      const arm = (al, el, back) => { const [ex, ey] = P(0, sh + 3, al, 9), [hx2, hy2] = P(ex, ey, al + el, 8.5); g.save(); if (back) { g.globalAlpha = .55; g.lineWidth = 2.4; } g.beginPath(); g.moveTo(0, sh + 3); g.lineTo(ex, ey); g.lineTo(hx2, hy2); g.stroke(); g.fillStyle = c.head; g.lineWidth = 2.2; g.beginPath(); g.arc(hx2, hy2, 2.8, 0, 7); g.fill(); g.stroke(); g.restore(); };
+      lg(-ph, true); arm(air ? -.9 : ph * .95, air ? .9 : 1.25, true);
+      g.beginPath(); g.moveTo(0, hip); g.lineTo(0, sh); g.stroke();
+      lg(ph, false); arm(air ? 2.5 : -ph * .95, air ? -1.0 : 1.25, false);
+      _hScarf(g, -1, sh + 2, tm, c, run ? 1 : air ? 1.5 : .6, false);
+      const by = run ? Math.abs(ph) * -1.8 : 0;
+      _hHead(g, 3, sh - 12 + by, 11, c, d.face || 'run', tm); if (!d.noHat) _hHat(g, 3, sh - 12 + by, 11, c, -.05);
+      g.restore();
+      if (run && d.speed) _hSpeed(g, x - 22, y, tm, c);
+      if (d.land > .3) _hDust(g, x - 12, y, tm, c);
+  }
+  function _hHead(g, hx, hy, r, c, face, tm) {
+      g.save(); g.lineWidth = 3; g.strokeStyle = c.ink; g.fillStyle = c.head; g.beginPath(); g.arc(hx, hy, r, 0, 7); g.fill(); g.stroke();
+      // casquette : calotte + visiere vers l'avant + bouton
+      g.fillStyle = c.cap; g.beginPath(); g.moveTo(hx - r, hy - r * .15); g.quadraticCurveTo(hx - r * .2, hy - r * 1.75, hx + r, hy - r * .35); g.lineTo(hx + r * 1.85, hy - r * .1); g.quadraticCurveTo(hx + r * 1.2, hy + r * .15, hx + r * .35, hy - r * .05); g.closePath(); g.fill(); g.stroke();
+      g.fillStyle = c.ink; g.beginPath(); g.arc(hx + r * .05, hy - r * 1.05, 1.6, 0, 7); g.fill();
+      if (face === 'dead') { g.lineWidth = 2; g.beginPath(); const e = (ex, ey) => { g.moveTo(ex - 2.6, ey - 2.6); g.lineTo(ex + 2.6, ey + 2.6); g.moveTo(ex + 2.6, ey - 2.6); g.lineTo(ex - 2.6, ey + 2.6); }; e(hx + r * .1, hy + r * .2); e(hx + r * .65, hy + r * .2); g.stroke(); g.beginPath(); g.arc(hx + r * .4, hy + r * .78, 3, .2, Math.PI - .2, true); g.stroke(); }
+      else { g.fillStyle = c.ink; g.beginPath(); g.arc(hx + r * .38, hy + r * .2, 2, 0, 7); g.arc(hx + r * .86, hy + r * .2, 1.8, 0, 7); g.fill(); g.lineWidth = 1.8; g.beginPath(); g.moveTo(hx + r * .2, hy - r * .1); g.lineTo(hx + r * .55, hy - r * .22); g.stroke(); g.beginPath(); g.arc(hx + r * .55, hy + r * .5, 3.2, .25, Math.PI - .25); g.stroke(); }
+      g.restore();
+  }
+  function _hScarf(g, x, y, tm, c, amp, low) { g.save(); g.fillStyle = c.red; g.strokeStyle = c.ink; g.lineWidth = 2.2; g.beginPath(); g.moveTo(x, y); const n = 5; for (let i = 1; i <= n; i++) { const px = x - i * 6.5, py = y + Math.sin(tm * 14 - i * .9) * 2.6 * amp * (i / n) + (low ? i * .6 : i * .9 * amp); g.lineTo(px, py - 2.4); } for (let i = n; i >= 1; i--) { const px = x - i * 6.5, py = y + Math.sin(tm * 14 - i * .9) * 2.6 * amp * (i / n) + (low ? i * .6 : i * .9 * amp); g.lineTo(px, py + 2.6); } g.closePath(); g.fill(); g.stroke(); g.restore(); }
+  function _hSpeed(g, x, y, tm, c) { g.save(); g.strokeStyle = c.ink; g.globalAlpha = .35; g.lineWidth = 2; g.lineCap = 'round'; for (let i = 0; i < 3; i++) { const o = ((tm * 90 + i * 17) % 40); g.beginPath(); g.moveTo(x - o, y - 20 - i * 12); g.lineTo(x - o - 12, y - 20 - i * 12); g.stroke(); } g.restore(); }
+  function _hDust(g, x, y, tm, c) { g.save(); g.strokeStyle = c.ink; g.globalAlpha = .45; g.lineWidth = 2; for (let i = 0; i < 3; i++) { const o = (tm * 40 + i * 9) % 22; g.beginPath(); g.arc(x - o, y - 3 - i * 3, 3 + i, 0, 7); g.stroke(); } g.restore(); }
+  function _hStars(g, x, y, tm, c) { g.save(); g.strokeStyle = c.gold; g.fillStyle = c.gold; g.lineWidth = 1.6; for (let i = 0; i < 3; i++) { const a = tm * 4 + i * 2.1, sx = x + Math.cos(a) * 16, sy = y + Math.sin(a) * 5 - 6; g.save(); g.translate(sx, sy); g.rotate(a); g.beginPath(); for (let k = 0; k < 10; k++) { const r = k % 2 ? 2 : 5, an = -Math.PI / 2 + k * Math.PI / 5; g.lineTo(Math.cos(an) * r, Math.sin(an) * r); } g.closePath(); g.fill(); g.restore(); } g.restore(); }
+  
+  let koAt = 0, landAt = 0, pickAt = 0, prevJump = false;
+  const _ease = v => v * v * (3 - 2 * v);
+  function _hCap(g, c, x, y, rot) {
+    g.save(); g.translate(x, y); g.rotate(rot);
+    if (_xmasOn()) _hHat(g, 0, 0, 7, c, 0);
+    else { g.fillStyle = c.cap; g.strokeStyle = c.ink; g.lineWidth = 2; g.beginPath(); g.moveTo(-7, 0); g.quadraticCurveTo(0, -11, 7, 0); g.lineTo(13, 1); g.closePath(); g.fill(); g.stroke(); }
+    g.restore();
+  }
+  // Sequence K.O. : arret sur image, envol en salto arriere, rebond, glissade, repos, etoiles, mot manuscrit.
+  function _drawKo(g, now, cx, c) {
+    const t = (now - koAt) / 1000, GY = GROUND_Y, FL = 22, SL = 12;
+    const ft = t;
+    if (ft < .5) { g.save(); g.fillStyle = 'rgba(210,58,79,' + (.2 * (1 - ft / .5)) + ')'; g.fillRect(0, 0, REF_W, REF_H); g.restore(); }
+    if (ft < .4) { const k = ft / .4, bx = cx + 24, by = GY - 30; g.save(); g.strokeStyle = c.gold; g.lineWidth = 3.4 * (1 - k) + .6; g.lineCap = 'round'; for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 + .2, r1 = 12 + k * 18, r2 = 24 + k * 40; g.beginPath(); g.moveTo(bx + Math.cos(a) * r1, by + Math.sin(a) * r1); g.lineTo(bx + Math.cos(a) * r2, by + Math.sin(a) * r2); g.stroke(); } g.globalAlpha = 1 - k; g.fillStyle = '#fff'; g.beginPath(); g.arc(bx, by, 8 + k * 22, 0, 7); g.fill(); g.restore(); }
+    const sh = ft < .35 ? (1 - ft / .35) * 3 : 0;
+    g.save(); g.translate(Math.sin(now * .09) * sh, Math.cos(now * .077) * sh);
+    const tm = now / 1000;
+    if (t < .12) {
+      _hHero(g, cx, GY, 'run', koPose, c, { h: 0, land: 0, speed: false, ph: .6, face: 'run', noHat: t > .05 });
+    } else if (t < 1.1) {
+      const u = (t - .12) / .98, x = cx - FL * (1 - Math.pow(1 - u, 1.4)), h = 56 * 4 * u * (1 - u), rot = -_ease(u) * Math.PI * 2.5;
+      g.save(); g.translate(x, GY - h - 30); g.rotate(rot); _hHero(g, 0, 30, 'fall', tm * .4, c, { land: 0, face: 'run', noHat: true }); g.restore();
+    } else if (t < 1.55) {
+      const v = (t - 1.1) / .45, h = Math.sin(v * Math.PI) * 14, x = cx - FL - _ease(v) * SL;
+      _hHero(g, x, GY - h, 'dead', tm, c, { h, land: 0, face: 'dead', noStars: true, noHat: true });
+    } else {
+      _hHero(g, cx - FL - SL, GY, 'dead', tm, c, { h: 0, land: 0, face: 'dead', noHat: true });
+    }
+    g.restore();
+    // bonnet (ou casquette) qui s'envole et retombe devant les pieds
+    if (t > .06 && t < 1.6) { const u = Math.min(1, (t - .06) / 1.3), x = cx + 10 - 6 * u, y = GY - 50 - Math.sin(Math.min(1, u * 1.15) * Math.PI) * 60, land = u >= 1; _hCap(g, c, x, land ? GY - 6 : Math.min(GY - 6, y), land ? 1.3 : -u * 9); }
+    else if (t >= 1.6) _hCap(g, c, cx + 4, GY - 6, 1.3);
+    // mot manuscrit
+    if (t > 1.55 && t < 3.6) { const k = (t - 1.55) / 2.05, a = k < .12 ? k / .12 : k > .75 ? Math.max(0, 1 - (k - .75) / .25) : 1, sc = k < .12 ? .4 + k / .12 * .8 : 1.2 - Math.min(.2, (k - .12) * .6); g.save(); g.globalAlpha = a; g.translate(cx + 20, GY - 80 - k * 14); g.rotate(-.1); g.scale(sc, sc); g.font = '700 28px Caveat, cursive'; g.textAlign = 'center'; g.lineWidth = 5; g.strokeStyle = c.page; const w = currentLang === 'en' ? 'Ouch!' : 'Aïe !'; g.strokeText(w, 0, 0); g.fillStyle = c.red; g.fillText(w, 0, 0); g.restore(); }
+  }
+  let koPose = 0;
   function drawLuffy(c, now) {
-    const lb = luffyBox(), cx = lb.x + lb.w / 2, ink = _rInk();
+    const lb = luffyBox(), cx = lb.x + lb.w / 2, col = _rc(), tm = now / 1000;
+    if (koAt) { _drawKo(c, now, cx, col); return; }
     c.save();
     if (now < invincibleUntil) c.globalAlpha = 0.55 + 0.45 * Math.abs(Math.sin(now / 90));
-    c.strokeStyle = ink; c.lineCap = 'round'; c.lineJoin = 'round'; c.lineWidth = 3;
-    const ph = jumping ? 0.5 : Math.sin(distance / 13);
-    if (ducking) {
-      const y = lb.bottom, hx = cx + 14, hy = lb.top + 10, r = 8;
-      c.beginPath(); c.moveTo(cx - 12, y - 10); c.lineTo(hx - r, hy + 2); c.stroke();
-      c.beginPath(); c.moveTo(cx - 12, y - 10); c.lineTo(cx - 20 + ph * 6, y); c.moveTo(cx - 12, y - 10); c.lineTo(cx - 2 - ph * 6, y); c.stroke();
-      c.beginPath(); c.moveTo(cx, y - 14); c.lineTo(cx + 10, y - 6); c.stroke();
-      _rHead(c, hx, hy, r, ink);
-    } else {
-      const H = lb.bottom - lb.top, r = H * .15, hx = cx + 2, hy = lb.top + r + 1, sh = lb.top + H * .34, hip = lb.top + H * .64, f = lb.bottom;
-      _rHead(c, hx, hy, r, ink);
-      c.beginPath(); c.moveTo(cx, hy + r); c.lineTo(cx, hip); c.stroke();
-      c.beginPath(); c.moveTo(cx, sh); c.lineTo(cx + 11 * ph, sh + 13); c.moveTo(cx, sh); c.lineTo(cx - 11 * ph, sh + 13); c.stroke();
-      if (jumping) { c.beginPath(); c.moveTo(cx, hip); c.lineTo(cx + 10, f - 10); c.lineTo(cx + 4, f - 2); c.moveTo(cx, hip); c.lineTo(cx - 9, f - 6); c.stroke(); }
-      else { c.beginPath(); c.moveTo(cx, hip); c.lineTo(cx + 12 * ph, f); c.moveTo(cx, hip); c.lineTo(cx - 12 * ph, f); c.stroke(); }
-    }
+    const mode = ducking ? 'duck' : jumping ? (luffyVy > 0 ? 'jump' : 'fall') : 'run';
+    if (prevJump && !jumping) landAt = now; prevJump = jumping;
+    const lt = now - landAt, land = lt < 220 ? Math.sin(lt / 220 * Math.PI) * .8 : 0, ph = Math.sin(distance / 13);
+    koPose = distance / 13 / 13;
+    _hHero(c, cx, lb.bottom, mode, tm, col, { h: jumping ? luffyY : 0, land, speed: !ducking && !jumping, ph, face: 'run' });
     c.restore();
-  }
-  function _rHead(c, x, y, r, ink) {
-    c.fillStyle = _rDark() ? '#26332e' : '#fff';
-    c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.stroke();
-    c.fillStyle = '#e2485d'; c.beginPath(); c.moveTo(x - r, y - r * .2); c.quadraticCurveTo(x, y - r * 1.6, x + r, y - r * .2); c.lineTo(x + r * 1.7, y - r * .1); c.closePath(); c.fill(); c.stroke();
-    c.fillStyle = ink; c.beginPath(); c.arc(x + r * .4, y + r * .15, 1.8, 0, 7); c.fill();
+    // aura de l'invincibilite : petites gommettes qui tournent autour de Libero, anneau a la prise
+    if (now < invincibleUntil) {
+      c.save(); const y0 = lb.bottom - 32;
+      for (let i = 0; i < 6; i++) { const a = tm * 3 + i * Math.PI / 3, sx = cx + Math.cos(a) * 36, sy = y0 + Math.sin(a) * 36; c.fillStyle = i % 2 ? '#ffd23f' : '#fff'; c.strokeStyle = col.ink; c.lineWidth = 1.8; c.beginPath(); c.arc(sx, sy, 4.6, 0, 7); c.fill(); c.stroke(); }
+      c.restore();
+    }
+    const pt = now - pickAt;
+    if (pt < 400) { c.save(); c.strokeStyle = col.gold; c.lineWidth = 2; c.globalAlpha = 1 - pt / 400; c.beginPath(); c.arc(cx + 12, lb.bottom - 30, 10 + pt * .3, 0, 7); c.stroke(); c.restore(); }
   }
 
   function draw(now) {
@@ -10581,6 +10680,7 @@ function showCursorSnakeToast(msg) {
 
   function startGame() {
     clearLuffySession();
+    clearTimeout(koTimer); cancelAnimationFrame(koRaf); koAt = 0;
     cancelAnimationFrame(raf); // évite toute boucle de jeu fantôme si startGame est rappelé trop vite (double-clic)
     canvas = document.getElementById('luffy-canvas');
     ctx    = canvas.getContext('2d');
@@ -10601,6 +10701,7 @@ function showCursorSnakeToast(msg) {
     raf = requestAnimationFrame(frame);
   }
 
+  let koRaf = 0, koTimer = 0;
   function endGame() {
     running = false;
     cancelAnimationFrame(raf);
@@ -10614,11 +10715,21 @@ function showCursorSnakeToast(msg) {
     // Garde l'écran de fin de partie en mémoire : un refresh involontaire ici
     // doit retomber sur ce même écran plutôt que sur l'intro.
     sessionStorage.setItem(SESS_KEY, JSON.stringify({ gameOver: true, score, isNewHs }));
-    const newHsEl = document.getElementById('luffy-new-hs');
-    if (newHsEl) newHsEl.classList.toggle('hidden', !isNewHs);
-    window._scoreReveal(document.getElementById('luffy-over-score'), score, n => t().snakeOverScore(n, isNewHs ? n : getHs()), isNewHs);
-    document.getElementById('luffy-over-overlay').classList.remove('hidden');
-    draw(performance.now());
+    const showOver = () => {
+      const newHsEl = document.getElementById('luffy-new-hs');
+      if (newHsEl) newHsEl.classList.toggle('hidden', !isNewHs);
+      window._scoreReveal(document.getElementById('luffy-over-score'), score, n => t().snakeOverScore(n, isNewHs ? n : getHs()), isNewHs);
+      document.getElementById('luffy-over-overlay').classList.remove('hidden');
+    };
+    clearTimeout(koTimer); cancelAnimationFrame(koRaf);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      koAt = performance.now() - 6000; showOver(); draw(performance.now());
+    } else {
+      koAt = performance.now();
+      const loop = now => { draw(now); if (now - koAt < 3800) koRaf = requestAnimationFrame(loop); };
+      koRaf = requestAnimationFrame(loop);
+      koTimer = setTimeout(showOver, 1250);
+    }
   }
 
   // ── Contrôles ────────────────────────────────────────────────────────────
@@ -10836,6 +10947,7 @@ function showCursorSnakeToast(msg) {
         if (newHsEl) newHsEl.classList.toggle('hidden', !data.isNewHs);
         document.getElementById('luffy-over-score').textContent = t().snakeOverScore(score, getHs());
         document.getElementById('luffy-over-overlay').classList.remove('hidden');
+        koAt = performance.now() - 6000;
         draw(performance.now());
         return;
       }
