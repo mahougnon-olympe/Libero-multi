@@ -10167,7 +10167,7 @@ function showCursorSnakeToast(msg) {
 
   let canvas, ctx, raf, lastT, scale = 1;
   let running = false, paused = false;
-  let distance, speed, score, hsShown;
+  let distance, speed, score, hsShown, stride = 0;
   let luffyY, luffyVy, jumping, ducking;
   let obstacles, nextSpawnDist, lastSpawnType;
   let invincibleUntil, nextPowerupDist, airshipX, airshipY;
@@ -10356,6 +10356,8 @@ function showCursorSnakeToast(msg) {
     distance += speed * dt;
     score = Math.floor(distance / 8);
     speed = Math.min(MAX_SPEED, BASE_SPEED + score * SPEED_PER_POINT);
+    // cadence des foulees : lente au depart, s'accelere avec la vitesse (donc avec le temps survecu)
+    stride += dt * (7 + 13 * (speed - BASE_SPEED) / (MAX_SPEED - BASE_SPEED));
 
     if (jumping) {
       luffyY += luffyVy * dt;
@@ -10586,8 +10588,8 @@ function showCursorSnakeToast(msg) {
     if (now < invincibleUntil) c.globalAlpha = 0.55 + 0.45 * Math.abs(Math.sin(now / 90));
     const mode = ducking ? 'duck' : jumping ? (luffyVy > 0 ? 'jump' : 'fall') : 'run';
     if (prevJump && !jumping) landAt = now; prevJump = jumping;
-    const lt = now - landAt, land = lt < 220 ? Math.sin(lt / 220 * Math.PI) * .8 : 0, ph = Math.sin(distance / 13);
-    koPose = distance / 13 / 13;
+    const lt = now - landAt, land = lt < 220 ? Math.sin(lt / 220 * Math.PI) * .8 : 0, ph = Math.sin(stride);
+    koPose = stride / 13;
     _hHero(c, cx, lb.bottom, mode, tm, col, { h: jumping ? luffyY : 0, land, speed: !ducking && !jumping, ph, face: 'run' });
     c.restore();
     // aura de l'invincibilite : petites gommettes qui tournent autour de Libero, anneau a la prise
@@ -10685,7 +10687,7 @@ function showCursorSnakeToast(msg) {
     canvas = document.getElementById('luffy-canvas');
     ctx    = canvas.getContext('2d');
     resizeCanvas();
-    distance = 0; speed = BASE_SPEED; score = 0; hsShown = getHs();
+    distance = 0; stride = 0; speed = BASE_SPEED; score = 0; hsShown = getHs();
     luffyY = 0; luffyVy = 0; jumping = false; ducking = false;
     obstacles = []; nextSpawnDist = 0; lastSpawnType = null;
     invincibleUntil = 0; nextPowerupDist = distance + speed * (14 + Math.random() * 10);
