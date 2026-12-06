@@ -4146,3 +4146,19 @@ html.xmas #screen-landing::after, html.xmas #screen-advent::after { transform-or
 .xm-cd i { font-style: normal; opacity: .6; }
 .xm-cd b.f { animation: xmFlip .5s ease-in-out; } @keyframes xmFlip { 0% { transform: rotateX(0); } 50% { transform: rotateX(-90deg); } 100% { transform: rotateX(0); } }
 @media (prefers-reduced-motion: reduce) { #xm-walk, .xm-env2 .ltr, .xm-env2 .flp, .xm-cd b.f, .xt .xg.drop { animation: none !important; } .xm-env2 .flp { transform: rotateX(180deg); z-index: 0; } .xm-env2 .ltr { transform: translateY(-50px); } }
+
+/* ══ SNAKE : choix du mode, ligne d'infos en partie, onglets du classement ══ */
+.snake-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; margin: 4px 0 2px; }
+.snake-mode { position: relative; display: grid; gap: 3px; justify-items: start; text-align: left; min-height: 44px; padding: 10px; border: 2px solid var(--ink); border-radius: 12px; background: var(--card); color: var(--text); font: inherit; cursor: pointer; box-shadow: 0 2px 0 var(--hard); }
+.snake-mode[aria-pressed="true"] { background: var(--mark); box-shadow: 0 2px 0 var(--hard), 0 0 0 3px var(--accent); }
+.snake-mode:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.snake-mode-ic svg { width: 40px; height: 40px; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.snake-mode b { font: 400 17px var(--font-display); }
+.snake-mode em { font-style: normal; color: var(--muted); font-size: 12px; line-height: 1.25; }
+.snake-mode[aria-pressed="true"] em { color: #4a4d55; }
+:root:not(.light) .snake-mode[aria-pressed="true"] { color: #22252b; } :root:not(.light) .snake-mode[aria-pressed="true"] .snake-mode-ic svg { stroke: #22252b; }
+.snake-mode-new { position: absolute; right: 8px; top: 8px; font: 700 11px var(--font-body); font-style: normal; background: var(--margin, #d23a4f); color: #fff; border-radius: 6px; padding: 1px 6px; }
+.snake-mode-desc { margin: 0; min-height: 3.2em; color: var(--muted); font-size: 14px; text-align: center; }
+.snake-mode-hud { min-height: 20px; margin: 4px 0; font: 700 14px var(--font-body); font-variant-numeric: tabular-nums; text-align: center; color: var(--text); }
+.snake-lb-tabs { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; margin-bottom: 6px; }
+#snake-canvas { max-width: 100%; }

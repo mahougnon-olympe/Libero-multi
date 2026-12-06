@@ -1079,7 +1079,7 @@ const DICT = {
     shopHonoraryNote:'Deviens 1er au classement global pour obtenir ce titre.',
     shopCursorSnakesTitle:'🖱️ Skins de curseur',
     shopSnakeSkinsTitle:'🐍 Skins Snake (Évents)',
-    shopSnakeSkinNames:{'snakeskin-gems':'Serpent de Gemmes','snakeskin-cyber':'Serpent Cyber','snakeskin-lava':'Serpent de Lave','snakeskin-galaxy':'Serpent Galaxie','snakeskin-rainbow':'Serpent Arc-en-ciel','snakeskin-8bit':'Serpent 8-bit','snakeskin-gold':'Serpent Doré'},
+    shopSnakeSkinNames:{'snakeskin-gems':'Serpent de Gemmes','snakeskin-cyber':'Serpent Cyber','snakeskin-lava':'Serpent de Lave','snakeskin-galaxy':'Serpent Galaxie','snakeskin-rainbow':'Serpent Arc-en-ciel','snakeskin-8bit':'Serpent 8-bit','snakeskin-gold':'Serpent Doré','snakeskin-gommettes':'Serpent Gommettes','snakeskin-ruban':'Serpent Ruban de Noël'},
     shopCursorSnakeNames:{'cursorsnake-chauve':'Chauves-souris','cursorsnake-pixel':'Pointillés au crayon','cursorsnake-neon':'Trait de feutre','cursorsnake-comet':'Poussière de craie','cursorsnake-electric':'Gribouillis','cursorsnake-stars':'Étoiles à la craie','cursorsnake-fire':'Encre de Chine'},
     shopAvatarsTitle:'🎭 Avatars',
     shopAvatarNames:{'avatar-gamepad':'Manette','avatar-cat':'Chat Pixel','avatar-lightning':'Éclair','avatar-rocket':'Fusée','avatar-robot':'Robot','avatar-skull':'Crâne','avatar-crown':'Couronne','avatar-ball':'Ballon de Foot','avatar-lion':'Lion','avatar-ghost':'Fantôme','avatar-unicorn':'Licorne','avatar-dragon':'Dragon'},
@@ -1903,7 +1903,7 @@ const DICT = {
     honorModalBtn:'Accept',
     shopCursorSnakesTitle:'🖱️ Cursor Skins',
     shopSnakeSkinsTitle:'🐍 Snake skins (Events)',
-    shopSnakeSkinNames:{'snakeskin-gems':'Gem Snake','snakeskin-cyber':'Cyber Snake','snakeskin-lava':'Lava Snake','snakeskin-galaxy':'Galaxy Snake','snakeskin-rainbow':'Rainbow Snake','snakeskin-8bit':'8-bit Snake','snakeskin-gold':'Golden Snake'},
+    shopSnakeSkinNames:{'snakeskin-gems':'Gem Snake','snakeskin-cyber':'Cyber Snake','snakeskin-lava':'Lava Snake','snakeskin-galaxy':'Galaxy Snake','snakeskin-rainbow':'Rainbow Snake','snakeskin-8bit':'8-bit Snake','snakeskin-gold':'Golden Snake','snakeskin-gommettes':'Sticker Snake','snakeskin-ruban':'Christmas Ribbon Snake'},
     shopCursorSnakeNames:{'cursorsnake-chauve':'Bats','cursorsnake-pixel':'Pencil dots','cursorsnake-neon':'Felt pen line','cursorsnake-comet':'Chalk dust','cursorsnake-electric':'Scribble','cursorsnake-stars':'Chalk stars','cursorsnake-fire':'Indian ink'},
     shopAvatarsTitle:'🎭 Avatars',
     shopAvatarNames:{'avatar-gamepad':'Gamepad','avatar-cat':'Pixel Cat','avatar-lightning':'Lightning','avatar-rocket':'Rocket','avatar-robot':'Robot','avatar-skull':'Skull','avatar-crown':'Crown','avatar-ball':'Football','avatar-lion':'Lion','avatar-ghost':'Ghost','avatar-unicorn':'Unicorn','avatar-dragon':'Dragon'},
@@ -2846,6 +2846,7 @@ function applyLang() {
   const sgot = $('snake-game-over-text'); if (sgot) sgot.textContent = d.snakeGameOver;
   const snhs = $('snake-new-hs');        if (snhs) snhs.textContent = d.snakeNewRecord;
   const bsr  = $('btn-snake-restart');   if (bsr)  bsr.textContent  = d.btnSnakeRestart;
+  window._snakeRetexte?.();
   const bsq  = $('btn-snake-quit');      if (bsq)  bsq.textContent  = d.btnSnakeQuit;
   const spt  = $('snake-pause-text');    if (spt)  spt.textContent  = d.snakePause;
   const bsrr = $('btn-snake-resume');    if (bsrr) bsrr.textContent = d.btnSnakeResume;
@@ -5394,7 +5395,7 @@ function renderLeaderboard(data) {
   });
 }
 
-function renderSnakeLeaderboard(data) {
+function renderSnakeLeaderboard(data, unit) {
   const el = document.getElementById('snake-lb-list');
   if (!el) return;
   if (!data || data.length === 0) {
@@ -5406,7 +5407,7 @@ function renderSnakeLeaderboard(data) {
     <div class="lb-row lb-row-clickable${_lbMe(e.name)}${i === 0 ? ' lb-top1' : ''}" data-pname="${_escHtml(e.name)}" data-cosmetic="${e.cosmetic||''}" data-avatar="${e.avatar||''}" data-cursor="${e.cursorSnake||''}" data-font="${e.font||''}" data-nameeffect="${e.nameEffect||''}">
       <span class="lb-rank">${_lbRank(i)}</span>
       <span class="lb-name">${_lbPt(e.portrait, e.pframe)}<span class="lb-nm ${_cosmeticClass(e.cosmetic)} ${_fontClass(e.font)} ${_nameEffectClass(e.nameEffect)}">${e.name}${_titleHtml(e.title, e.honorTitle)}</span></span>
-      <span class="lb-score-snake">${e.hs} <span class="lb-unit">${t().snakeUnit}</span></span>
+      <span class="lb-score-snake">${e.hs} <span class="lb-unit">${unit !== undefined ? unit : t().snakeUnit}</span></span>
     </div>
   `).join('');
   el.querySelectorAll('.lb-row-clickable').forEach(row => {
@@ -7149,7 +7150,7 @@ socket.on('global-leaderboard-update', (data) => {
   _updateLibsCountdown();
 });
 
-socket.on('snake-leaderboard-update', (data) => { _snakeLbData = data || []; renderSnakeLeaderboard(data); });
+socket.on('snake-leaderboard-update', (data) => { _snakeLbData = data || []; if (window._snakeLbMode && window._snakeLbMode() !== 'classic') return; renderSnakeLeaderboard(data); });
 socket.on('luffy-leaderboard-update', (data) => { _luffyLbData = data || []; renderLuffyLeaderboard(data); });
 
 socket.on('server-announcement', ({ id, msgFr, msgEn } = {}) => {
@@ -7973,6 +7974,7 @@ function _renderShopItems() {
     {id:'snakeskin-gems',price:50},{id:'snakeskin-cyber',price:80},{id:'snakeskin-lava',price:120},
     {id:'snakeskin-galaxy',price:140},{id:'snakeskin-rainbow',price:180},
     {id:'snakeskin-8bit',price:100},{id:'snakeskin-gold',price:160},
+    {id:'snakeskin-gommettes',price:300},{id:'snakeskin-ruban',price:250},
   ];
   const ALL_AVATARS = [
     {id:'avatar-gamepad',price:15},{id:'avatar-cat',price:15},{id:'avatar-lightning',price:25},
@@ -8098,7 +8100,7 @@ function _renderShopItems() {
     else if (type === 'title' && honorary) previewHtml = `<span class="shop-title-preview">${playerPreview} <span class="player-honor-tag">${name || ''}</span></span>`;
     else if (type === 'title')      previewHtml = `<span class="shop-title-preview">${playerPreview} <span class="shop-title-tag">${name || ''}</span></span>`;
     else if (type === 'cursorsnake') previewHtml = `<div class="shop-emoji-preview">🐍</div>`;
-    else if (type === 'snakeskin')  previewHtml = `<div class="shop-emoji-preview">${({'snakeskin-gems':'💎','snakeskin-cyber':'⬡','snakeskin-lava':'🔥','snakeskin-galaxy':'⭐','snakeskin-rainbow':'🌈','snakeskin-8bit':'👾','snakeskin-gold':'🪙'})[id]||'🐍'}</div>`;
+    else if (type === 'snakeskin')  previewHtml = `<div class="shop-emoji-preview">${window._snakeSkinPrev(id)}</div>`;
     else if (type === 'avatar')     previewHtml = `<div class="shop-emoji-preview av-prev">${_avatarSvg(id)}</div>`;
     else if (type === 'p4token')    previewHtml = `<div class="shop-emoji-preview">🔴🟡</div>`;
     else if (type === 'ttt')        previewHtml = `<div class="shop-emoji-preview">${_TTT_E[id]||'✖️⭕'}</div>`;
@@ -9174,7 +9176,7 @@ function _cosmeticPreviewHtmlBase(type, id, itemName) {
     case 'nameeffect':  return `<span class="shop-nameeffect-preview"><span class="${id}">${nm}</span></span>`;
     case 'title':       return `<span class="shop-title-tag">${_escHtml(itemName || '')}</span>`;
     case 'cursorsnake': return `<div class="shop-emoji-preview">🐍</div>`;
-    case 'snakeskin':   return `<div class="shop-emoji-preview">${({'snakeskin-gems':'💎','snakeskin-cyber':'⬡','snakeskin-lava':'🔥','snakeskin-galaxy':'⭐','snakeskin-rainbow':'🌈','snakeskin-8bit':'👾','snakeskin-gold':'🪙'})[id] || '🐍'}</div>`;
+    case 'snakeskin':   return `<div class="shop-emoji-preview">${window._snakeSkinPrev(id)}</div>`;
     case 'avatar':      return `<div class="shop-emoji-preview av-prev">${_avatarSvg(id)}</div>`;
     case 'p4token':     return `<div class="shop-emoji-preview">🔴🟡</div>`;
     case 'ttt':         return `<div class="shop-emoji-preview">${_LOCKER_EMOJI.ttt[id] || '✖️⭕'}</div>`;
@@ -9726,6 +9728,14 @@ function showCursorSnakeToast(msg) {
   _cursorToastTimer = setTimeout(() => el.classList.remove('show'), 2200);
 }
 
+
+// Apercu boutique d'un skin Snake : dessin pour les nouveaux, emoji pour les anciens.
+window._snakeSkinPrev = id => {
+  if (id === 'snakeskin-gommettes') return '<svg viewBox="0 0 80 40" width="80" height="40" aria-hidden="true">' + ['#d23a4f', '#ffd23f', '#3d64b8', '#2f9e5b', '#ff8fb1', '#d23a4f'].map((c, i) => `<circle cx="${10 + i * 11}" cy="${22 - Math.sin(i) * 5}" r="${i === 5 ? 7 : 5.6}" fill="${c}" stroke="#fff" stroke-width="2"/><circle cx="${10 + i * 11}" cy="${22 - Math.sin(i) * 5}" r="${i === 5 ? 7.6 : 6.2}" fill="none" stroke="#22252b" stroke-width="1.2"/>`).join('') + '</svg>';
+  if (id === 'snakeskin-ruban') return '<svg viewBox="0 0 80 40" width="80" height="40" aria-hidden="true"><path d="M8 26c10-12 20 8 30-2s20-10 32-4" fill="none" stroke="#22252b" stroke-width="10" stroke-linecap="round"/><path d="M8 26c10-12 20 8 30-2s20-10 32-4" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M8 26c10-12 20 8 30-2s20-10 32-4" fill="none" stroke="#d23a4f" stroke-width="7" stroke-dasharray="3.5 3.5"/></svg>';
+  return ({'snakeskin-gems':'💎','snakeskin-cyber':'⬡','snakeskin-lava':'🔥','snakeskin-galaxy':'⭐','snakeskin-rainbow':'🌈','snakeskin-8bit':'👾','snakeskin-gold':'🪙'})[id] || '🐍';
+};
+
 // ── Évents : Snake Challenge ──────────────────────────────────────────────────
 (function () {
   const HS_KEY         = 'libero_snake_event_hs';
@@ -9772,13 +9782,112 @@ function showCursorSnakeToast(msg) {
     return p;
   }
 
+  // ── Modes (Parcours, Territoire, Arene) : moteur dans snake-modes.js ──────────
+  const MODE_KEY = 'libero_snake_mode', MODE_SESS = 'libero_snake_mode_session', MODE_IDS = ['classic', 'parcours', 'territoire', 'arena'];
+  let mode = MODE_IDS.includes(localStorage.getItem(MODE_KEY)) ? localStorage.getItem(MODE_KEY) : 'classic';
+  let modeApi = null, modeBest = 0, lbMode = 'classic', modeTimer = 0;
+  const MODE_TX = {
+    fr: { names: { classic: 'Classique', parcours: 'Parcours', territoire: 'Territoire', arena: 'Arène' }, tags: { classic: 'Le jeu de toujours', parcours: 'Pièges et bonus', territoire: 'Colorie la page', arena: 'Contre 2 crayons' },
+      descs: { classic: 'Mange, grandis, ne te touche pas. Les bords te font traverser la page.', parcours: 'Des taches d\'encre bloquent la page. L\'éclair double les points 8 s. La gomme te raccourcit de 3.', territoire: 'Sors de ta zone, trace, reviens pour remplir. Les gommes coupent ton trait. 70 % de la page pour gagner.', arena: 'Toi contre deux crayons pendant 75 s. La page se déchire par les bords toutes les 14 s.' },
+      news: 'Nouveau', record: 'record', units: { classic: '', parcours: 'pts', territoire: '%', arena: 'taille' }, labels: { classic: 'Score', parcours: 'Score', territoire: 'Page', arena: 'Taille' }, skins: 'Skins Snake en boutique', modes: 'Modes de jeu' },
+    en: { names: { classic: 'Classic', parcours: 'Trail', territoire: 'Territory', arena: 'Arena' }, tags: { classic: 'The usual game', parcours: 'Traps and bonuses', territoire: 'Color the page', arena: 'Versus 2 pencils' },
+      descs: { classic: 'Eat, grow, do not touch yourself. The edges let you cross the page.', parcours: 'Ink blots block the page. The bolt doubles points for 8 s. The eraser shrinks you by 3.', territoire: 'Leave your zone, draw, come back to fill. Erasers cut your line. Color 70% of the page to win.', arena: 'You against two pencils for 75 s. The page tears from the edges every 14 s.' },
+      news: 'New', record: 'best', units: { classic: '', parcours: 'pts', territoire: '%', arena: 'size' }, labels: { classic: 'Score', parcours: 'Score', territoire: 'Page', arena: 'Size' }, skins: 'Snake skins in the shop', modes: 'Game modes' }
+  };
+  const mtx = () => MODE_TX[currentLang === 'en' ? 'en' : 'fr'];
+  const MODE_ICONS = {
+    classic: '<svg viewBox="0 0 44 44"><path d="M8 30c0-8 8-8 14-8s14 0 14-8"/><circle cx="36" cy="12" r="3.4"/></svg>',
+    parcours: '<svg viewBox="0 0 44 44"><path d="M10 34c0-10 10-8 14-14s0-12 10-12"/><circle cx="12" cy="12" r="5" fill="currentColor"/><path d="M30 28l-4 8h5l-2 6 7-10h-5l2-4z"/></svg>',
+    territoire: '<svg viewBox="0 0 44 44"><rect x="6" y="6" width="32" height="32" rx="3"/><path d="M6 20l14-14M6 32L32 6M18 38L38 18M30 38l8-8"/></svg>',
+    arena: '<svg viewBox="0 0 44 44"><path d="M8 32L30 10l6 6L14 38zM36 32L14 10l-6 6 22 22z"/></svg>'
+  };
+  const modeHs = m => m === 'classic' ? getHs() : parseInt(localStorage.getItem('libero_snake_hs_' + m) || '0', 10);
+  function renderModes() {
+    const box = document.getElementById('snake-modes'); if (!box) return; const x = mtx();
+    box.setAttribute('aria-label', x.modes);
+    box.innerHTML = MODE_IDS.map(m => `<button type="button" class="snake-mode" data-mode="${m}" aria-pressed="${m === mode}">${m !== 'classic' ? `<i class="snake-mode-new">${x.news}</i>` : ''}<span class="snake-mode-ic" aria-hidden="true">${MODE_ICONS[m]}</span><b>${x.names[m]}</b><em>${x.tags[m]} · ${x.record} ${modeHs(m)}${m === 'territoire' ? ' %' : ''}</em></button>`).join('');
+    const d = document.getElementById('snake-mode-desc'); if (d) d.textContent = x.descs[mode];
+    const sk = document.getElementById('btn-snake-skins'); if (sk) sk.textContent = x.skins;
+    const tabs = document.getElementById('snake-lb-tabs');
+    if (tabs) tabs.innerHTML = MODE_IDS.map(m => `<button type="button" role="tab" class="arcade-tab${m === lbMode ? ' on' : ''}" data-lb="${m}" aria-selected="${m === lbMode}">${x.names[m]}</button>`).join('');
+  }
+  function setLbMode(m) {
+    lbMode = m; renderModes();
+    if (m === 'classic') socket.emit('get-snake-leaderboard'); else socket.emit('get-snake-mode-lb', { mode: m });
+  }
+  window._snakeLbMode = () => lbMode;
+  window._snakeRetexte = () => { renderModes(); if (modeApi) classicHud(); };
+  socket.on('snake-mode-lb', ({ mode: m, list } = {}) => { if (m === lbMode && m !== 'classic') renderSnakeLeaderboard(list || [], mtx().units[m]); });
+  document.getElementById('snake-modes')?.addEventListener('click', e => {
+    const b = e.target.closest('[data-mode]'); if (!b) return;
+    mode = b.dataset.mode; try { localStorage.setItem(MODE_KEY, mode); } catch {} lbMode = mode; renderModes(); setLbMode(mode);
+  });
+  document.getElementById('snake-lb-tabs')?.addEventListener('click', e => { const b = e.target.closest('[data-lb]'); if (b) setLbMode(b.dataset.lb); });
+  document.getElementById('btn-snake-skins')?.addEventListener('click', () => { showScreen('shop'); setTimeout(() => document.querySelector('[data-section="snakeskins"]')?.click(), 120); });
+
+  function classicHud() {
+    const modeHud = document.getElementById('snake-mode-hud'); if (modeHud) modeHud.textContent = '';
+    const m = modeApi ? mode : 'classic', lab = mtx().labels[m];
+    const sst = document.getElementById('snake-score-text'); if (sst) sst.textContent = lab + ' : ';
+    const go = document.getElementById('snake-game-over-text'); if (go && !modeApi) go.textContent = t().snakeGameOver;
+  }
+  const _smHooks = {
+    skin: () => equippedSnakeSkin, legacy: id => (typeof SNAKE_SKINS !== 'undefined' && SNAKE_SKINS[id]) || null,
+    lang: () => (currentLang === 'en' ? 'en' : 'fr'), dark: () => !document.documentElement.classList.contains('light'), size: () => window.innerWidth > 600 ? 420 : 300
+  };
+  function modeHooks() {
+    return Object.assign({}, _smHooks, {
+      hud: txt => { const el = document.getElementById('snake-mode-hud'); if (el) el.textContent = txt; },
+      score: n => { document.getElementById('snake-score-val').textContent = n; if (n > modeBest) { modeBest = n; document.getElementById('snake-hs-val').textContent = n; } },
+      eat: () => { window._sound?.play('snake-eat'); socket.emit('snake-eat', { playerId: getPlayerId() }); },
+      sfx: n => window._sound?.play(n === 'over' ? 'snake-over' : n === 'win' ? 'win' : n === 'coin' ? 'coin' : n === 'pop' ? 'pop' : 'success'),
+      end: r => endMode(r)
+    });
+  }
+  function modeOn() { return !!modeApi && (modeApi.state === 'run' || modeApi.state === 'paused'); }
+  function saveModeSession() { if (!modeOn()) return; try { sessionStorage.setItem(MODE_SESS, JSON.stringify({ mode, save: modeApi.save() })); } catch {} }
+  function clearModeSession() { sessionStorage.removeItem(MODE_SESS); }
+  function stopMode() { clearInterval(modeTimer); if (modeApi) { modeApi.stop(); } modeApi = null; clearModeSession(); }
+  function prepareModeUi() {
+    const hud = document.querySelector('.snake-hud'), css = window.innerWidth > 600 ? 420 : 300; if (hud) hud.style.width = css + 'px';
+    document.getElementById('snake-over-overlay').classList.add('hidden');
+    document.getElementById('snake-pause-overlay').classList.add('hidden');
+    document.getElementById('btn-snake-pause').textContent = '⏸';
+  }
+  function startMode() {
+    canvas = document.getElementById('snake-canvas'); ctx = null;
+    modeApi = window.SnakeModes.create(mode, canvas, modeHooks());
+    modeBest = modeHs(mode); classicHud(); prepareModeUi();
+    socket.emit('snake-game-start', { playerId: getPlayerId() });
+    cursorSnake.enterGame();
+    document.getElementById('snake-score-val').textContent = 0;
+    document.getElementById('snake-hs-val').textContent = modeBest;
+    modeApi.start();
+    clearInterval(modeTimer); modeTimer = setInterval(saveModeSession, 1500);
+  }
+  function endMode(r) {
+    clearInterval(modeTimer); clearModeSession(); modeApi = null;
+    const prev = modeHs(mode), isNew = r.score > prev, unit = mode === 'territoire' ? ' %' : '';
+    if (isNew) {
+      try { localStorage.setItem('libero_snake_hs_' + mode, String(r.score)); } catch {}
+      const name = localStorage.getItem('playerName'); if (name) socket.emit('submit-snake-mode-score', { name, hs: r.score, playerId: getPlayerId(), mode });
+    }
+    socket.emit('solo-game-over', { playerId: getPlayerId(), game: 'snake', score: r.score });
+    document.getElementById('snake-game-over-text').textContent = r.title;
+    document.getElementById('snake-new-hs')?.classList.toggle('hidden', !isNew);
+    const lab = mtx().labels[mode];
+    window._scoreReveal(document.getElementById('snake-over-score'), r.score, n => `${lab} : ${n}${unit} · ${t().snakeBestLabel} : ${Math.max(n, prev)}${unit}`, isNew);
+    document.getElementById('snake-over-overlay').classList.remove('hidden');
+  }
+
   function startGame() {
-    clearSnakeSession();
+    clearSnakeSession(); stopMode();
+    if (mode !== 'classic') { startMode(); return; }
     canvas = document.getElementById('snake-canvas');
     ctx    = canvas.getContext('2d');
     CELL   = window.innerWidth > 600 ? 21 : 15;
     canvas.width  = COLS * CELL;
-    canvas.height = ROWS * CELL;
+    canvas.height = ROWS * CELL; canvas.style.width = ''; canvas.style.height = ''; classicHud();
     const hud = document.querySelector('.snake-hud');
     if (hud) hud.style.width = `${COLS * CELL}px`;
     snake  = [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }];
@@ -9842,6 +9951,15 @@ function showCursorSnakeToast(msg) {
     const skin = SNAKE_SKINS[equippedSnakeSkin];
     _skinTick = (_skinTick + 1) % 360;
 
+    if (!skin && window.SnakeModes) {
+      const dk = !document.documentElement.classList.contains('light');
+      ctx.fillStyle = dk ? '#1f2a26' : '#fdfdf9'; ctx.fillRect(0, 0, COLS * CELL, ROWS * CELL);
+      ctx.strokeStyle = dk ? 'rgba(238,241,234,.07)' : 'rgba(80,130,205,.28)'; ctx.lineWidth = 1;
+      for (let i = 1; i < COLS; i++) { ctx.beginPath(); ctx.moveTo(i * CELL, 0); ctx.lineTo(i * CELL, ROWS * CELL); ctx.stroke(); }
+      for (let j = 1; j < ROWS; j++) { ctx.beginPath(); ctx.moveTo(0, j * CELL); ctx.lineTo(COLS * CELL, j * CELL); ctx.stroke(); }
+      window.SnakeModes.drawClassic(_smHooks, ctx, snake, food, CELL);
+      return;
+    }
     ctx.fillStyle = skin ? skin.boardBg : '#0f0f1a';
     ctx.fillRect(0, 0, COLS * CELL, ROWS * CELL);
 
@@ -9890,6 +10008,7 @@ function showCursorSnakeToast(msg) {
     clearInterval(gameLoop);
     window._sound?.play('snake-over');
     clearSnakeSession();
+    stopMode();
     const isNewHs = score > getHs();
     saveHs(score);
     // Enregistre la participation même si score=0 (premier jeu sans pomme)
@@ -9953,11 +10072,13 @@ function showCursorSnakeToast(msg) {
   // Navigation
   window._openSnake = () => {
     showScreen('snake');
+    lbMode = mode; renderModes();
     updateHsDisplay();
     socket.emit('get-snake-leaderboard');
   };
 
   function showEventIntro() {
+    renderModes();
     document.getElementById('snake-game-wrap').classList.add('hidden');
     document.getElementById('snake-name-form').classList.add('hidden');
     document.getElementById('event-intro').classList.remove('hidden');
@@ -9968,6 +10089,7 @@ function showCursorSnakeToast(msg) {
     clearInterval(gameLoop);
     running = false;
     clearSnakeSession();
+    stopMode();
     showEventIntro();
     cursorSnake.leaveGame();
     cursorSnake.show();
@@ -10044,6 +10166,7 @@ function showCursorSnakeToast(msg) {
     clearInterval(gameLoop);
     running = false;
     clearSnakeSession();
+    stopMode();
     showEventIntro();
     cursorSnake.leaveGame();
     cursorSnake.show();
@@ -10053,6 +10176,12 @@ function showCursorSnakeToast(msg) {
 
   // ── Pause ─────────────────────────────────────────────────────────────────
   function togglePause() {
+    if (modeApi && modeOn()) {
+      const ov = document.getElementById('snake-pause-overlay'), bt = document.getElementById('btn-snake-pause');
+      if (modeApi.state === 'run') { modeApi.pause(); ov.classList.remove('hidden'); bt.textContent = '▶'; saveModeSession(); }
+      else { modeApi.resume(); ov.classList.add('hidden'); bt.textContent = '⏸'; }
+      return;
+    }
     if (!running) return;
     paused = !paused;
     const overlay = document.getElementById('snake-pause-overlay');
@@ -10076,6 +10205,7 @@ function showCursorSnakeToast(msg) {
     running = false;
     paused  = false;
     clearSnakeSession();
+    stopMode();
     document.getElementById('snake-pause-overlay').classList.add('hidden');
     showEventIntro();
     cursorSnake.leaveGame();
@@ -10089,6 +10219,7 @@ function showCursorSnakeToast(msg) {
     running = false;
     paused  = false;
     clearSnakeSession();
+    stopMode();
     document.getElementById('snake-pause-overlay').classList.add('hidden');
     showEventIntro();
     cursorSnake.leaveGame();
@@ -10117,7 +10248,7 @@ function showCursorSnakeToast(msg) {
       ctx    = canvas.getContext('2d');
       CELL   = window.innerWidth > 600 ? 21 : 15;
       canvas.width  = COLS * CELL;
-      canvas.height = ROWS * CELL;
+      canvas.height = ROWS * CELL; canvas.style.width = ''; canvas.style.height = ''; classicHud();
       const hud = document.querySelector('.snake-hud');
       if (hud) hud.style.width = `${COLS * CELL}px`;
       snake   = data.snake;
@@ -10145,6 +10276,34 @@ function showCursorSnakeToast(msg) {
       clearSnakeSession();
     }
   })();
+
+  // Restauration d'une partie de mode apres F5 : reprise en pause, au meme endroit.
+  (function () {
+    const saved = sessionStorage.getItem(MODE_SESS);
+    if (!saved) return;
+    if (sessionStorage.getItem('libero_screen') !== 'snake') { clearModeSession(); return; }
+    try {
+      const data = JSON.parse(saved);
+      if (!MODE_IDS.includes(data.mode) || data.mode === 'classic' || !data.save || !window.SnakeModes) throw new Error();
+      mode = data.mode; canvas = document.getElementById('snake-canvas'); ctx = null;
+      modeApi = window.SnakeModes.create(mode, canvas, modeHooks());
+      modeBest = modeHs(mode); classicHud(); prepareModeUi();
+      socket.emit('snake-game-start', { playerId: getPlayerId() });
+      modeApi.load(data.save);
+      document.getElementById('snake-score-val').textContent = modeApi.score();
+      document.getElementById('snake-hs-val').textContent = modeBest;
+      document.getElementById('event-intro').classList.add('hidden');
+      document.getElementById('snake-lb-card').classList.add('hidden');
+      document.getElementById('snake-game-wrap').classList.remove('hidden');
+      document.getElementById('snake-pause-overlay').classList.remove('hidden');
+      document.getElementById('btn-snake-pause').textContent = '▶';
+      cursorSnake.enterGame(); cursorSnake.hide();
+      clearInterval(modeTimer); modeTimer = setInterval(saveModeSession, 1500);
+    } catch { stopMode(); }
+  })();
+  window.addEventListener('beforeunload', saveModeSession);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) saveModeSession(); });
+  renderModes();
 })();
 
 // ── Libero Run (jeu communautaire) ────────────────────────────────────────

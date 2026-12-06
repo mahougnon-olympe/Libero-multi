@@ -812,7 +812,10 @@
       <h2 id="snake-challenge-title">Snake Challenge</h2>
       <p id="snake-challenge-desc">Nourris ton serpent pour le faire grandir sur tout le site !</p>
       <div class="event-hs-display" id="event-hs-display"></div>
+      <div class="snake-modes" id="snake-modes" role="group"></div>
+      <p class="snake-mode-desc" id="snake-mode-desc"></p>
       <button id="btn-event-play" class="btn btn-primary">Jouer</button>
+      <button type="button" class="quit-link" id="btn-snake-skins">Skins Snake en boutique</button>
     </div>
     <!-- Formulaire pseudo (obligatoire avant de jouer) -->
     <div class="snake-name-form hidden" id="snake-name-form">
@@ -834,6 +837,7 @@
         <span></span>
         <span id="snake-lb-title-span">Classement Snake</span>
       </div>
+      <div class="arcade-lb-tabs snake-lb-tabs" id="snake-lb-tabs" role="tablist"></div>
       <div id="snake-lb-list" class="snake-lb-list">
         <p class="lb-empty">Aucun score enregistré.</p>
       </div>
@@ -845,6 +849,7 @@
         <button id="btn-snake-pause" class="snake-pause-btn" title="Pause"><span data-ic="pause"></span></button>
         <span><span id="snake-best-text">Meilleur&nbsp;: </span><strong id="snake-hs-val">0</strong></span>
       </div>
+      <div class="snake-mode-hud" id="snake-mode-hud" aria-live="polite"></div>
       <div class="snake-canvas-wrap">
         <canvas id="snake-canvas" width="300" height="300"></canvas>
         <div class="snake-over-overlay hidden" id="snake-over-overlay">
@@ -2169,6 +2174,7 @@
   <script src="portrait.js"></script>
   <script src="onb-quick.js"></script>
   <script src="flags-data.js"></script>
+  <script src="snake-modes.js?v=1"></script>
   <script src="app.js" fetchpriority="high" onload="window.__appPret&&window.__appPret()" onerror="window.__appEchec&&window.__appEchec()"></script>
   <script src="weekend.js?v=1" defer></script>
   <script src="goal.js?v=1" defer></script>

@@ -56,6 +56,10 @@ const triviaLeaderboard = new Map();
 const snakeLeaderboard  = new Map();
 const luffyLeaderboard  = new Map();
 const snakeVotes        = new Map(); // playerId -> 'yes'|'no'
+// Classements des modes Snake (Parcours, Territoire, Arene) : mode -> Map(playerId -> { name, hs }).
+// Le mode Classique garde snakeLeaderboard. Plafonds de plausibilite par mode.
+const SNAKE_MODES = { parcours: 400, territoire: 100, arena: 60 };
+const snakeModeLb = { parcours: new Map(), territoire: new Map(), arena: new Map() };
 const comments        = [];
 const feedVideos      = []; // [{ _id, url, titre, ordre, actif, createdAt }]
 const feedBooks       = []; // [{ _id, titre, auteur, categorie, couverture, url, description, ordre, actif, createdAt }]
@@ -442,6 +446,7 @@ async function loadData() {
     if (Array.isArray(d.likedBy) && d.likedBy.length) commentLikeMap.set(d._id.toString(), new Set(d.likedBy));
   });
   slbDocs.forEach(d => snakeLeaderboard.set(d._id, { name: d.name || '', hs: d.hs }));
+  try { (await db.collection('snake_mode_lb').find().toArray()).forEach(d => { if (snakeModeLb[d.mode]) snakeModeLb[d.mode].set(d.pid, { name: d.name || '', hs: d.hs || 0 }); }); } catch (e) { console.error('Chargement classements snake (modes):', e.message); }
   llbDocs.forEach(d => luffyLeaderboard.set(d._id, { name: d.name || '', hs: d.hs }));
   libsDocs.forEach(d => libs.set(d._id, { name: d.name || '', balance: d.balance || 0, lastActive: d.lastActive || Date.now(), pendingBoostHint: d.pendingBoostHint || 0, usedCodes: d.usedCodes || [], ownedCosmetics: d.ownedCosmetics || [], equippedCosmetic: d.equippedCosmetic || null, equippedFont: d.equippedFont || null, equippedBubble: d.equippedBubble || null, equippedBackground: d.equippedBackground || null, equippedNameEffect: d.equippedNameEffect || null, equippedTitle: d.equippedTitle || null, equippedCursorSnake: d.equippedCursorSnake || null, equippedAvatar: d.equippedAvatar || null, portrait: d.portrait || null, equippedP4Token: d.equippedP4Token || null, equippedTtt: d.equippedTtt || null, equippedChess: d.equippedChess || null, equippedSnakeSkin: d.equippedSnakeSkin || null, equippedClickFx: d.equippedClickFx || null, equippedEmojiPack: d.equippedEmojiPack || null, equippedVictoryBan: d.equippedVictoryBan || null, equippedSoundPack: d.equippedSoundPack || null, equippedUnoSkin: d.equippedUnoSkin || null, equippedFlagFrame: d.equippedFlagFrame || null, equippedPFrame: d.equippedPFrame || null, flagsBest: d.flagsBest || null, equippedEmotes: Array.isArray(d.equippedEmotes) ? d.equippedEmotes : (d.equippedEmote ? [d.equippedEmote] : []), refundCardsUsedAt: d.refundCardsUsedAt || [], ownedBooks: d.ownedBooks || [], honorTitle: d.honorTitle || null, pendingHonorModal: d.pendingHonorModal || null, streak: d.streak || null, challenges: d.challenges || null, lifetime: d.lifetime || {}, permClaimed: d.permClaimed || [], referredBy: d.referredBy || null, referralRewarded: !!d.referralRewarded, referrals: d.referrals || 0, xp: d.xp || 0, hwGift: d.hwGift || null, iq: d.iq ?? null, iqAt: d.iqAt || 0, wheelDay: d.wheelDay || null, friends: Array.isArray(d.friends) ? d.friends : [], friendRequests: Array.isArray(d.friendRequests) ? d.friendRequests : [], pendingGifts: Array.isArray(d.pendingGifts) ? d.pendingGifts : [], giftSentDay: d.giftSentDay || null, vipUntil: d.vipUntil || 0, dailyGiftDay: d.dailyGiftDay || null, advent: d.advent || null, badges: Array.isArray(d.badges) ? d.badges : [], onboardRewards: Array.isArray(d.onboardRewards) ? d.onboardRewards : [], history: Array.isArray(d.history) ? d.history : [], dmBlocked: Array.isArray(d.dmBlocked) ? d.dmBlocked : [], dmPush: d.dmPush !== false, lang: d.lang || null, tttModel: d.tttModel || null, chessModel: d.chessModel || null, pushUnopened: d.pushUnopened || 0, pushDay: d.pushDay || null, pushCount: d.pushCount || 0, pushSent: d.pushSent || {}, pushLastAt: d.pushLastAt || 0 }));
   aliasDocs.forEach(d => playerIdAliases.set(d._id, d.canonId));
@@ -555,6 +560,13 @@ function dbUpsertSnakeLeaderboard(id, entry) {
   db.collection('snake_leaderboard')
     .updateOne({ _id: id }, { $set: { name: entry.name, hs: entry.hs } }, { upsert: true })
     .catch(e => console.error('Erreur sauvegarde classement snake:', e));
+}
+
+function dbUpsertSnakeModeLb(mode, id, entry) {
+  if (!db) return;
+  db.collection('snake_mode_lb')
+    .updateOne({ _id: mode + ':' + id }, { $set: { mode, pid: id, name: entry.name, hs: entry.hs } }, { upsert: true })
+    .catch(e => console.error('Erreur sauvegarde classement snake (mode):', e));
 }
 
 function dbUpsertLuffyLeaderboard(id, entry) {
@@ -2265,6 +2277,8 @@ const COSMETICS = [
   { id: 'snakeskin-rainbow',    type: 'snakeskin',   price: 180 },
   { id: 'snakeskin-8bit',       type: 'snakeskin',   price: 100 },
   { id: 'snakeskin-gold',       type: 'snakeskin',   price: 160 },
+  { id: 'snakeskin-gommettes',  type: 'snakeskin',   price: 300 },
+  { id: 'snakeskin-ruban',      type: 'snakeskin',   price: 250 },
   // Particules de clic
   { id: 'clickfx-bubbles',      type: 'clickfx',     price: 15  },
   { id: 'clickfx-confetti',     type: 'clickfx',     price: 30  },
@@ -2810,6 +2824,18 @@ function getSnakeLeaderboardData() {
   return [...byName.values()]
     .sort((a, b) => b.hs - a.hs || a.name.localeCompare(b.name))
     .slice(0, 10)
+    .map(e => ({ ...e, cosmetic: getCosmeticByName(e.name), font: getFontByName(e.name), nameEffect: getNameEffectByName(e.name), title: getTitleByName(e.name), pframe: getPFrameByName(e.name), honorTitle: getHonorTitleByName(e.name), avatar: getAvatarByName(e.name), portrait: getPortraitByName(e.name), cursorSnake: getCursorSnakeByName(e.name) }));
+}
+
+function getSnakeModeLbData(mode) {
+  const m = snakeModeLb[mode]; if (!m) return [];
+  const byName = new Map();
+  for (const [, s] of m.entries()) {
+    if (!(s.hs > 0)) continue;
+    const e = byName.get(s.name || '?');
+    if (!e || s.hs > e.hs) byName.set(s.name || '?', { name: s.name || '?', hs: s.hs });
+  }
+  return [...byName.values()].sort((a, b) => b.hs - a.hs || a.name.localeCompare(b.name)).slice(0, 10)
     .map(e => ({ ...e, cosmetic: getCosmeticByName(e.name), font: getFontByName(e.name), nameEffect: getNameEffectByName(e.name), title: getTitleByName(e.name), pframe: getPFrameByName(e.name), honorTitle: getHonorTitleByName(e.name), avatar: getAvatarByName(e.name), portrait: getPortraitByName(e.name), cursorSnake: getCursorSnakeByName(e.name) }));
 }
 
@@ -4335,6 +4361,7 @@ io.on('connection', (socket) => {
       const entry = map.get(id);
       if (entry) { entry.name = newName; map.set(id, entry); upsert(id, entry); changed = true; }
     });
+    for (const mode of Object.keys(snakeModeLb)) { const en = snakeModeLb[mode].get(id); if (en) { en.name = newName; dbUpsertSnakeModeLb(mode, id, en); } }
     if (changed) {
       refreshAllHonorTitles();
       io.emit('leaderboard-update', getLeaderboardData());
@@ -4358,6 +4385,23 @@ io.on('connection', (socket) => {
     } else if (result === 'registered') {
       io.emit('global-leaderboard-update', getGlobalLeaderboardData());
     }
+  });
+
+  // Classements des modes Parcours / Territoire / Arene (le Classique garde submit-snake-score).
+  socket.on('get-snake-mode-lb', ({ mode } = {}) => {
+    if (!SNAKE_MODES[mode]) return;
+    socket.emit('snake-mode-lb', { mode, list: getSnakeModeLbData(mode) });
+  });
+  socket.on('submit-snake-mode-score', ({ name, hs, playerId, mode } = {}) => {
+    if (!SNAKE_MODES[mode] || typeof hs !== 'number' || !Number.isFinite(hs)) return;
+    const playerName = sanitizeName(name); if (!playerName) return;
+    const id = safePlayerId(playerId) || playerName;
+    const score = Math.min(SNAKE_MODES[mode], Math.max(0, Math.floor(hs)));
+    const m = snakeModeLb[mode], cur = m.get(id) || { name: playerName, hs: 0 };
+    cur.name = playerName;
+    if (score > cur.hs) { cur.hs = score; m.set(id, cur); dbUpsertSnakeModeLb(mode, id, cur); io.emit('snake-mode-lb', { mode, list: getSnakeModeLbData(mode) }); }
+    else if (!m.has(id)) m.set(id, cur);
+    updateLastActive(id, playerName);
   });
 
   socket.on('submit-luffy-score', ({ name, hs, playerId } = {}) => {
