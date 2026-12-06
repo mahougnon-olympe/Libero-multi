@@ -16372,6 +16372,7 @@ try { restoreSoloTrivia(); } catch (e) { clearTriviaSession(); }
   const msg = (txt, ok) => { const m = document.getElementById('pe-msg'); m.textContent = txt || ''; m.classList.toggle('ok', !!ok); };
   function missing() { return P.lockedIds(draft).filter(id => !owned(id)); }
   function paint() {
+    if (!draft) return;
     const d = t(), L = lang();
     document.getElementById('pe-preview').innerHTML = P.svg(draft);
     document.getElementById('pe-photo').className = 'pe-photo pe-fr' + draft.frame;
