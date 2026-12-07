@@ -256,7 +256,20 @@
       document.body.appendChild(c); setTimeout(() => c.remove(), 1100);
     }
   }
-  function ask(d) { socket.emit('open-advent-door', { playerId: getPlayerId(), day: d }); }
+  // Filet de securite : si la reponse du serveur ne vient jamais (connexion coupee), on debloque les portes
+  // et on redemande l'etat reel, au lieu de rester bloque jusqu'a un F5.
+  let askT = 0;
+  function unstick() { clearTimeout(askT); askT = 0; }
+  function ask(d) {
+    clearTimeout(askT);
+    askT = setTimeout(() => {
+      askT = 0; if (!busy) return;
+      queue = []; summary = null; busy = false;
+      try { socket.emit('get-advent', { playerId: getPlayerId() }); } catch {}
+      toast(L().err);
+    }, 10000);
+    socket.emit('open-advent-door', { playerId: getPlayerId(), day: d });
+  }
   function onDoor(el) {
     if (busy && !queue.length) return;
     const d = +el.dataset.d, st = stOf(d);
@@ -285,7 +298,7 @@
 
   socket.on('advent-state', s => { S = s; if ($('advent-root') && $('screen-advent')?.classList.contains('active')) render(); drawHome(); });
   socket.on('advent-opened', ({ reward, state }) => {
-    const wasQueue = queue.length > 0 || summary;
+    unstick();
     S = state;
     const el = $('xm-doors') && document.querySelector(`.xd[data-d="${reward.day}"]`);
     if (reward.day === 25) { render(); } else if (el) { const r = el._at || el.getBoundingClientRect(); snd('xm-door'); el.className = 'xd st-open pop'; el.innerHTML = doorHtml(reward.day).replace(/^<button[^>]*>|<\/button>$/g, ''); sync(); confetti(r.left + r.width / 2, r.top + r.height / 2); if (!queue.length && !summary) cannons(60); }
@@ -300,10 +313,10 @@
   });
   socket.on('advent-error', ({ err, state } = {}) => {
     if (state) { S = state; if ($('screen-advent')?.classList.contains('active')) render(); drawHome(); }
-    queue = []; summary = null; busy = false;
+    unstick(); queue = []; summary = null; busy = false;
     toast(err === 'need-name' ? L().needName : err === 'locked' ? L().lock : L().err);
   });
-  socket.on('connect', () => { try { socket.emit('get-advent', { playerId: getPlayerId() }); } catch {} });
+  socket.on('connect', () => { unstick(); busy = false; queue = []; summary = null; try { socket.emit('get-advent', { playerId: getPlayerId() }); } catch {} });
 
   /* ── Bandeau d'accueil ──────────────────────────────────────────────────── */
   function drawHome() {
