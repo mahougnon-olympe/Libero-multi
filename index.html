@@ -137,7 +137,6 @@
         onload="this.media='all'; if (window.__cssPret) window.__cssPret();" />
   <noscript><link rel="stylesheet" href="cahier.css" /></noscript>
   <link rel="stylesheet" href="weekend.css?v=4" media="print" onload="this.media='all'" />
-  <link rel="stylesheet" href="goal.css?v=1" media="print" onload="this.media='all'" />
   <script>(function(){try{var n=Date.now();if(n>=Date.parse('2026-10-28T00:00:00+01:00')&&n<Date.parse('2026-11-02T00:00:00+01:00')&&localStorage.getItem('libero_hw_off')!=='1'){var r=document.documentElement;r.classList.add('hw-boot');if(sessionStorage.getItem('libero_hw_boot'))r.classList.add('hw-seen');else sessionStorage.setItem('libero_hw_boot','1');}}catch(e){}})();</script>
   <script>(function(){var s=sessionStorage.getItem('libero_screen');if(s&&s!=='landing'){document.documentElement.classList.add('restoring');document.documentElement.setAttribute('data-restore',s);}
     // Une partie multijoueur (ou un quiz en salon) est en cours : le serveur doit repondre avant qu'il y ait quoi que ce soit a afficher.
@@ -280,7 +279,6 @@
     <div id="hk-home" class="hk-home" hidden></div>
     <div id="bingo-home" class="hk-home bingo-home" hidden></div>
     <div id="wk-home" class="hk-home bingo-home" hidden></div>
-    <div id="goal-home" class="hk-home bingo-home" hidden></div>
     <button id="advent-home" class="advent-home" type="button" hidden></button>
 
     <div class="landing-grid">
@@ -786,7 +784,6 @@
       <h1><span class="ui-ic ttl" data-ic="calweek"></span> <span id="events-screen-title">Évents</span></h1>
       <p class="subtitle" id="events-screen-sub">Le calendrier des week-ends</p>
     </div>
-    <section id="goal-box" hidden aria-label="Objectif commun"></section>
     <section id="wk-box" hidden aria-label="Week-end"></section>
     <div class="evcal" id="evcal"></div>
   </div>
@@ -2177,7 +2174,6 @@
   <script src="snake-modes.js?v=1"></script>
   <script src="app.js" fetchpriority="high" onload="window.__appPret&&window.__appPret()" onerror="window.__appEchec&&window.__appEchec()"></script>
   <script src="weekend.js?v=1" defer></script>
-  <script src="goal.js?v=1" defer></script>
   <script src="advent.js?v=3" defer></script>
   <!-- Icones en relief : vrai paquet lucide-react en module ES, charge apres
        le reste. Si le CDN ne repond pas, le jeu a trait de UI_ICONS reste. -->

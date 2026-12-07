@@ -2487,7 +2487,7 @@ window._arcade = (() => {
 })();
 
 function applyLang() {
-  try { window._hkApply?.(); window._bingoApply?.(); window._qrApply?.(); window._wkApply?.(); window._goalApply?.(); } catch {}
+  try { window._hkApply?.(); window._bingoApply?.(); window._qrApply?.(); window._wkApply?.(); } catch {}
   const d = t();
   document.querySelectorAll('[data-sp-label]').forEach(el => { const v = d[el.dataset.spLabel]; if (v) el.textContent = v; });
   document.documentElement.lang = currentLang;
