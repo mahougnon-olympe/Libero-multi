@@ -513,6 +513,10 @@ h1 {
   border-radius: 50%;
 }
 .chess-sq.in-check { background: #e05252 !important; }
+.chess-sq.castle::after { width: 88%; height: 88%; background: transparent; border: 4px dashed #2f7d32; border-radius: 50%; }
+.chess-sq.castle-rook { box-shadow: inset 0 0 0 4px #2f7d32; animation: chCastle 1.4s ease-in-out infinite; }
+@keyframes chCastle { 50% { box-shadow: inset 0 0 0 4px rgba(47,125,50,.25); } }
+@media (prefers-reduced-motion: reduce) { .chess-sq.castle-rook { animation: none; } }
 .chess-sq.last-move.light { background: #cdd56a; }
 .chess-sq.last-move.dark  { background: #aaa23a; }
 

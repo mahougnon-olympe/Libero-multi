@@ -1396,7 +1396,7 @@ const DICT = {
         { icon:'🔴', title:'Échec', desc:"Quand ton roi est en échec, sa case devient <strong>rouge</strong>. Tu dois obligatoirement parer l'échec." },
         { icon:'🟡', title:'Dernier coup', desc:"Les deux cases du dernier coup joué sont surlignées en <strong>jaune</strong>." },
         { icon:'♛', title:'Promotion du pion', desc:"Quand ton pion atteint la dernière rangée, une fenêtre s'ouvre pour choisir la pièce de remplacement : Dame, Tour, Fou ou Cavalier." },
-        { icon:'📜', title:'Règles avancées', desc:"Le <strong>roque</strong> (petit et grand), la <strong>prise en passant</strong> et le <strong>pat</strong> (match nul) sont gérés automatiquement." },
+        { icon:'📜', title:'Règles avancées', desc:"Le <strong>roque</strong> (petit et grand), la <strong>prise en passant</strong> et le <strong>pat</strong> (match nul) sont gérés automatiquement. <strong>Pour roquer</strong> : touche ton roi, sa case d'arrivée et la tour s'illuminent en vert, puis touche l'une des deux." },
       ],
     },
     series:{ title:'Séries', isNew:'Nouveau', all:'Tout choisir', none:'Tout retirer', spoil:'Sans spoilers', spoilTxt:'Retire les questions qui dévoilent la suite après la saison 1' },
@@ -2220,7 +2220,7 @@ const DICT = {
         { icon:'🔴', title:'Check', desc:"When your king is in check, its square turns <strong>red</strong>. You must address the check." },
         { icon:'🟡', title:'Last move', desc:"The two squares of the last move played are highlighted in <strong>yellow</strong>." },
         { icon:'♛', title:'Pawn promotion', desc:"When your pawn reaches the last rank, a window opens to choose the replacement piece: Queen, Rook, Bishop or Knight." },
-        { icon:'📜', title:'Advanced rules', desc:"<strong>Castling</strong> (kingside and queenside), <strong>en passant</strong> and <strong>stalemate</strong> (draw) are handled automatically." },
+        { icon:'📜', title:'Advanced rules', desc:"<strong>Castling</strong> (kingside and queenside), <strong>en passant</strong> and <strong>stalemate</strong> (draw) are handled automatically. <strong>To castle</strong>: tap your king, its target square and the rook light up green, then tap either one." },
       ],
     },
     series:{ title:'TV series', isNew:'New', all:'Select all', none:'Remove all', spoil:'No spoilers', spoilTxt:'Leaves out questions that reveal what happens after season 1' },
@@ -4543,9 +4543,29 @@ function updateChess(fen, isCheck, currentPlayer) {
   }
 }
 
+// Roque : la case d'arrivee du roi et la tour concernee sont mises en valeur ; un clic sur la tour joue aussi le roque.
+let castleMap = {};
+function markCastling(square, moves) {
+  castleMap = {};
+  const pc = parseFenBoard(currentFen)[square];
+  if (!pc || pc.toLowerCase() !== 'k' || square[0] !== 'e') return;
+  const r = square[1];
+  const hint = currentLang === 'en' ? 'Castling: click the king\'s highlighted square or the rook' : 'Roque : clique la case du roi en surbrillance ou la tour';
+  [['g', 'h'], ['c', 'a']].forEach(([to, rk]) => {
+    if (!moves.includes(to + r)) return;
+    castleMap[rk + r] = to + r;
+    const k = document.querySelector(`.chess-sq[data-sq="${to + r}"]`);
+    const t = document.querySelector(`.chess-sq[data-sq="${rk + r}"]`);
+    if (k) { k.classList.add('castle'); k.title = hint; }
+    if (t) { t.classList.add('castle-rook'); t.title = hint; }
+  });
+}
+
 function clearChessSelection() {
   selectedSquare = null;
   availableMoves = [];
+  castleMap = {};
+  document.querySelectorAll('.chess-sq.castle, .chess-sq.castle-rook').forEach(el => { el.classList.remove('castle', 'castle-rook'); el.removeAttribute('title'); });
   document.querySelectorAll('.chess-sq.selected, .chess-sq.can-move, .chess-sq.has-piece').forEach(el => {
     el.classList.remove('selected', 'can-move', 'has-piece');
   });
@@ -4554,10 +4574,11 @@ function clearChessSelection() {
 function onChessClick(square) {
   if (!gameActive || currentTurnPlayer !== myPlayer) return;
 
-  // Clic sur une case cible → jouer le coup
-  if (selectedSquare && availableMoves.includes(square)) {
+  // Clic sur une case cible → jouer le coup (clic sur la tour = roque)
+  const viaRook = selectedSquare && castleMap[square];
+  if (selectedSquare && (viaRook || availableMoves.includes(square))) {
     const from = selectedSquare;
-    const to   = square;
+    const to   = viaRook ? castleMap[square] : square;
     clearChessSelection();
 
     const fenBoard = parseFenBoard(currentFen);
@@ -7091,6 +7112,7 @@ socket.on('legal-moves', ({ square, moves }) => {
       if (el.textContent) el.classList.add('has-piece');
     }
   });
+  markCastling(square, moves);
 });
 
 socket.on('opponent-reconnecting', () => {
