@@ -2355,7 +2355,7 @@ const EV_CAL = [
   ['2026-12-05', [
     ['c4','target','Objectif commun','Common goal','Tout le site joue pour le même compteur : chaque victoire ajoute un bâton. Paliers à 100, 250 et 500 victoires. Contre le robot, seulement en moyen ou difficile ; Uno et Undercover à deux joueurs au moins.','The whole site plays for one counter: every win adds a stroke. Tiers at 100, 250 and 500 wins. Against the bot, medium or hard only; Uno and Undercover with at least two players.','50, 75 puis 125 Libs (250 au total) dès 3 victoires','50, 75 then 125 Libs (250 in all) from 3 wins']]],
   ['2026-12-12', [
-    ['c4','sticker','Album d\'autocollants','Sticker album','Chaque partie donne un autocollant parmi 12. Les doubles s\'échangent entre amis.','Every game gives one of 12 stickers. Duplicates can be swapped with friends.','Album complet : un fond d\'écran exclusif','Full album: an exclusive background']]],
+    ['c4','sticker','Album d\'autocollants','Sticker album','Chaque partie terminée donne un sachet (6 par jour au plus) : 24 autocollants à collectionner. Les doubles s\'échangent entre amis.','Every finished game gives a pack (6 a day at most): 24 stickers to collect. Duplicates can be swapped with friends.','Album complet : un fond d\'écran exclusif à personnaliser','Full album: an exclusive wallpaper you can customize']]],
   ['2026-12-19', [
     ['c3','robot','Revanche du robot','The bot strikes back','Le robot difficile défie tout le monde : le classement compte qui lui résiste le plus longtemps.','The hard bot challenges everyone: the leaderboard counts who holds out the longest.','Titre « Briseur de robot »','"Bot breaker" title'],
     ['c2','book','Chasse au trésor des romans','Novel treasure hunt','Des indices cachés dans les chapitres gratuits mènent à un mot secret.','Clues hidden in the free chapters lead to a secret word.','Un chapitre payant offert et des Libs','A paid chapter for free and Libs','Dimanche','Sunday']]],
@@ -2652,6 +2652,7 @@ function applyLang() {
   setTxt('ideas-filter-mine', d.ideasFilterMine); setPh('ideas-search', d.ideasSearchPh);
   if (window._ideasBoard) window._ideasBoard.retexte();
   if (window._advent) window._advent.retexte();
+  if (window._stk) window._stk.retexte();
   setTxt('account-title', d.accountTitle); setTxt('btn-logout', d.logoutBtn); setTxt('logout-note', d.logoutNote); setTxt('account-tab-create', d.accountTabCreate); setTxt('account-tab-login', d.accountTabLogin); setTxt('account-tab-change', d.accountTabChange);
   setTxt('account-pseudo-label', d.accountPseudoLabel); setTxt('account-pw-label', d.accountPwLabel); setTxt('account-pw2-label', d.accountPwConfirmLabel); setTxt('account-oldpw-label', d.accountOldPwLabel);
   setTxt('account-card-title', d.accountCardTitle); setTxt('account-card-sub', d.accountCardSub);
