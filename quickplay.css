@@ -1,0 +1,93 @@
+/* Jouer tout de suite + happy hour (quickplay.js). Jetons de couleur de cahier.css (cahier le jour, ardoise la nuit). */
+
+/* ── Accueil : bouton « Jouer maintenant » et bandeau happy hour ─────────────── */
+.rt-home { display: grid; gap: 10px; width: 100%; margin-top: 12px; }
+@media (min-width: 700px) { .rt-home { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; } }
+.rt-qp, .rt-hh {
+  display: grid; align-items: center; gap: 12px; width: 100%; min-height: 66px; margin: 0;
+  padding: 10px 14px; border: 2px solid var(--ink); border-radius: 12px; box-shadow: 0 3px 0 var(--hard);
+  font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+.rt-qp:active, .rt-hh:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--hard); }
+.rt-qp { grid-template-columns: auto minmax(0, 1fr); background: var(--board); color: var(--on-board, #fff); }
+.rt-qp-ic { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.16); border: 2px solid currentColor; }
+.rt-qp-ic svg { width: 20px; height: 20px; margin-left: 2px; }
+.rt-qp-tx, .rt-hh-tx { display: grid; gap: 2px; min-width: 0; }
+.rt-qp-tx b { font: 400 1.12rem/1.15 var(--font-display); }
+.rt-qp-tx em { font-style: normal; font-size: .84rem; opacity: .88; }
+
+.rt-hh { grid-template-columns: auto minmax(0, 1fr) auto; background: var(--card); color: var(--text); }
+.rt-hh-ic { width: 40px; height: 40px; border-radius: 8px; display: grid; place-items: center; background: #ffe169; color: #22252b; border: 2px solid var(--ink); }
+.rt-hh-ic svg { width: 22px; height: 22px; }
+.rt-hh-tx b { font: 400 1rem/1.15 var(--font-display); }
+.rt-hh-tx em { font-style: normal; font-size: .82rem; color: var(--muted); line-height: 1.3; }
+.rt-cd { font-weight: 800; font-variant-numeric: tabular-nums; color: var(--margin); white-space: nowrap; }
+.rt-hh-go { font: 700 .86rem var(--font-body); padding: 8px 12px; min-height: 40px; display: inline-grid; place-items: center;
+  border-radius: 10px; background: var(--board); color: var(--on-board, #fff); border: 2px solid var(--ink); box-shadow: 0 2px 0 var(--hard); white-space: nowrap; }
+/* Pendant la happy hour : bandeau jaune plein (lisible sur le cahier comme sur l'ardoise) */
+.rt-hh.live { background: #ffe169; color: #22252b; border-color: #22252b; }
+.rt-hh.live .rt-hh-tx em, .rt-hh.live .rt-cd { color: #22252b; }
+.rt-hh.live .rt-hh-ic { background: #fff; border-color: #22252b; }
+.rt-hh.live .rt-hh-go { border-color: #22252b; }
+.rt-hh.flip { animation: rtFlip .6s ease; }
+@keyframes rtFlip { 0% { transform: scale(.97); } 50% { transform: scale(1.02); } 100% { transform: none; } }
+/* Petits telephones : le bouton d'action passe sous le texte */
+@media (max-width: 359px) {
+  .rt-hh { grid-template-columns: auto minmax(0, 1fr); }
+  .rt-hh-go { grid-column: 1 / -1; justify-self: stretch; }
+}
+
+/* ── Feuille « Jouer maintenant » ─────────────────────────────────────────────── */
+.qp-ov { position: fixed; inset: 0; z-index: 9000; display: flex; align-items: flex-end; justify-content: center; }
+.qp-ov[hidden] { display: none; }
+.qp-dim { position: absolute; inset: 0; background: rgba(0,0,0,.45); opacity: 0; transition: opacity .25s ease; }
+.qp-ov.on .qp-dim { opacity: 1; }
+.qp-sheet {
+  position: relative; width: 100%; max-width: 520px; max-height: min(88vh, 640px); overflow-y: auto; overscroll-behavior: contain;
+  background: var(--card); color: var(--text); border: 2px solid var(--ink); border-bottom: 0; border-radius: 16px 16px 0 0;
+  padding: 16px 16px calc(18px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -4px 0 var(--hard);
+  transform: translateY(100%); transition: transform .32s cubic-bezier(.2,.9,.3,1);
+}
+.qp-ov.on .qp-sheet { transform: none; }
+@media (min-width: 700px) {
+  .qp-ov { align-items: center; padding: 20px; }
+  .qp-sheet { border-bottom: 2px solid var(--ink); border-radius: 16px; box-shadow: 0 6px 0 var(--hard); padding-bottom: 20px;
+    transform: translateY(16px); opacity: 0; transition: transform .25s ease, opacity .25s ease; }
+  .qp-ov.on .qp-sheet { transform: none; opacity: 1; }
+}
+.qp-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.qp-head h2 { font: 400 1.25rem/1.2 var(--font-display); margin: 0; color: var(--text); text-wrap: balance; }
+.qp-x { flex: none; width: 44px; height: 44px; border-radius: 10px; border: 2px solid var(--line); background: transparent; color: var(--text); display: grid; place-items: center; cursor: pointer; padding: 0; }
+.qp-x svg { width: 20px; height: 20px; }
+.qp-lab { margin: 14px 0 6px; font: 700 .76rem var(--font-body); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.qp-lvl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.qp-lvl button { min-height: 44px; padding: 6px 4px; border: 2px solid var(--line); border-radius: 10px; background: var(--card2); color: var(--text); font: 700 .9rem var(--font-body); cursor: pointer; }
+.qp-lvl button[aria-checked="true"] { border-color: var(--ink); background: #ffe169; color: #22252b; box-shadow: 0 2px 0 var(--hard); }
+.qp-games { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.qp-g { display: grid; justify-items: center; align-content: center; gap: 6px; min-height: 92px; padding: 12px 6px; border: 2px solid var(--ink); border-radius: 12px;
+  background: var(--card2); color: var(--text); font: 700 .86rem/1.2 var(--font-body); text-align: center; cursor: pointer; box-shadow: 0 3px 0 var(--hard);
+  transition: transform .12s ease, box-shadow .12s ease; -webkit-tap-highlight-color: transparent; }
+.qp-g svg { width: 34px; height: 34px; }
+.qp-g span { overflow-wrap: anywhere; }
+.qp-g:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--hard); }
+@media (hover: hover) { .qp-g:hover { background: var(--card); } }
+.qp-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; line-height: 1.4; }
+
+/* ── Salon d'attente : le robot prend le relais ───────────────────────────────── */
+.qp-wait { width: 100%; margin: 12px 0 4px; display: grid; gap: 10px; text-align: left; }
+.qp-wait[hidden] { display: none; }
+.qp-wbar { height: 6px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.qp-wbar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .5s linear; }
+.qp-wcard { display: grid; gap: 4px; padding: 12px; border: 2px solid #22252b; border-radius: 10px; background: #ffe169; color: #22252b; box-shadow: 0 3px 0 var(--hard); animation: qpIn .35s ease both; }
+.qp-wcard[hidden] { display: none; }
+.qp-wcard b { font: 400 1rem/1.2 var(--font-display); }
+.qp-wcard span { font-size: .88rem; line-height: 1.35; }
+.qp-wlv { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
+.qp-wlv button { min-height: 44px; padding: 6px 4px; border: 2px solid #22252b; border-radius: 8px; background: #fff; color: #22252b; font: 700 .9rem var(--font-body); cursor: pointer; box-shadow: 0 2px 0 rgba(0,0,0,.25); }
+.qp-wlv button:disabled { opacity: .6; cursor: default; }
+@keyframes qpIn { from { opacity: 0; transform: translateY(8px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .rt-qp, .rt-hh, .rt-hh.flip, .qp-dim, .qp-sheet, .qp-g, .qp-wbar i, .qp-wcard { animation: none !important; transition: none !important; }
+}

@@ -343,6 +343,15 @@ a { color:var(--gold); }
   padding-bottom:10px; margin-bottom:12px; border-bottom:2px solid var(--dc); flex-wrap:wrap; }
 #pg-body .sub { font:italic 400 1rem/1.5 var(--f-serif); color:#cfc6af; margin:6px 0 16px !important; max-width:820px; }
 #pg-body .sub a { font-style:normal; }
+.ina-sum { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:8px; margin:6px 0 12px; }
+.ina-st { position:relative; overflow:hidden; border:1.5px solid var(--border); border-radius:8px; padding:8px 10px; background:var(--card); display:grid; gap:2px; }
+.ina-st b { font-size:1.4rem; line-height:1; }
+.ina-st span { font-size:.85rem; color:var(--muted); }
+.ina-st i { position:absolute; left:0; bottom:0; height:4px; background:currentColor; opacity:.6; }
+.ina-first { color:#ff8e8e; } .ina-week { color:#e9b949; } .ina-later { color:#7fd6a4; }
+.ina-st b { color:var(--text); } .ina-st span { color:var(--muted); }
+.ina-row { flex-wrap:wrap; }
+.ina-tag { font-size:.78rem; font-weight:700; border:1.5px solid currentColor; border-radius:999px; padding:1px 8px; white-space:nowrap; }
 #inactive-list:empty::before { content:'Personne ne décroche : tous les joueurs nommés ont joué cette semaine.'; font:italic 1rem var(--f-serif); color:var(--muted); display:block; padding:10px 0; }
 #fraud-list:empty::before { content:'Aucune alerte : rien de suspect sur les dernières 24 heures.'; font:italic 1rem var(--f-serif); color:var(--muted); display:block; padding:10px 0; }
 #pg-body .pill { font-size:.64rem; }
@@ -1399,7 +1408,7 @@ tr.clickable:hover td, .player-chip:hover { background:var(--card2); border-colo
       renderBotLogs(d.botLogs);
       renderBugReports(d.bugReports);
       renderServerErrors(d.serverErrors);
-      renderInactive(d.inactive7);
+      renderInactive(d.inactive7, d.inactive7Total, d.inactive7Stages);
       renderAudit(d.audit);
       renderPushAudience(d.pushAudience);
       var pp = $('push-pill');
@@ -1412,15 +1421,26 @@ tr.clickable:hover td, .player-chip:hover { background:var(--card2); border-colo
       }
     }
 
-    function renderInactive(list) {
+    // Moment du depart : apres la 1re session, dans la 1re semaine, ou plus tard (« estime » pour les comptes d'avant le suivi).
+    var STAGE_LABEL = { first: 'Après la 1re session', week: 'Pendant la 1re semaine', later: 'Plus tard' };
+    function renderInactive(list, total, stages) {
       list = list || [];
+      total = total || list.length;
+      stages = stages || { first: 0, week: 0, later: 0 };
       $('inactive-section').classList.toggle('hidden', !list.length);
-      $('inactive-pill').textContent = list.length;
-      $('inactive-list').innerHTML = list.map(function (p) {
-        return '<div class="ann-row" style="cursor:pointer" data-openref="' + esc(p.ref) + '">😴 <strong>' + esc(p.name) + '</strong>'
-          + '<span class="cmt-date">absent depuis ' + p.days + ' j · ⚡ ' + p.balance + '</span>'
+      $('inactive-pill').textContent = total;
+      var sum = '<div class="ina-sum">' + ['first', 'week', 'later'].map(function (k) {
+        var n = stages[k] || 0, pc = total ? Math.round(n * 100 / total) : 0;
+        return '<div class="ina-st ina-' + k + '"><b>' + n + '</b><span>' + STAGE_LABEL[k] + '</span><i style="width:' + pc + '%"></i></div>';
+      }).join('') + '</div>';
+      var more = total > list.length ? '<p class="sub">Les ' + list.length + ' plus récents sur ' + total + '.</p>' : '';
+      $('inactive-list').innerHTML = list.length ? sum + more + list.map(function (p) {
+        var last = p.lastGameAt ? new Date(p.lastGameAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) : '-';
+        return '<div class="ann-row ina-row" style="cursor:pointer" data-openref="' + esc(p.ref) + '"><strong>' + esc(p.name) + '</strong>'
+          + '<span class="ina-tag ina-' + esc(p.stage) + '">' + (STAGE_LABEL[p.stage] || '-') + (p.est ? ' (estimé)' : '') + '</span>'
+          + '<span class="cmt-date">absent depuis ' + p.days + ' j · dernière partie le ' + last + ' · ' + (p.games || 0) + ' partie' + ((p.games || 0) > 1 ? 's' : '') + ' · ⚡ ' + p.balance + '</span>'
           + '<button class="small"><span class="adm-ic sm" data-ic="gift">🎁</span> Ouvrir la fiche</button></div>';
-      }).join('');
+      }).join('') : '';
     }
     document.addEventListener('click', function (e) {
       var row = e.target.closest('[data-openref]');
@@ -2229,7 +2249,7 @@ tr.clickable:hover td, .player-chip:hover { background:var(--card2); border-colo
     var shopIn = cosm.filter(function (c) { return c.effective; }).length;
     return {
       players:  { em: fmt(t.players) },
-      inactive: { em: String((d.inactive7 || []).length) },
+      inactive: { em: String(d.inactive7Total != null ? d.inactive7Total : (d.inactive7 || []).length) },
       fraud:    { bd: (d.fraudAlerts || []).length },
       resets:   { bd: fresh, em: String((d.resets || []).length) },
       acct:     { em: acct },

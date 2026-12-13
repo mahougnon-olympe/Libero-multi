@@ -448,7 +448,7 @@ async function loadData() {
   slbDocs.forEach(d => snakeLeaderboard.set(d._id, { name: d.name || '', hs: d.hs }));
   try { (await db.collection('snake_mode_lb').find().toArray()).forEach(d => { if (snakeModeLb[d.mode]) snakeModeLb[d.mode].set(d.pid, { name: d.name || '', hs: d.hs || 0 }); }); } catch (e) { console.error('Chargement classements snake (modes):', e.message); }
   llbDocs.forEach(d => luffyLeaderboard.set(d._id, { name: d.name || '', hs: d.hs }));
-  libsDocs.forEach(d => libs.set(d._id, { name: d.name || '', balance: d.balance || 0, lastActive: d.lastActive || Date.now(), pendingBoostHint: d.pendingBoostHint || 0, usedCodes: d.usedCodes || [], ownedCosmetics: d.ownedCosmetics || [], equippedCosmetic: d.equippedCosmetic || null, equippedFont: d.equippedFont || null, equippedBubble: d.equippedBubble || null, equippedBackground: d.equippedBackground || null, equippedNameEffect: d.equippedNameEffect || null, equippedTitle: d.equippedTitle || null, equippedCursorSnake: d.equippedCursorSnake || null, equippedAvatar: d.equippedAvatar || null, portrait: d.portrait || null, equippedP4Token: d.equippedP4Token || null, equippedTtt: d.equippedTtt || null, equippedChess: d.equippedChess || null, equippedSnakeSkin: d.equippedSnakeSkin || null, equippedClickFx: d.equippedClickFx || null, equippedEmojiPack: d.equippedEmojiPack || null, equippedVictoryBan: d.equippedVictoryBan || null, equippedSoundPack: d.equippedSoundPack || null, equippedUnoSkin: d.equippedUnoSkin || null, equippedFlagFrame: d.equippedFlagFrame || null, equippedPFrame: d.equippedPFrame || null, flagsBest: d.flagsBest || null, equippedEmotes: Array.isArray(d.equippedEmotes) ? d.equippedEmotes : (d.equippedEmote ? [d.equippedEmote] : []), refundCardsUsedAt: d.refundCardsUsedAt || [], ownedBooks: d.ownedBooks || [], honorTitle: d.honorTitle || null, pendingHonorModal: d.pendingHonorModal || null, streak: d.streak || null, challenges: d.challenges || null, lifetime: d.lifetime || {}, permClaimed: d.permClaimed || [], referredBy: d.referredBy || null, referralRewarded: !!d.referralRewarded, referrals: d.referrals || 0, xp: d.xp || 0, hwGift: d.hwGift || null, iq: d.iq ?? null, iqAt: d.iqAt || 0, wheelDay: d.wheelDay || null, friends: Array.isArray(d.friends) ? d.friends : [], friendRequests: Array.isArray(d.friendRequests) ? d.friendRequests : [], pendingGifts: Array.isArray(d.pendingGifts) ? d.pendingGifts : [], giftSentDay: d.giftSentDay || null, vipUntil: d.vipUntil || 0, dailyGiftDay: d.dailyGiftDay || null, advent: d.advent || null, badges: Array.isArray(d.badges) ? d.badges : [], onboardRewards: Array.isArray(d.onboardRewards) ? d.onboardRewards : [], history: Array.isArray(d.history) ? d.history : [], dmBlocked: Array.isArray(d.dmBlocked) ? d.dmBlocked : [], dmPush: d.dmPush !== false, lang: d.lang || null, tttModel: d.tttModel || null, chessModel: d.chessModel || null, pushUnopened: d.pushUnopened || 0, pushDay: d.pushDay || null, pushCount: d.pushCount || 0, pushSent: d.pushSent || {}, pushLastAt: d.pushLastAt || 0, stk: d.stk || null }));
+  libsDocs.forEach(d => libs.set(d._id, { name: d.name || '', balance: d.balance || 0, lastActive: d.lastActive || Date.now(), pendingBoostHint: d.pendingBoostHint || 0, usedCodes: d.usedCodes || [], ownedCosmetics: d.ownedCosmetics || [], equippedCosmetic: d.equippedCosmetic || null, equippedFont: d.equippedFont || null, equippedBubble: d.equippedBubble || null, equippedBackground: d.equippedBackground || null, equippedNameEffect: d.equippedNameEffect || null, equippedTitle: d.equippedTitle || null, equippedCursorSnake: d.equippedCursorSnake || null, equippedAvatar: d.equippedAvatar || null, portrait: d.portrait || null, equippedP4Token: d.equippedP4Token || null, equippedTtt: d.equippedTtt || null, equippedChess: d.equippedChess || null, equippedSnakeSkin: d.equippedSnakeSkin || null, equippedClickFx: d.equippedClickFx || null, equippedEmojiPack: d.equippedEmojiPack || null, equippedVictoryBan: d.equippedVictoryBan || null, equippedSoundPack: d.equippedSoundPack || null, equippedUnoSkin: d.equippedUnoSkin || null, equippedFlagFrame: d.equippedFlagFrame || null, equippedPFrame: d.equippedPFrame || null, flagsBest: d.flagsBest || null, equippedEmotes: Array.isArray(d.equippedEmotes) ? d.equippedEmotes : (d.equippedEmote ? [d.equippedEmote] : []), refundCardsUsedAt: d.refundCardsUsedAt || [], ownedBooks: d.ownedBooks || [], honorTitle: d.honorTitle || null, pendingHonorModal: d.pendingHonorModal || null, streak: d.streak || null, challenges: d.challenges || null, lifetime: d.lifetime || {}, permClaimed: d.permClaimed || [], referredBy: d.referredBy || null, referralRewarded: !!d.referralRewarded, referrals: d.referrals || 0, xp: d.xp || 0, hwGift: d.hwGift || null, iq: d.iq ?? null, iqAt: d.iqAt || 0, wheelDay: d.wheelDay || null, friends: Array.isArray(d.friends) ? d.friends : [], friendRequests: Array.isArray(d.friendRequests) ? d.friendRequests : [], pendingGifts: Array.isArray(d.pendingGifts) ? d.pendingGifts : [], giftSentDay: d.giftSentDay || null, vipUntil: d.vipUntil || 0, dailyGiftDay: d.dailyGiftDay || null, advent: d.advent || null, badges: Array.isArray(d.badges) ? d.badges : [], onboardRewards: Array.isArray(d.onboardRewards) ? d.onboardRewards : [], history: Array.isArray(d.history) ? d.history : [], dmBlocked: Array.isArray(d.dmBlocked) ? d.dmBlocked : [], dmPush: d.dmPush !== false, lang: d.lang || null, tttModel: d.tttModel || null, chessModel: d.chessModel || null, pushUnopened: d.pushUnopened || 0, pushDay: d.pushDay || null, pushCount: d.pushCount || 0, pushSent: d.pushSent || {}, pushLastAt: d.pushLastAt || 0, stk: d.stk || null, firstSeen: d.firstSeen || 0, daysActive: d.daysActive || 0 }));
   aliasDocs.forEach(d => playerIdAliases.set(d._id, d.canonId));
   voteDocs.forEach(d => snakeVotes.set(d._id, d.vote));
   feedDocs.forEach(d => feedVideos.push({
@@ -715,7 +715,7 @@ function dbUpsertLibsPurchase(cartId, purchase) {
 function dbUpsertLibs(id, entry) {
   if (!db) return;
   db.collection('libs')
-    .updateOne({ _id: id }, { $set: { name: entry.name, balance: entry.balance, lastActive: entry.lastActive, pendingBoostHint: entry.pendingBoostHint, usedCodes: entry.usedCodes || [], ownedCosmetics: entry.ownedCosmetics || [], equippedCosmetic: entry.equippedCosmetic || null, equippedFont: entry.equippedFont || null, equippedBubble: entry.equippedBubble || null, equippedBackground: entry.equippedBackground || null, equippedNameEffect: entry.equippedNameEffect || null, equippedTitle: entry.equippedTitle || null, equippedCursorSnake: entry.equippedCursorSnake || null, equippedAvatar: entry.equippedAvatar || null, portrait: entry.portrait || null, equippedP4Token: entry.equippedP4Token || null, equippedTtt: entry.equippedTtt || null, equippedChess: entry.equippedChess || null, equippedSnakeSkin: entry.equippedSnakeSkin || null, equippedClickFx: entry.equippedClickFx || null, equippedEmojiPack: entry.equippedEmojiPack || null, equippedVictoryBan: entry.equippedVictoryBan || null, equippedSoundPack: entry.equippedSoundPack || null, equippedUnoSkin: entry.equippedUnoSkin || null, equippedFlagFrame: entry.equippedFlagFrame || null, equippedPFrame: entry.equippedPFrame || null, flagsBest: entry.flagsBest || null, equippedEmotes: entry.equippedEmotes || [], refundCardsUsedAt: entry.refundCardsUsedAt || [], ownedBooks: entry.ownedBooks || [], honorTitle: entry.honorTitle || null, pendingHonorModal: entry.pendingHonorModal || null, streak: entry.streak || null, challenges: entry.challenges || null, lifetime: entry.lifetime || {}, permClaimed: entry.permClaimed || [], referredBy: entry.referredBy || null, referralRewarded: !!entry.referralRewarded, referrals: entry.referrals || 0, xp: entry.xp || 0, hwGift: entry.hwGift || null, iq: entry.iq ?? null, iqAt: entry.iqAt || 0, wheelDay: entry.wheelDay || null, friends: entry.friends || [], friendRequests: entry.friendRequests || [], pendingGifts: entry.pendingGifts || [], giftSentDay: entry.giftSentDay || null, vipUntil: entry.vipUntil || 0, dailyGiftDay: entry.dailyGiftDay || null, advent: entry.advent || null, badges: entry.badges || [], onboardRewards: entry.onboardRewards || [], history: Array.isArray(entry.history) ? entry.history.slice(0, 20) : [], dmBlocked: entry.dmBlocked || [], dmPush: entry.dmPush !== false, lang: entry.lang || null, tttModel: entry.tttModel || null, chessModel: entry.chessModel || null, pushUnopened: entry.pushUnopened || 0, pushDay: entry.pushDay || null, pushCount: entry.pushCount || 0, pushSent: entry.pushSent || {}, pushLastAt: entry.pushLastAt || 0, stk: entry.stk || null } }, { upsert: true })
+    .updateOne({ _id: id }, { $set: { name: entry.name, balance: entry.balance, lastActive: entry.lastActive, pendingBoostHint: entry.pendingBoostHint, usedCodes: entry.usedCodes || [], ownedCosmetics: entry.ownedCosmetics || [], equippedCosmetic: entry.equippedCosmetic || null, equippedFont: entry.equippedFont || null, equippedBubble: entry.equippedBubble || null, equippedBackground: entry.equippedBackground || null, equippedNameEffect: entry.equippedNameEffect || null, equippedTitle: entry.equippedTitle || null, equippedCursorSnake: entry.equippedCursorSnake || null, equippedAvatar: entry.equippedAvatar || null, portrait: entry.portrait || null, equippedP4Token: entry.equippedP4Token || null, equippedTtt: entry.equippedTtt || null, equippedChess: entry.equippedChess || null, equippedSnakeSkin: entry.equippedSnakeSkin || null, equippedClickFx: entry.equippedClickFx || null, equippedEmojiPack: entry.equippedEmojiPack || null, equippedVictoryBan: entry.equippedVictoryBan || null, equippedSoundPack: entry.equippedSoundPack || null, equippedUnoSkin: entry.equippedUnoSkin || null, equippedFlagFrame: entry.equippedFlagFrame || null, equippedPFrame: entry.equippedPFrame || null, flagsBest: entry.flagsBest || null, equippedEmotes: entry.equippedEmotes || [], refundCardsUsedAt: entry.refundCardsUsedAt || [], ownedBooks: entry.ownedBooks || [], honorTitle: entry.honorTitle || null, pendingHonorModal: entry.pendingHonorModal || null, streak: entry.streak || null, challenges: entry.challenges || null, lifetime: entry.lifetime || {}, permClaimed: entry.permClaimed || [], referredBy: entry.referredBy || null, referralRewarded: !!entry.referralRewarded, referrals: entry.referrals || 0, xp: entry.xp || 0, hwGift: entry.hwGift || null, iq: entry.iq ?? null, iqAt: entry.iqAt || 0, wheelDay: entry.wheelDay || null, friends: entry.friends || [], friendRequests: entry.friendRequests || [], pendingGifts: entry.pendingGifts || [], giftSentDay: entry.giftSentDay || null, vipUntil: entry.vipUntil || 0, dailyGiftDay: entry.dailyGiftDay || null, advent: entry.advent || null, badges: entry.badges || [], onboardRewards: entry.onboardRewards || [], history: Array.isArray(entry.history) ? entry.history.slice(0, 20) : [], dmBlocked: entry.dmBlocked || [], dmPush: entry.dmPush !== false, lang: entry.lang || null, tttModel: entry.tttModel || null, chessModel: entry.chessModel || null, pushUnopened: entry.pushUnopened || 0, pushDay: entry.pushDay || null, pushCount: entry.pushCount || 0, pushSent: entry.pushSent || {}, pushLastAt: entry.pushLastAt || 0, stk: entry.stk || null, firstSeen: entry.firstSeen || 0, daysActive: entry.daysActive || 0 } }, { upsert: true })
     .catch(e => console.error('Erreur sauvegarde libs:', e));
 }
 
@@ -1070,6 +1070,7 @@ function touchStreak(entry) {
   const today = _dayKey();
   let s = (entry.streak && typeof entry.streak === 'object') ? entry.streak : { lastDay: null, count: 0, longest: 0 };
   if (s.lastDay === today) return { streak: s, bonus: 0 };
+  entry.daysActive = (entry.daysActive || 0) + 1; // jours de connexion distincts (stats des decrocheurs)
   s.count   = (s.lastDay === _dayKey(1)) ? (s.count || 0) + 1 : 1;
   s.lastDay = today;
   s.longest = Math.max(s.longest || 0, s.count);
@@ -1636,9 +1637,11 @@ function pushReact(entry) {
 function _autoPushTick() {
   try {
     if (!webpush) return;
-    const now = _beninDate(), h = now.getUTCHours(), dow = now.getUTCDay();
+    const now = _beninDate(), h = now.getUTCHours(), dow = now.getUTCDay(), mi = now.getUTCMinutes();
     if (h < 8 || h >= 22) return;
     const today = _dayKey(), tomorrow = _dayKey(-1);
+    // Happy hour : rappel entre 19 h 53 et 19 h 59 (le tick tourne toutes les 5 min, la fenetre de 7 min en attrape toujours un).
+    const hhSoon = h === HAPPY_HOUR.from - 1 && mi >= 53;
     const evTomorrow = dow === 5 ? EV_PUSH.find(e => e[0] === tomorrow) : null;      // vendredi soir : le week-end arrive
     const evToday = dow === 6 && h < 12 ? EV_PUSH.find(e => e[0] === today) : null;  // samedi matin : il commence
     const wheelDay = _tournamentTodayKey();
@@ -1646,6 +1649,11 @@ function _autoPushTick() {
       if (!pushSubs.has(pid) || !entry.name) continue;
       const sent = entry.pushSent || {};
       const name = entry.name;
+      const away = Date.now() - (entry.lastActive || 0);
+      // 0. Happy hour : pour les joueurs venus ces 3 derniers jours (les absents ont leur propre rappel, plus bas)
+      if (hhSoon && away < 3 * 86_400_000 && sent.happy !== today) {
+        if (autoPushTry(pid, entry, 'happy', ['La happy hour commence à 20 h', "XP x2 jusqu'à 21 h. Une partie ?"], ['Happy hour starts at 8 pm', 'Double XP until 9 pm. Up for a game?'])) continue;
+      }
       // 1. La serie est en danger (le soir, jusqu'a 21 h)
       if (h >= 17 && entry.streak && (entry.streak.count || 0) >= 3 && entry.streak.lastDay !== today && sent.streak !== today) {
         if (autoPushTry(pid, entry, 'streak', [`Ta série ne tient plus qu'à un fil, ${name}`, 'Une partie suffit pour la garder.'], [`Your streak is hanging by a thread, ${name}`, 'One game is enough to keep it.'])) continue;
@@ -1660,6 +1668,10 @@ function _autoPushTick() {
       }
       if (evToday && sent.evSat !== evToday[0]) {
         if (autoPushTry(pid, entry, 'evSat', [`${evToday[1]} commence !`, "C'est maintenant, dans l'onglet Évents."], [`${evToday[2]} starts now!`, "It's on now, in the Events tab."], { mark: evToday[0] })) continue;
+      }
+      // 4a. Relance : un mot apres 3 jours d'absence, une seule fois par absence (marque = date d'envoi, comparee au dernier passage)
+      if (h >= 10 && h < 20 && away >= 3 * 86_400_000 && away < 7 * 86_400_000 && (typeof sent.back3 === 'number' ? sent.back3 : 0) < (entry.lastActive || 0)) {
+        if (autoPushTry(pid, entry, 'back3', [`Ça fait 3 jours, ${name}`, "Une partie rapide ? Le robot t'attend, et la happy hour, c'est tous les soirs à 20 h."], [`It's been 3 days, ${name}`, 'A quick game? The robot is waiting, and happy hour is every evening at 8 pm.'], { mark: Date.now() })) continue;
       }
       // 4. Retour : un seul mot apres 7 jours d'absence, puis rien avant 30 jours
       if (h >= 10 && h < 20 && Date.now() - (entry.lastActive || 0) >= 7 * 86_400_000 && Date.now() - (typeof sent.back === 'number' ? sent.back : 0) > 30 * 86_400_000) {
@@ -1774,9 +1786,13 @@ function friendsPayload(entry) {
 function levelFromXp(xp) { return 1 + Math.floor(Math.sqrt(Math.max(0, xp) / 35)); }
 // Week-ends « Double XP » du calendrier des Évents (samedi 00:00 -> lundi 00:00, heure du Benin).
 const DOUBLE_XP_WEEKENDS = ['2026-10-17'];
+// Happy hour : chaque soir de 20 h a 21 h (heure du Benin), XP x2. Ne se cumule pas avec un week-end Double XP.
+const HAPPY_HOUR = { from: 20, to: 21 };
+function isHappyHour() { const h = _beninDate().getUTCHours(); return h >= HAPPY_HOUR.from && h < HAPPY_HOUR.to; }
 function _xpMult() {
   const now = Date.now();
-  return DOUBLE_XP_WEEKENDS.some(d => { const a = Date.parse(d + 'T00:00:00+01:00'); return now >= a && now < a + 2 * 86_400_000; }) ? 2 : 1;
+  if (DOUBLE_XP_WEEKENDS.some(d => { const a = Date.parse(d + 'T00:00:00+01:00'); return now >= a && now < a + 2 * 86_400_000; })) return 2;
+  return isHappyHour() ? 2 : 1;
 }
 // Difficulte -> multiplicateur d'XP (victoire ou quiz seulement). Cumul avec Double XP plafonne a x4.
 const XP_DIFF_MULT = { easy: 1, medium: 1.5, hard: 2, extreme: 2.5 };
@@ -1793,7 +1809,7 @@ function awardXp(id, entry, amount, diff, dm) {
     entry.balance = Math.min(MAX_BALANCE, entry.balance + reward);
     _emitToPlayer(id, 'libs-update', { balance: entry.balance, pendingBoostHint: entry.pendingBoostHint, delta: reward, nextAt: nextDistributionAt });
   }
-  _emitToPlayer(id, 'xp-update', { xp: entry.xp, level: after, gained: Math.floor(amount), levelUp: after > before ? after : null, reward: reward || undefined, diff: dm > 1 ? diff : undefined, mult: dm > 1 ? dm : undefined });
+  _emitToPlayer(id, 'xp-update', { xp: entry.xp, level: after, gained: Math.floor(amount), levelUp: after > before ? after : null, reward: reward || undefined, diff: dm > 1 ? diff : undefined, mult: dm > 1 ? dm : undefined, hh: isHappyHour() || undefined });
 }
 
 // ── Undercover : salons de 4 a 10 joueurs, moteur dans undercover.js ──
@@ -2552,7 +2568,7 @@ function getLibsEntry(id) {
   if (!id) return null;
   let entry = libs.get(id);
   if (!entry) {
-    entry = { name: '', balance: 0, lastActive: Date.now(), pendingBoostHint: 0, usedCodes: [], ownedCosmetics: [], equippedCosmetic: null, equippedFont: null, equippedBubble: null, equippedBackground: null, equippedNameEffect: null, equippedTitle: null, equippedCursorSnake: null, equippedAvatar: null, portrait: null, equippedP4Token: null, equippedTtt: null, equippedChess: null, equippedSnakeSkin: null, equippedClickFx: null, equippedEmojiPack: null, equippedVictoryBan: null, equippedSoundPack: null, equippedUnoSkin: null, equippedFlagFrame: null, equippedPFrame: null, flagsBest: null, equippedEmotes: [], refundCardsUsedAt: [], ownedBooks: [], honorTitle: null, pendingHonorModal: null, streak: null, challenges: null, lifetime: {}, permClaimed: [], referredBy: null, referralRewarded: false, referrals: 0, xp: 0, hwGift: null, iq: null, iqAt: 0, wheelDay: null, friends: [], friendRequests: [], pendingGifts: [], giftSentDay: null, vipUntil: 0, dailyGiftDay: null, advent: null, badges: [], onboardRewards: [], history: [], stk: null };
+    entry = { name: '', balance: 0, lastActive: Date.now(), pendingBoostHint: 0, usedCodes: [], ownedCosmetics: [], equippedCosmetic: null, equippedFont: null, equippedBubble: null, equippedBackground: null, equippedNameEffect: null, equippedTitle: null, equippedCursorSnake: null, equippedAvatar: null, portrait: null, equippedP4Token: null, equippedTtt: null, equippedChess: null, equippedSnakeSkin: null, equippedClickFx: null, equippedEmojiPack: null, equippedVictoryBan: null, equippedSoundPack: null, equippedUnoSkin: null, equippedFlagFrame: null, equippedPFrame: null, flagsBest: null, equippedEmotes: [], refundCardsUsedAt: [], ownedBooks: [], honorTitle: null, pendingHonorModal: null, streak: null, challenges: null, lifetime: {}, permClaimed: [], referredBy: null, referralRewarded: false, referrals: 0, xp: 0, hwGift: null, iq: null, iqAt: 0, wheelDay: null, friends: [], friendRequests: [], pendingGifts: [], giftSentDay: null, vipUntil: 0, dailyGiftDay: null, advent: null, badges: [], onboardRewards: [], history: [], stk: null, firstSeen: Date.now(), daysActive: 0 };
     libs.set(id, entry);
   }
   // Packs de sons retires de la boutique (les sons sont devenus des fichiers) : rembourses.
@@ -4803,6 +4819,9 @@ io.on('connection', (socket) => {
   // ── Album d'autocollants (event 12-13 dec.) ─────────────────────────────
   stickers.bind(socket);
 
+  // ── Happy hour : horaires + heure du serveur (le compte a rebours du client ne depend pas de son horloge) ──
+  socket.on('hh-get', () => { socket.emit('hh-info', { now: Date.now(), from: HAPPY_HOUR.from, to: HAPPY_HOUR.to, on: isHappyHour() }); });
+
   // ── Calendrier de l'Avent ────────────────────────────────────────────────
   socket.on('get-advent', ({ playerId } = {}) => {
     const id = safePlayerId(playerId); if (!id) return;
@@ -6742,15 +6761,37 @@ app.get('/admin/stats', async (req, res) => {
       pushSubscribers: pushSubs.size,
       flashOffer: flashPayload().offer,
       // Joueurs qui decrochent : actifs autrefois, silencieux depuis 7 jours ou plus.
-      inactive7: (() => {
-        const now = Date.now();
+      // stage = moment du depart : 'first' (apres la 1re session), 'week' (dans la 1re semaine), 'later' (plus tard).
+      // Exact pour les comptes crees depuis l'ajout de firstSeen/daysActive ; estime (est:true) pour les anciens,
+      // a partir des 20 dernieres parties de l'historique et de la serie la plus longue.
+      ...(() => {
+        const now = Date.now(), D = 86_400_000;
         const out = [];
         for (const [pid, e] of libs.entries()) {
-          if (!e.name || e.name === 'Anonyme' || !(e.history || []).length) continue;
-          const days = Math.floor((now - (e.lastActive || 0)) / 86_400_000);
-          if (days >= 7) out.push({ ref: _playerRef(pid), name: e.name, days, balance: e.balance || 0 });
+          const hist = Array.isArray(e.history) ? e.history : [];
+          if (!e.name || e.name === 'Anonyme' || !hist.length) continue;
+          const days = Math.floor((now - (e.lastActive || 0)) / D);
+          if (days < 7) continue;
+          const lastGameAt = hist[0]?.at || 0, oldest = hist[hist.length - 1]?.at || lastGameAt;
+          const end = Math.max(e.lastActive || 0, lastGameAt);
+          let stage, est = false;
+          if (e.firstSeen) {
+            const span = end - e.firstSeen;
+            stage = (e.daysActive || 1) <= 1 && span < D ? 'first' : span < 8 * D ? 'week' : 'later';
+          } else {
+            est = true;
+            const dayKeys = new Set(hist.map(x => new Date((x.at || 0) + 3_600_000).toISOString().slice(0, 10)));
+            const full = hist.length >= 20, longest = e.streak?.longest || 1, span = end - oldest;
+            if (!full && dayKeys.size <= 1 && longest <= 1) stage = 'first';
+            else if (!full && span < 8 * D) stage = 'week';
+            else stage = 'later';
+          }
+          out.push({ ref: _playerRef(pid), name: e.name, days, balance: e.balance || 0, lastGameAt, games: getLifetime(e).gamesPlayed || hist.length, stage, est });
         }
-        return out.sort((a, b) => a.days - b.days).slice(0, 30);
+        out.sort((a, b) => a.days - b.days);
+        const stages = { first: 0, week: 0, later: 0 };
+        out.forEach(p => { stages[p.stage]++; });
+        return { inactive7: out.slice(0, 100), inactive7Total: out.length, inactive7Stages: stages };
       })(),
       players,
       comments: commentsPayload,

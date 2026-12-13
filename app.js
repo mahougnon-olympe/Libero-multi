@@ -1176,7 +1176,7 @@ const DICT = {
     settingsSfx:'Sons', settingsSfxOn:'Activé', settingsSfxOff:'Désactivé', settingsSfxVol:'Volume',
     settingsBgm:'Musique', settingsBgmOn:'Activée', settingsBgmOff:'Désactivée', settingsBgmVol:'Vol. musique',
     settingsRefundTitle:'Cartes de remboursement',
-    spPushPause:'En pause', pushAsk:{ generic:'Un petit mot de Libé', win:'Bravo, victoire !', wheel:'Belle roue !', streak:n=>`Bravo, ${n} jours de suite !`, text:"Pour ne rien rater sur Libero's Multi et <mark>ne pas perdre ta chaîne de jours</mark>, active les notifications.", no:'Non merci', yes:'Activer' }, settingsPush:'Notifications', settingsPushOn:'🔔 Activées', settingsPushOff:'🔕 Désactivées',
+    spPushPause:'En pause', pushAsk:{ generic:'Un petit mot de Libé', win:'Bravo, victoire !', played:'Bien joué !', wheel:'Belle roue !', streak:n=>`Bravo, ${n} jours de suite !`, text:"Pour ne rien rater sur Libero's Multi et <mark>ne pas perdre ta chaîne de jours</mark>, active les notifications.", no:'Non merci', yes:'Activer' }, settingsPush:'Notifications', settingsPushOn:'🔔 Activées', settingsPushOff:'🔕 Désactivées',
     pushEnabledToast:'🔔 Notifications activées ! Tu seras prévenu des tournois, défis et annonces.',
     pushDeniedToast:'🔕 Notifications bloquées par le navigateur. Autorise-les dans les réglages du site.',
     pushUnsupported:'Ce navigateur ne gère pas les notifications.',
@@ -2000,7 +2000,7 @@ const DICT = {
     settingsSfx:'Sound', settingsSfxOn:'Enabled', settingsSfxOff:'Disabled', settingsSfxVol:'Volume',
     settingsBgm:'Music', settingsBgmOn:'Enabled', settingsBgmOff:'Disabled', settingsBgmVol:'Music vol.',
     settingsRefundTitle:'Refund cards',
-    spPushPause:'Paused', pushAsk:{ generic:'A quick note from Libé', win:'Well played, a win!', wheel:'Nice spin!', streak:n=>`Well done, ${n} days in a row!`, text:"To miss nothing on Libero's Multi and <mark>keep your day streak alive</mark>, turn on notifications.", no:'No thanks', yes:'Turn on' }, settingsPush:'Notifications', settingsPushOn:'🔔 Enabled', settingsPushOff:'🔕 Disabled',
+    spPushPause:'Paused', pushAsk:{ generic:'A quick note from Libé', win:'Well played, a win!', played:'Good game!', wheel:'Nice spin!', streak:n=>`Well done, ${n} days in a row!`, text:"To miss nothing on Libero's Multi and <mark>keep your day streak alive</mark>, turn on notifications.", no:'No thanks', yes:'Turn on' }, settingsPush:'Notifications', settingsPushOn:'🔔 Enabled', settingsPushOff:'🔕 Disabled',
     pushEnabledToast:'🔔 Notifications enabled! You will be alerted about tournaments, challenges and news.',
     pushDeniedToast:'🔕 Notifications blocked by the browser. Allow them in the site settings.',
     pushUnsupported:'This browser does not support notifications.',
@@ -2653,6 +2653,7 @@ function applyLang() {
   if (window._ideasBoard) window._ideasBoard.retexte();
   if (window._advent) window._advent.retexte();
   if (window._stk) window._stk.retexte();
+  if (window._qp) window._qp.retexte();
   setTxt('account-title', d.accountTitle); setTxt('btn-logout', d.logoutBtn); setTxt('logout-note', d.logoutNote); setTxt('account-tab-create', d.accountTabCreate); setTxt('account-tab-login', d.accountTabLogin); setTxt('account-tab-change', d.accountTabChange);
   setTxt('account-pseudo-label', d.accountPseudoLabel); setTxt('account-pw-label', d.accountPwLabel); setTxt('account-pw2-label', d.accountPwConfirmLabel); setTxt('account-oldpw-label', d.accountOldPwLabel);
   setTxt('account-card-title', d.accountCardTitle); setTxt('account-card-sub', d.accountCardSub);
@@ -4152,7 +4153,6 @@ function showGameOver(status, winner) {
     if (currentGame === 'ludo' && !isBotGame && ludoSeatCount() > 2 && winner) $('status-text').textContent = t().ludoWinnerIs(ludoNameOf(winner));
     if (isWinner) {
       celebrate({ sound: 'win' }); // fanfare de victoire (fichier)
-      setTimeout(() => window._pushAsk?.('win', 0, true), 4500);
       if (equippedVictoryBan) {
         gs.classList.add(equippedVictoryBan);
         const me = (localStorage.getItem('playerName') || '').trim() || t().profilePseudoFallback;
@@ -4164,6 +4164,8 @@ function showGameOver(status, winner) {
     window._sound?.play('draw');
   }
   gs.classList.remove('hidden');
+  // Invitation aux notifications apres toute partie finie (gagnee, perdue ou nulle) : _pushAsk garde ses limites (3 fois, 7 jours d'ecart).
+  setTimeout(() => window._pushAsk?.(status === 'won' && isWinner ? 'win' : 'played', 0, true), 4500);
   $('btn-restart').classList.remove('hidden');
   $('btn-restart').disabled = false;
   $('restart-pending').classList.add('hidden');
