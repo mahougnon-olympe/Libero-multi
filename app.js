@@ -2654,6 +2654,7 @@ function applyLang() {
   if (window._advent) window._advent.retexte();
   if (window._stk) window._stk.retexte();
   if (window._qp) window._qp.retexte();
+  if (window._qg) window._qg.retexte();
   setTxt('account-title', d.accountTitle); setTxt('btn-logout', d.logoutBtn); setTxt('logout-note', d.logoutNote); setTxt('account-tab-create', d.accountTabCreate); setTxt('account-tab-login', d.accountTabLogin); setTxt('account-tab-change', d.accountTabChange);
   setTxt('account-pseudo-label', d.accountPseudoLabel); setTxt('account-pw-label', d.accountPwLabel); setTxt('account-pw2-label', d.accountPwConfirmLabel); setTxt('account-oldpw-label', d.accountOldPwLabel);
   setTxt('account-card-title', d.accountCardTitle); setTxt('account-card-sub', d.accountCardSub);
@@ -3057,6 +3058,7 @@ function showScreen(name) {
   if (name !== 'trivia-game') { try { window._sound?.quizLoop.stop(); } catch {} } // la musique du site revient
   if (name === 'events') window._evCal?.render();
   if (name === 'advent') window._advent?.enter();
+  if (name === 'qg') window._qg?.enter();
   try {
     const trk = (name === 'arcade' || name === 'snake') ? 'arcade' : name === 'luffy' ? 'run' : (name === 'game' || name === 'waiting') ? 'game' : 'main';
     window._sound?.music.track(trk);
