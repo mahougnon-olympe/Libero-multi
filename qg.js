@@ -1,4 +1,5 @@
 /* QG d'entrainement : ecran d'entrainement sur le Fichier du Directeur (15 dossiers, 6 activites, etoiles, mission du jour).
+   - PAGE CACHEE : aucune carte sur l'accueil ; on y arrive par le lien https://libero-multi.vercel.app/#qg (openFromLink).
    - Ecran #screen-qg (hote dans index.html), rendu dans un shadow DOM (comme Undercover) : style dans qg.css, theme Cahier/Ardoise.
    - Banque de questions : qg-data.js, chargee a la premiere ouverture (window.QG_DATA). Les questions « live » expirent seules.
    - Progression (etoiles, questions ratees, serie de jours, mission du jour) : localStorage `libero_qg`.
@@ -41,8 +42,7 @@
       kMission: 'Mission du jour', kExam: 'Examen du directeur', kReview: 'Révision',
       srvNoname: 'Choisis un pseudo dans ton profil pour gagner de l’XP et des Libs.', srvCap: 'Plafond d’XP du jour atteint : tu continues à progresser, sans XP en plus.', srvMission: 'Mission du jour validée.',
       loading: 'Chargement des fiches...', loadErr: 'Impossible de charger les fiches. Vérifie ta connexion.', retry: 'Réessayer',
-      shareTxt: 'J’ai eu {n}/20 au QG d’entraînement de Libero’s Multi ({t}).', shared: 'Texte copié, colle-le où tu veux.',
-      homeT: 'QG d’entraînement', homeS: 'Quiz, fiches et mission du jour', homeStars: '{n} étoiles', homeNew: 'Nouveau'
+      shareTxt: 'J’ai eu {n}/20 au QG d’entraînement de Libero’s Multi ({t}).', shared: 'Texte copié, colle-le où tu veux.'
     },
     en: {
       title: 'Training HQ', back: 'Back', eyebrow: 'The Director’s File, 2026 edition', h1: 'The Training HQ',
@@ -71,8 +71,7 @@
       kMission: 'Daily mission', kExam: 'Director’s exam', kReview: 'Review',
       srvNoname: 'Pick a username in your profile to earn XP and Libs.', srvCap: 'Daily XP cap reached: you keep progressing, without extra XP.', srvMission: 'Daily mission complete.',
       loading: 'Loading the cards...', loadErr: 'Could not load the cards. Check your connection.', retry: 'Try again',
-      shareTxt: 'I scored {n}/20 at the Training HQ of Libero’s Multi ({t}).', shared: 'Text copied, paste it anywhere.',
-      homeT: 'Training HQ', homeS: 'Quizzes, flashcards and a daily mission', homeStars: '{n} stars', homeNew: 'New'
+      shareTxt: 'I scored {n}/20 at the Training HQ of Libero’s Multi ({t}).', shared: 'Text copied, paste it anywhere.'
     }
   };
   const t = (k, v) => { let s = TX[L()][k]; if (s == null) s = TX.fr[k]; if (s == null) s = k; if (v) Object.keys(v).forEach(x => { s = s.split('{' + x + '}').join(v[x]); }); return s; };
@@ -222,7 +221,7 @@
     S.run = null; S.view = 'result';
     try { if (socket.connected) socket.emit('qg-result', { playerId: getPlayerId(), dos: r.dos, act: r.act, kind: r.kind || null, score: score, total: total }); } catch {}
     if (pct >= 90) { try { window._celebrate && window._celebrate({ sound: 'success' }); } catch {} } else if (pct >= 60) snd('success');
-    render(); drawHome();
+    render();
   }
   socket.on('qg-reward', d => { if (S.res) { S.res.srv = d || {}; if (S.view === 'result' && ready) render(); } if (d && d.libs) snd('coin'); });
 
@@ -461,7 +460,7 @@
       wrap.innerHTML = '<div class="top"><button class="iconbtn" data-a="back" aria-label="' + t('back') + '">' + ico('back') + '</button><h2>' + t('title') + '</h2></div><p class="muted" style="padding:20px 0">' + t('loading') + '</p>';
       loadData().then(ok => {
         if (!ok) { wrap.innerHTML = '<div class="top"><button class="iconbtn" data-a="back" aria-label="' + t('back') + '">' + ico('back') + '</button><h2>' + t('title') + '</h2></div><p class="muted" style="padding:20px 0">' + t('loadErr') + '</p><button class="btn" data-a="retry">' + t('retry') + '</button>'; return; }
-        bind(); ready = true; render(); drawHome();
+        bind(); ready = true; render();
       });
       return;
     }
@@ -529,16 +528,14 @@
     if (bar && bar.firstChild) { bar.firstChild.style.width = Math.max(0, left / TIME_LIMIT * 100) + '%'; bar.classList.toggle('low', left < 5000); }
   }, 200);
 
-  // ── Carte d'entree sur l'accueil ──
-  function drawHome() {
-    const b = document.getElementById('btn-go-qg'); if (!b) return;
-    const set = (id, txt) => { const e = document.getElementById(id); if (e) e.textContent = txt; };
-    set('qg-home-title', t('homeT')); set('qg-home-sub', t('homeS'));
-    const n = totalStars(), c = document.getElementById('qg-home-chip');
-    if (c) c.textContent = n ? t('homeStars', { n: n }) : t('homeNew');
+  // ── Page cachee : aucune carte sur l'accueil, on y arrive par le lien /#qg ──
+  function openFromLink() {
+    if (location.hash !== '#qg') return;
+    try { history.replaceState(null, '', location.pathname + location.search); } catch {}
+    showScreen('qg');
   }
-  document.getElementById('btn-go-qg')?.addEventListener('click', () => showScreen('qg'));
-  window._qg = { enter: enter, retexte() { drawHome(); if (ready) render(); } };
-  drawHome();
-  if (document.getElementById('screen-qg')?.classList.contains('active')) enter();
+  window.addEventListener('hashchange', openFromLink);
+  window._qg = { enter: enter, retexte() { if (ready) render(); } };
+  if (location.hash === '#qg') openFromLink();
+  else if (document.getElementById('screen-qg')?.classList.contains('active')) enter();
 })();

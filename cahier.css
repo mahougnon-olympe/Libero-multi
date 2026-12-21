@@ -4163,20 +4163,3 @@ html.xmas #screen-landing::after, html.xmas #screen-advent::after { transform-or
 .snake-lb-tabs { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; margin-bottom: 6px; }
 #snake-canvas { max-width: 100%; }
 
-
-/* ══ QG D'ENTRAÎNEMENT : bandeau de l'accueil (l'écran lui-même est dans qg.css, en shadow DOM) ══ */
-.qg-entry {
-  display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 12px;
-  width: 100%; padding: 12px 14px; text-align: left; cursor: pointer; font: inherit; color: #eef1ea;
-  background: #1f2a26 radial-gradient(120% 90% at 20% 0%, rgba(255,255,255,.07), transparent 60%);
-  border: 6px solid var(--frame); border-radius: 10px;
-  box-shadow: 0 4px 0 var(--hard), inset 0 0 28px rgba(0,0,0,.35);
-}
-.qg-entry .qg-ic { width: 44px; height: 44px; border-radius: 8px; border: 1.5px dashed rgba(238,241,234,.45); display: grid; place-items: center; color: #ffe169; }
-.qg-entry .qg-ic svg { width: 26px; height: 26px; }
-.qg-entry b { display: block; font: 400 1.05rem/1.1 var(--font-display); color: #eef1ea; }
-.qg-entry small { display: block; margin-top: 3px; color: #c8d3cc; font: 500 .82rem/1.25 var(--font-body); }
-.qg-entry .qg-chip { font: 700 1.1rem var(--font-hand); color: #ffe169; white-space: nowrap; }
-.qg-entry:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--hard), inset 0 0 28px rgba(0,0,0,.35); }
-.qg-entry:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-@media (min-width: 700px) { .qg-entry { grid-column: 1 / -1; } }
