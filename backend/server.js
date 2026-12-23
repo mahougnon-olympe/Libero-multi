@@ -29,7 +29,10 @@ function resolveAllowedOrigin(origin) {
   return ALLOWED_ORIGINS[0];                          // origine par défaut
 }
 
+const sec = require('./security');
+const store = require('./safe-store').createStore({ log: (where, e) => logServerError(where, e) });
 const app = express();
+app.disable('x-powered-by');
 app.use((req, res, next) => {
   res.setHeader('Access-Control-Allow-Origin', resolveAllowedOrigin(req.headers.origin));
   res.setHeader('Vary', 'Origin');
@@ -39,6 +42,10 @@ app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('Referrer-Policy', 'no-referrer');
+  res.setHeader('Strict-Transport-Security', 'max-age=31536000');
+  // Cette API ne renvoie que des donnees : aucune page servie ici n'a le droit de charger ou d'executer quoi que ce soit.
+  res.setHeader('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
+  if (/^\/(admin|api\/account)\b/.test(req.path)) res.setHeader('Cache-Control', 'no-store');
   if (req.method === 'OPTIONS') return res.sendStatus(204);
   next();
 });
@@ -46,7 +53,7 @@ app.use((req, res, next) => {
 // HMAC des webhooks FedaPay (le moindre re-encodage JSON invaliderait la signature).
 app.use(express.json({ limit: '100kb', verify: (req, _res, buf) => { req.rawBody = buf; } }));
 const server = http.createServer(app);
-const io = new Server(server, { cors: { origin: ALLOWED_ORIGINS.length ? ALLOWED_ORIGINS : '*' } });
+const io = new Server(server, { cors: { origin: ALLOWED_ORIGINS.length ? ALLOWED_ORIGINS : '*' }, maxHttpBufferSize: 200_000 });
 
 const rooms           = new Map();
 const leaderboard     = new Map();
@@ -59,6 +66,7 @@ const luffyLeaderboard  = new Map();
 const snakeVotes        = new Map(); // playerId -> 'yes'|'no'
 // Classements des modes Snake (Parcours, Territoire, Arene) : mode -> Map(playerId -> { name, hs }).
 // Le mode Classique garde snakeLeaderboard. Plafonds de plausibilite par mode.
+const SOLO_MAX = { snake: 2000, luffy: 100_000 }; // au-dela, le score ne peut pas venir du jeu
 const SNAKE_MODES = { parcours: 400, territoire: 100, arena: 60 };
 const snakeModeLb = { parcours: new Map(), territoire: new Map(), arena: new Map() };
 const comments        = [];
@@ -346,22 +354,34 @@ let rank1StreakSince  = 0;
 let mongoClient = null;
 let db          = null;
 
+// Avec une base configuree, le serveur ne demarre JAMAIS sans elle : sinon tous les joueurs se retrouvaient avec un
+// compte vide, et leurs parties du moment etaient perdues. On reessaie, puis on s'arrete (Render relance ou garde l'ancien).
 async function connectDB() {
   const uri = process.env.MONGODB_URI;
   if (!uri) {
     console.warn('⚠️  MONGODB_URI non définie - scores non persistants entre les redémarrages.');
     return;
   }
-  try {
-    mongoClient = new MongoClient(uri);
-    await mongoClient.connect();
-    db = mongoClient.db('libero');
-    console.log('✅ MongoDB connecté.');
-  } catch (e) {
-    console.error('❌ Connexion MongoDB échouée - scores non persistants :', e.message);
-    db = null;
+  for (let i = 1; ; i++) {
+    try {
+      mongoClient = new MongoClient(uri, { serverSelectionTimeoutMS: 10_000 });
+      await mongoClient.connect();
+      db = mongoClient.db('libero');
+      await db.command({ ping: 1 });
+      store.attach(db);
+      console.log('✅ MongoDB connecté.');
+      return;
+    } catch (e) {
+      console.error(`❌ Connexion MongoDB échouée (essai ${i}) :`, e.message);
+      db = null; try { await mongoClient?.close(); } catch {}
+      if (i >= 5) throw new Error('MongoDB injoignable');
+      await new Promise(r => setTimeout(r, i * 3000));
+    }
   }
 }
+
+const _libsFromDoc = d => ({ name: d.name || '', balance: d.balance || 0, lastActive: d.lastActive || Date.now(), pendingBoostHint: d.pendingBoostHint || 0, usedCodes: d.usedCodes || [], ownedCosmetics: d.ownedCosmetics || [], equippedCosmetic: d.equippedCosmetic || null, equippedFont: d.equippedFont || null, equippedBubble: d.equippedBubble || null, equippedBackground: d.equippedBackground || null, equippedNameEffect: d.equippedNameEffect || null, equippedTitle: d.equippedTitle || null, equippedCursorSnake: d.equippedCursorSnake || null, equippedAvatar: d.equippedAvatar || null, portrait: d.portrait || null, equippedP4Token: d.equippedP4Token || null, equippedTtt: d.equippedTtt || null, equippedChess: d.equippedChess || null, equippedSnakeSkin: d.equippedSnakeSkin || null, equippedClickFx: d.equippedClickFx || null, equippedEmojiPack: d.equippedEmojiPack || null, equippedVictoryBan: d.equippedVictoryBan || null, equippedSoundPack: d.equippedSoundPack || null, equippedUnoSkin: d.equippedUnoSkin || null, equippedFlagFrame: d.equippedFlagFrame || null, equippedPFrame: d.equippedPFrame || null, flagsBest: d.flagsBest || null, equippedEmotes: Array.isArray(d.equippedEmotes) ? d.equippedEmotes : (d.equippedEmote ? [d.equippedEmote] : []), refundCardsUsedAt: d.refundCardsUsedAt || [], ownedBooks: d.ownedBooks || [], honorTitle: d.honorTitle || null, pendingHonorModal: d.pendingHonorModal || null, streak: d.streak || null, challenges: d.challenges || null, lifetime: d.lifetime || {}, permClaimed: d.permClaimed || [], referredBy: d.referredBy || null, referralRewarded: !!d.referralRewarded, referrals: d.referrals || 0, xp: d.xp || 0, hwGift: d.hwGift || null, iq: d.iq ?? null, iqAt: d.iqAt || 0, wheelDay: d.wheelDay || null, friends: Array.isArray(d.friends) ? d.friends : [], friendRequests: Array.isArray(d.friendRequests) ? d.friendRequests : [], pendingGifts: Array.isArray(d.pendingGifts) ? d.pendingGifts : [], giftSentDay: d.giftSentDay || null, vipUntil: d.vipUntil || 0, dailyGiftDay: d.dailyGiftDay || null, advent: d.advent || null, badges: Array.isArray(d.badges) ? d.badges : [], onboardRewards: Array.isArray(d.onboardRewards) ? d.onboardRewards : [], history: Array.isArray(d.history) ? d.history : [], dmBlocked: Array.isArray(d.dmBlocked) ? d.dmBlocked : [], dmPush: d.dmPush !== false, lang: d.lang || null, tttModel: d.tttModel || null, chessModel: d.chessModel || null, pushUnopened: d.pushUnopened || 0, pushDay: d.pushDay || null, pushCount: d.pushCount || 0, pushSent: d.pushSent || {}, pushLastAt: d.pushLastAt || 0, stk: d.stk || null, qg: d.qg || null, firstSeen: d.firstSeen || 0, daysActive: d.daysActive || 0 });
+const _accFromDoc = d => ({ pseudo: d.pseudo, salt: d.salt, hash: d.hash, playerId: d.playerId, createdAt: d.createdAt });
 
 async function loadData() {
   if (!db) return;
@@ -453,7 +473,7 @@ async function loadData() {
   slbDocs.forEach(d => snakeLeaderboard.set(d._id, { name: d.name || '', hs: d.hs }));
   try { (await db.collection('snake_mode_lb').find().toArray()).forEach(d => { if (snakeModeLb[d.mode]) snakeModeLb[d.mode].set(d.pid, { name: d.name || '', hs: d.hs || 0 }); }); } catch (e) { console.error('Chargement classements snake (modes):', e.message); }
   llbDocs.forEach(d => luffyLeaderboard.set(d._id, { name: d.name || '', hs: d.hs }));
-  libsDocs.forEach(d => libs.set(d._id, { name: d.name || '', balance: d.balance || 0, lastActive: d.lastActive || Date.now(), pendingBoostHint: d.pendingBoostHint || 0, usedCodes: d.usedCodes || [], ownedCosmetics: d.ownedCosmetics || [], equippedCosmetic: d.equippedCosmetic || null, equippedFont: d.equippedFont || null, equippedBubble: d.equippedBubble || null, equippedBackground: d.equippedBackground || null, equippedNameEffect: d.equippedNameEffect || null, equippedTitle: d.equippedTitle || null, equippedCursorSnake: d.equippedCursorSnake || null, equippedAvatar: d.equippedAvatar || null, portrait: d.portrait || null, equippedP4Token: d.equippedP4Token || null, equippedTtt: d.equippedTtt || null, equippedChess: d.equippedChess || null, equippedSnakeSkin: d.equippedSnakeSkin || null, equippedClickFx: d.equippedClickFx || null, equippedEmojiPack: d.equippedEmojiPack || null, equippedVictoryBan: d.equippedVictoryBan || null, equippedSoundPack: d.equippedSoundPack || null, equippedUnoSkin: d.equippedUnoSkin || null, equippedFlagFrame: d.equippedFlagFrame || null, equippedPFrame: d.equippedPFrame || null, flagsBest: d.flagsBest || null, equippedEmotes: Array.isArray(d.equippedEmotes) ? d.equippedEmotes : (d.equippedEmote ? [d.equippedEmote] : []), refundCardsUsedAt: d.refundCardsUsedAt || [], ownedBooks: d.ownedBooks || [], honorTitle: d.honorTitle || null, pendingHonorModal: d.pendingHonorModal || null, streak: d.streak || null, challenges: d.challenges || null, lifetime: d.lifetime || {}, permClaimed: d.permClaimed || [], referredBy: d.referredBy || null, referralRewarded: !!d.referralRewarded, referrals: d.referrals || 0, xp: d.xp || 0, hwGift: d.hwGift || null, iq: d.iq ?? null, iqAt: d.iqAt || 0, wheelDay: d.wheelDay || null, friends: Array.isArray(d.friends) ? d.friends : [], friendRequests: Array.isArray(d.friendRequests) ? d.friendRequests : [], pendingGifts: Array.isArray(d.pendingGifts) ? d.pendingGifts : [], giftSentDay: d.giftSentDay || null, vipUntil: d.vipUntil || 0, dailyGiftDay: d.dailyGiftDay || null, advent: d.advent || null, badges: Array.isArray(d.badges) ? d.badges : [], onboardRewards: Array.isArray(d.onboardRewards) ? d.onboardRewards : [], history: Array.isArray(d.history) ? d.history : [], dmBlocked: Array.isArray(d.dmBlocked) ? d.dmBlocked : [], dmPush: d.dmPush !== false, lang: d.lang || null, tttModel: d.tttModel || null, chessModel: d.chessModel || null, pushUnopened: d.pushUnopened || 0, pushDay: d.pushDay || null, pushCount: d.pushCount || 0, pushSent: d.pushSent || {}, pushLastAt: d.pushLastAt || 0, stk: d.stk || null, qg: d.qg || null, firstSeen: d.firstSeen || 0, daysActive: d.daysActive || 0 }));
+  libsDocs.forEach(d => libs.set(d._id, _libsFromDoc(d)));
   aliasDocs.forEach(d => playerIdAliases.set(d._id, d.canonId));
   voteDocs.forEach(d => snakeVotes.set(d._id, d.vote));
   feedDocs.forEach(d => feedVideos.push({
@@ -526,9 +546,8 @@ async function loadData() {
   db.collection('admin_challenges').find().toArray()
     .then(docs => { adminChallenges = docs.map(d => ({ _id: d._id, kind: d.kind, metric: d.metric, goal: d.goal, reward: d.reward, label: d.label, labelEn: d.labelEn || '', at: d.at })); })
     .catch(() => {});
-  db.collection('accounts').find().toArray()
-    .then(docs => docs.forEach(d => accounts.set(d._id, { pseudo: d.pseudo, salt: d.salt, hash: d.hash, playerId: d.playerId, createdAt: d.createdAt })))
-    .catch(() => {});
+  // Indispensable : si cette lecture echoue, le demarrage echoue (sinon un pseudo deja pris pouvait etre recree par-dessus).
+  (await db.collection('accounts').find().toArray()).forEach(d => accounts.set(d._id, _accFromDoc(d)));
   db.collection('portrait_templates').find().toArray()
     .then(docs => docs.forEach(d => portraitTemplates.set(d._id, {
       id: d._id, authorId: d.authorId, authorName: d.authorName || '', name: d.name || '', price: d.price || 60,
@@ -547,24 +566,15 @@ async function loadData() {
 }
 
 function dbUpsertLeaderboard(id, entry) {
-  if (!db) return;
-  db.collection('leaderboard')
-    .updateOne({ _id: id }, { $set: { name: entry.name, wins: entry.wins, losses: entry.losses, draws: entry.draws } }, { upsert: true })
-    .catch(e => console.error('Erreur sauvegarde classement:', e));
+  store.put('leaderboard', id, { name: entry.name, wins: entry.wins, losses: entry.losses, draws: entry.draws });
 }
 
 function dbUpsertTriviaLeaderboard(id, entry) {
-  if (!db) return;
-  db.collection('trivia_leaderboard')
-    .updateOne({ _id: id }, { $set: { name: entry.name, points: entry.points, games: entry.games } }, { upsert: true })
-    .catch(e => console.error('Erreur sauvegarde classement quiz:', e));
+  store.put('trivia_leaderboard', id, { name: entry.name, points: entry.points, games: entry.games });
 }
 
 function dbUpsertSnakeLeaderboard(id, entry) {
-  if (!db) return;
-  db.collection('snake_leaderboard')
-    .updateOne({ _id: id }, { $set: { name: entry.name, hs: entry.hs } }, { upsert: true })
-    .catch(e => console.error('Erreur sauvegarde classement snake:', e));
+  store.put('snake_leaderboard', id, { name: entry.name, hs: entry.hs });
 }
 
 function dbUpsertSnakeModeLb(mode, id, entry) {
@@ -575,10 +585,7 @@ function dbUpsertSnakeModeLb(mode, id, entry) {
 }
 
 function dbUpsertLuffyLeaderboard(id, entry) {
-  if (!db) return;
-  db.collection('luffy_leaderboard')
-    .updateOne({ _id: id }, { $set: { name: entry.name, hs: entry.hs } }, { upsert: true })
-    .catch(e => console.error('Erreur sauvegarde classement luffy:', e));
+  store.put('luffy_leaderboard', id, { name: entry.name, hs: entry.hs });
 }
 
 function safePlayerId(id) {
@@ -707,21 +714,15 @@ function dbDeleteFeedBook(id) {
 }
 
 function dbUpsertLibsPurchase(cartId, purchase) {
-  if (!db) return;
-  db.collection('libs_purchases')
-    .updateOne({ _id: cartId }, { $set: {
-      playerId: purchase.playerId, packId: purchase.packId, libsAmount: purchase.libsAmount,
-      status: purchase.status, credited: purchase.credited,
-      createdAt: purchase.createdAt, updatedAt: purchase.updatedAt,
-    } }, { upsert: true })
-    .catch(e => console.error('Erreur sauvegarde achat Libs:', e));
+  store.put('libs_purchases', cartId, {
+    playerId: purchase.playerId, packId: purchase.packId, libsAmount: purchase.libsAmount,
+    status: purchase.status, credited: purchase.credited,
+    createdAt: purchase.createdAt, updatedAt: purchase.updatedAt,
+  });
 }
 
 function dbUpsertLibs(id, entry) {
-  if (!db) return;
-  db.collection('libs')
-    .updateOne({ _id: id }, { $set: { name: entry.name, balance: entry.balance, lastActive: entry.lastActive, pendingBoostHint: entry.pendingBoostHint, usedCodes: entry.usedCodes || [], ownedCosmetics: entry.ownedCosmetics || [], equippedCosmetic: entry.equippedCosmetic || null, equippedFont: entry.equippedFont || null, equippedBubble: entry.equippedBubble || null, equippedBackground: entry.equippedBackground || null, equippedNameEffect: entry.equippedNameEffect || null, equippedTitle: entry.equippedTitle || null, equippedCursorSnake: entry.equippedCursorSnake || null, equippedAvatar: entry.equippedAvatar || null, portrait: entry.portrait || null, equippedP4Token: entry.equippedP4Token || null, equippedTtt: entry.equippedTtt || null, equippedChess: entry.equippedChess || null, equippedSnakeSkin: entry.equippedSnakeSkin || null, equippedClickFx: entry.equippedClickFx || null, equippedEmojiPack: entry.equippedEmojiPack || null, equippedVictoryBan: entry.equippedVictoryBan || null, equippedSoundPack: entry.equippedSoundPack || null, equippedUnoSkin: entry.equippedUnoSkin || null, equippedFlagFrame: entry.equippedFlagFrame || null, equippedPFrame: entry.equippedPFrame || null, flagsBest: entry.flagsBest || null, equippedEmotes: entry.equippedEmotes || [], refundCardsUsedAt: entry.refundCardsUsedAt || [], ownedBooks: entry.ownedBooks || [], honorTitle: entry.honorTitle || null, pendingHonorModal: entry.pendingHonorModal || null, streak: entry.streak || null, challenges: entry.challenges || null, lifetime: entry.lifetime || {}, permClaimed: entry.permClaimed || [], referredBy: entry.referredBy || null, referralRewarded: !!entry.referralRewarded, referrals: entry.referrals || 0, xp: entry.xp || 0, hwGift: entry.hwGift || null, iq: entry.iq ?? null, iqAt: entry.iqAt || 0, wheelDay: entry.wheelDay || null, friends: entry.friends || [], friendRequests: entry.friendRequests || [], pendingGifts: entry.pendingGifts || [], giftSentDay: entry.giftSentDay || null, vipUntil: entry.vipUntil || 0, dailyGiftDay: entry.dailyGiftDay || null, advent: entry.advent || null, badges: entry.badges || [], onboardRewards: entry.onboardRewards || [], history: Array.isArray(entry.history) ? entry.history.slice(0, 20) : [], dmBlocked: entry.dmBlocked || [], dmPush: entry.dmPush !== false, lang: entry.lang || null, tttModel: entry.tttModel || null, chessModel: entry.chessModel || null, pushUnopened: entry.pushUnopened || 0, pushDay: entry.pushDay || null, pushCount: entry.pushCount || 0, pushSent: entry.pushSent || {}, pushLastAt: entry.pushLastAt || 0, stk: entry.stk || null, qg: entry.qg || null, firstSeen: entry.firstSeen || 0, daysActive: entry.daysActive || 0 } }, { upsert: true })
-    .catch(e => console.error('Erreur sauvegarde libs:', e));
+  store.put('libs', id, { name: entry.name, balance: entry.balance, lastActive: entry.lastActive, pendingBoostHint: entry.pendingBoostHint, usedCodes: entry.usedCodes || [], ownedCosmetics: entry.ownedCosmetics || [], equippedCosmetic: entry.equippedCosmetic || null, equippedFont: entry.equippedFont || null, equippedBubble: entry.equippedBubble || null, equippedBackground: entry.equippedBackground || null, equippedNameEffect: entry.equippedNameEffect || null, equippedTitle: entry.equippedTitle || null, equippedCursorSnake: entry.equippedCursorSnake || null, equippedAvatar: entry.equippedAvatar || null, portrait: entry.portrait || null, equippedP4Token: entry.equippedP4Token || null, equippedTtt: entry.equippedTtt || null, equippedChess: entry.equippedChess || null, equippedSnakeSkin: entry.equippedSnakeSkin || null, equippedClickFx: entry.equippedClickFx || null, equippedEmojiPack: entry.equippedEmojiPack || null, equippedVictoryBan: entry.equippedVictoryBan || null, equippedSoundPack: entry.equippedSoundPack || null, equippedUnoSkin: entry.equippedUnoSkin || null, equippedFlagFrame: entry.equippedFlagFrame || null, equippedPFrame: entry.equippedPFrame || null, flagsBest: entry.flagsBest || null, equippedEmotes: entry.equippedEmotes || [], refundCardsUsedAt: entry.refundCardsUsedAt || [], ownedBooks: entry.ownedBooks || [], honorTitle: entry.honorTitle || null, pendingHonorModal: entry.pendingHonorModal || null, streak: entry.streak || null, challenges: entry.challenges || null, lifetime: entry.lifetime || {}, permClaimed: entry.permClaimed || [], referredBy: entry.referredBy || null, referralRewarded: !!entry.referralRewarded, referrals: entry.referrals || 0, xp: entry.xp || 0, hwGift: entry.hwGift || null, iq: entry.iq ?? null, iqAt: entry.iqAt || 0, wheelDay: entry.wheelDay || null, friends: entry.friends || [], friendRequests: entry.friendRequests || [], pendingGifts: entry.pendingGifts || [], giftSentDay: entry.giftSentDay || null, vipUntil: entry.vipUntil || 0, dailyGiftDay: entry.dailyGiftDay || null, advent: entry.advent || null, badges: entry.badges || [], onboardRewards: entry.onboardRewards || [], history: Array.isArray(entry.history) ? entry.history.slice(0, 20) : [], dmBlocked: entry.dmBlocked || [], dmPush: entry.dmPush !== false, lang: entry.lang || null, tttModel: entry.tttModel || null, chessModel: entry.chessModel || null, pushUnopened: entry.pushUnopened || 0, pushDay: entry.pushDay || null, pushCount: entry.pushCount || 0, pushSent: entry.pushSent || {}, pushLastAt: entry.pushLastAt || 0, stk: entry.stk || null, qg: entry.qg || null, firstSeen: entry.firstSeen || 0, daysActive: entry.daysActive || 0 });
 }
 
 // ── FedaPay : achat de Libs avec de l'argent réel ───────────────────────────
@@ -2126,21 +2127,8 @@ function dbSaveRank1Streak() {
     .catch(e => console.error('Erreur sauvegarde rank1GlobalName:', e));
 }
 
-async function resetLibsBalancesOnce() {
-  if (!db) return;
-  const flag = await db.collection('server_config').findOne({ _id: 'libs_reset_done' });
-  if (flag) return;
-  const promises = [];
-  for (const [id, entry] of libs.entries()) {
-    if (entry.name === 'Libero') continue;
-    entry.balance = 0;
-    libs.set(id, entry);
-    promises.push(db.collection('libs').updateOne({ _id: id }, { $set: { balance: 0 } }).catch(() => {}));
-  }
-  await Promise.all(promises);
-  await db.collection('server_config').insertOne({ _id: 'libs_reset_done', value: true });
-  console.log('💸 Soldes Libs remis à 0 (sauf Libero).');
-}
+// (Supprime : la remise a zero unique des soldes de 2026. Si sa marque en base avait disparu, par exemple apres une
+// restauration, elle aurait revide les Libs de tous les joueurs au demarrage suivant.)
 
 // ── Libs : constantes ──────────────────────────────────────────────────────
 const DECAY_GRACE_MS  = 48 * 3_600_000;
@@ -3608,9 +3596,19 @@ io.on('connection', (socket) => {
   // Garde-fou global : un message vide ou mal forme ne doit pas faire lever une exception
   // dans un handler (null/undefined deviennent {}), et une erreur de handler est journalisee
   // sans jamais remonter (sync ou async) ni couper la connexion.
+  // Rafales : au-dela de 150 messages en 5 s (aucun jeu n'en approche), on ignore ; si ca continue, on coupe.
+  let _fT = 0, _fN = 0;
+  const _flood = ev => {
+    const now = Date.now(); if (now - _fT > 5000) { _fT = now; _fN = 0; }
+    if (++_fN <= 150) return false;
+    if (_fN === 151) sec.secLog('rafale_messages', 'suspect', { ip: sec.maskIp(sec.socketIp(socket)), ev: String(ev).slice(0, 40) });
+    if (_fN > 600) socket.disconnect(true);
+    return true;
+  };
   { const _on = socket.on.bind(socket);
     socket.on = (ev, fn) => (typeof fn !== 'function' || ev === 'disconnect' || ev === 'disconnecting') ? _on(ev, fn)
       : _on(ev, (...args) => {
+          if (_flood(ev)) return;
           if (args.length && (args[0] === null || args[0] === undefined)) args[0] = {};
           else if (!args.length) args.push({});
           try { const r = fn(...args); if (r && typeof r.catch === 'function') r.catch(e => logServerError('socket:' + ev, e)); }
@@ -3647,7 +3645,7 @@ io.on('connection', (socket) => {
   socket.on('create-room', ({ gameType = 'connect4', name = '', vsBot = false, botDifficulty = 'medium', playerId, stake = 0, variant, ludoBots, clock } = {}) => {
     // Dames : regles internationales (10x10) par defaut, anglaises (8x8) au choix.
     const ckVariant = gameType === 'checkers' ? (variant === 'en' ? 'en' : 'intl') : null;
-    if (!VALID_GAMES.has(gameType)) return;
+    if (!VALID_GAMES.has(gameType) || !allowAction('newroom', 20, 60_000)) return;
     const playerName = sanitizeName(name, 'Anonyme');
     const diff = ['easy', 'medium', 'hard'].includes(botDifficulty) ? botDifficulty : botDifficulty === 'extreme' ? (_isThinkGame(gameType) ? 'extreme' : 'hard') : 'medium';
     // Duel avec mise : montants fixes, jamais contre le bot, solde suffisant exige.
@@ -3979,6 +3977,7 @@ io.on('connection', (socket) => {
   // Jointure universelle (utilisée par les liens de partage) : peu importe la
   // section, on résout le type de salle à partir du code seul.
   socket.on('join-by-code', ({ code, name = '', playerId } = {}) => {
+    if (!allowAction('joincode', 20, 60_000)) { socket.emit('join-code-failed', { message: 'Trop de tentatives, reessaie dans une minute.' }); return; }
     if (tryJoinClassic(code, name, playerId)) return;
     if (tryJoinTrivia(code, name, playerId))  return;
     if (tryJoinUno(code, name, playerId))     return;
@@ -4460,7 +4459,8 @@ io.on('connection', (socket) => {
 
   socket.on('submit-snake-score', ({ name, hs, playerId } = {}) => {
     const playerName = sanitizeName(name);
-    if (!playerName || typeof hs !== 'number') return;
+    if (!playerName || typeof hs !== 'number' || !Number.isFinite(hs) || !allowAction('hs', 30, 60_000)) return;
+    if (hs > SOLO_MAX.snake) { sec.secLog('score_impossible', 'suspect', { jeu: 'snake', score: Math.floor(hs) }); return; }
     const id = safePlayerId(playerId) || playerName;
     const result = updateSnakeLeaderboard(id, playerName, Math.max(0, Math.floor(hs)));
     updateLastActive(id, playerName);
@@ -4491,7 +4491,8 @@ io.on('connection', (socket) => {
 
   socket.on('submit-luffy-score', ({ name, hs, playerId } = {}) => {
     const playerName = sanitizeName(name);
-    if (!playerName || typeof hs !== 'number') return;
+    if (!playerName || typeof hs !== 'number' || !Number.isFinite(hs) || !allowAction('hs', 30, 60_000)) return;
+    if (hs > SOLO_MAX.luffy) { sec.secLog('score_impossible', 'suspect', { jeu: 'luffy', score: Math.floor(hs) }); return; }
     const id = safePlayerId(playerId) || playerName;
     const result = updateLuffyLeaderboard(id, playerName, Math.max(0, Math.floor(hs)));
     updateLastActive(id, playerName);
@@ -4672,6 +4673,8 @@ io.on('connection', (socket) => {
 
   // ── Trivia : fin de partie solo ──────────────────────────────────────────
   socket.on('solo-trivia-finished', ({ name, score, playerId } = {}) => {
+    // Un quiz solo a 40 questions au plus, 2 points chacune si on repond vite : au-dela de 120 le total ne peut pas venir du jeu.
+    score = Math.floor(Number(score)); if (!(score >= 0 && score <= 120) || !allowAction('soloquiz', 8, 60_000)) return;
     const playerName = sanitizeName(name, 'Anonyme');
     const id = safePlayerId(playerId) || playerName;
     updateTriviaLeaderboard(id, playerName, score);
@@ -4736,7 +4739,8 @@ io.on('connection', (socket) => {
     const id = safePlayerId(playerId);
     if (!id) return;
     if (!['snake', 'luffy'].includes(game)) return;
-    const sc = Math.max(0, Math.floor(Number(score) || 0));
+    if (!allowAction('sologame', 30, 60_000)) return;
+    const sc = Math.min(SOLO_MAX[game], Math.max(0, Math.floor(Number(score) || 0)));
     // Compteur global de parties jouées (affiché sur le tableau de bord admin).
     if (game === 'snake') gameCounters.snakeGames++; else gameCounters.luffyGames++;
     dbSaveGameCounters();
@@ -4850,7 +4854,7 @@ io.on('connection', (socket) => {
     socketPlayerIds.set(socket.id, id);
     // Alerte fraude : plusieurs comptes tout neufs crees depuis la meme IP.
     if (!libs.has(id)) {
-      const ip = (socket.handshake.headers['x-forwarded-for']?.split(',')[0] || socket.handshake.address || '').trim();
+      const ip = sec.socketIp(socket);
       recordNewAccount(ip);
     }
     const entry = getLibsEntry(id);
@@ -5646,6 +5650,7 @@ io.on('connection', (socket) => {
     for (const [from, to] of [...playerIdAliases.entries()]) {
       if (from === id || to === id) playerIdAliases.delete(from);
     }
+    ['libs', 'leaderboard', 'trivia_leaderboard', 'snake_leaderboard', 'luffy_leaderboard'].forEach(c => store.forget(c, id));
     if (db) {
       db.collection('libs').deleteOne({ _id: id }).catch(() => {});
       db.collection('leaderboard').deleteOne({ _id: id }).catch(() => {});
@@ -6177,13 +6182,15 @@ io.on('connection', (socket) => {
   });
 
   // ── Reconnexion salon trivia ──────────────────────────────────────────────
-  socket.on('reconnect-trivia-room', ({ code, mySocketId } = {}) => {
+  socket.on('reconnect-trivia-room', ({ code, mySocketId, playerId } = {}) => {
     const key   = String(code || '').toUpperCase().trim();
     const troom = triviaRooms.get(key);
     if (!troom) { socket.emit('trivia-reconnect-failed'); return; }
 
     const player = troom.players.get(mySocketId);
     if (!player || !player.disconnected) { socket.emit('trivia-reconnect-failed'); return; }
+    // `mySocketId` est visible des autres joueurs du salon : l'identifiant du joueur prouve que la place est bien la sienne.
+    if (playerId !== undefined && safePlayerId(playerId) !== player.playerId) { socket.emit('trivia-reconnect-failed'); return; }
 
     // Annuler le timer de suppression
     if (troom.reconnectTimers?.has(mySocketId)) {
@@ -6256,7 +6263,7 @@ app.post('/api/visit', async (req, res) => {
     if (!visitorId) return res.json({ ok: false });
 
     // Anti-abus léger : 30 pings max / 10 min / IP.
-    const ip  = (req.headers['x-forwarded-for']?.split(',')[0] || req.socket.remoteAddress || 'unknown').trim();
+    const ip  = sec.clientIp(req);
     const now = Date.now();
     const hits = (visitRateMap.get(ip) || []).filter(ts => now - ts < 10 * 60_000);
     if (hits.length >= 30) return res.json({ ok: false });
@@ -6300,7 +6307,7 @@ app.post('/api/bot-log', (req, res) => {
     if (!q) return res.json({ ok: false });
     const lang = req.body?.lang === 'en' ? 'en' : 'fr';
 
-    const ip  = (req.headers['x-forwarded-for']?.split(',')[0] || req.socket.remoteAddress || 'unknown').trim();
+    const ip  = sec.clientIp(req);
     const now = Date.now();
     const hits = (botLogRateMap.get(ip) || []).filter(ts => now - ts < 10 * 60_000);
     if (hits.length >= 60) return res.json({ ok: false });
@@ -6446,7 +6453,7 @@ app.post('/api/libe', async (req, res) => {
     if (!LIBE_KEY) return res.json({ ok: false, error: 'off' });
     const d = _libeKeys();
     // Empreinte de l'IP (jamais l'IP elle-meme, qui n'est pas enregistree en base).
-    const ip = crypto.createHash('sha256').update((req.headers['x-forwarded-for']?.split(',')[0] || req.socket.remoteAddress || 'unknown').trim()).digest('hex').slice(0, 16);
+    const ip = crypto.createHash('sha256').update(sec.clientIp(req)).digest('hex').slice(0, 16);
     const used = libeUse.get(d + '|' + pid) || 0, ipUsed = libeIpUse.get(d + '|' + ip) || 0;
     if (used >= LIBE_PER_DAY || ipUsed >= LIBE_PER_DAY * 3) return res.json({ ok: false, error: 'quota', left: 0 });
     if (libeDay.n >= LIBE_DAILY_CAP || libeMonth.n >= LIBE_MONTHLY_CAP) return res.json({ ok: false, error: 'busy', left: LIBE_PER_DAY - used });
@@ -6535,7 +6542,7 @@ app.post('/api/bug-report', (req, res) => {
   try {
     const text = sanitizeText(typeof req.body?.text === 'string' ? req.body.text : '', 1000);
     if (!text || text.length < 5) return res.status(400).json({ ok: false });
-    const ip  = (req.headers['x-forwarded-for']?.split(',')[0] || req.socket.remoteAddress || 'unknown').trim();
+    const ip  = sec.clientIp(req);
     const now = Date.now();
     const hits = (bugReportRateMap.get(ip) || []).filter(ts => now - ts < 60 * 60_000);
     if (hits.length >= 10) return res.status(429).json({ ok: false }); // 10/h/IP
@@ -6984,7 +6991,7 @@ app.post('/api/comment-like', (req, res) => {
   if (!id || typeof id !== 'string' || !pid) return res.json({ ok: false });
 
   // Anti-spam : 60 changements de like par IP par heure.
-  const ip  = (req.headers['x-forwarded-for']?.split(',')[0] || req.socket.remoteAddress || 'unknown').trim();
+  const ip  = sec.clientIp(req);
   const now = Date.now();
   const times = (commentLikeRateMap.get(ip) || []).filter(t => now - t < 3_600_000);
   if (times.length >= 60) return res.status(429).json({ ok: false, error: 'rate_limited' });
@@ -7016,7 +7023,7 @@ app.post('/api/comment', (req, res) => {
   }
 
   // Limite : 3 commentaires par IP par heure
-  const ip  = req.headers['x-forwarded-for']?.split(',')[0] || req.socket.remoteAddress || 'unknown';
+  const ip  = sec.clientIp(req);
   const now = Date.now();
   const times = (commentRateMap.get(ip) || []).filter(t => now - t < 3_600_000);
   if (times.length >= 3) {
@@ -7075,7 +7082,7 @@ app.post('/api/libs/checkout', async (req, res) => {
 
   // Limite anti-brute-force en tout premier, avant toute autre vérification :
   // 5 tentatives d'achat par IP par heure (même modèle que les commentaires).
-  const ip  = (req.headers['x-forwarded-for']?.split(',')[0] || req.socket.remoteAddress || 'unknown').trim();
+  const ip  = sec.clientIp(req);
   const now = Date.now();
   const times = (libsCheckoutRateMap.get(ip) || []).filter(t => now - t < 3_600_000);
   if (times.length >= 5) return res.status(429).json({ error: 'rate_limited' });
@@ -7209,24 +7216,31 @@ app.post('/api/libs/webhook', (req, res) => {
 
 // ── Contrôle d'accès admin ──────────────────────────────────────────────────
 // Comparaison à temps constant + limite anti-brute-force par IP.
-const adminAttempts = new Map(); // ip -> [timestamps des échecs]
+const adminFails = sec.limiter(10, 15 * 60_000), adminFailsAll = sec.limiter(40, 15 * 60_000);
 function isAdmin(req) {
   const adminKey = process.env.ADMIN_KEY;
   if (!adminKey) return false; // fail closed : pas de clé configurée = pas d'accès
-  const ip  = (req.headers['x-forwarded-for']?.split(',')[0] || req.socket.remoteAddress || 'unknown').trim();
-  const now = Date.now();
-  const fails = (adminAttempts.get(ip) || []).filter(ts => now - ts < 15 * 60_000);
-  if (fails.length >= 10) { adminAttempts.set(ip, fails); return false; } // 10 échecs / 15 min
+  const ip = sec.clientIp(req);
+  if (adminFails.over(ip)) return false; // 10 échecs / 15 min
   // La clé peut venir d'un en-tête (recommandé, non journalisé) ou du query
-  // string (compat. historique - apparaît dans les logs, à éviter).
-  const provided = req.headers['x-admin-key'] || req.query.key || '';
-  const given    = Buffer.from(String(provided));
+  // string (exports du dashboard - apparaît dans les logs, à éviter).
+  const given    = Buffer.from(String(req.headers['x-admin-key'] || req.query.key || ''));
   const expected = Buffer.from(adminKey);
   const ok = given.length === expected.length && crypto.timingSafeEqual(given, expected);
-  if (!ok) { fails.push(now); adminAttempts.set(ip, fails); }
-  else adminAttempts.delete(ip);
-  return ok;
+  if (ok) { adminFails.clear(ip); return true; }
+  if (given.length) {
+    const n = adminFails.hit(ip), all = adminFailsAll.hit('*');
+    if (n === 5) sec.secLog('admin_essais', 'grave', { ip: sec.maskIp(ip), essais: n });
+    if (all === 40) sec.secLog('admin_attaque', 'grave', { essais: all });
+  }
+  return false;
 }
+
+// Journal de securite et copies de sauvegarde (consultation).
+app.get('/admin/security', async (req, res) => {
+  if (!isAdmin(req)) return res.status(401).json({ error: 'Clé invalide.' });
+  res.json({ events: sec.events.slice(0, 200), backups: await store.listBackups().catch(() => []), pendingWrites: store.failed.size });
+});
 
 function _adminCommentView(c) {
   return {
@@ -7935,7 +7949,7 @@ app.post('/api/feed-video/:id/comment', (req, res) => {
   if (clean.length < 1) return res.status(400).json({ error: 'Message vide.' });
   if (containsBanned(clean)) return res.status(400).json({ error: 'Ton message contient un terme interdit.' });
   // Limite : 10 commentaires vidéo / IP / 10 min.
-  const ip  = req.headers['x-forwarded-for']?.split(',')[0] || req.socket.remoteAddress || 'unknown';
+  const ip  = sec.clientIp(req);
   const now = Date.now();
   const key = 'vid:' + ip;
   const times = (commentRateMap.get(key) || []).filter(t => now - t < 600_000);
@@ -7956,7 +7970,7 @@ app.post('/api/feed-video/submit', (req, res) => {
   }
   const pid = safePlayerId(playerId);
   // Limite : 3 propositions / IP / jour.
-  const ip  = req.headers['x-forwarded-for']?.split(',')[0] || req.socket.remoteAddress || 'unknown';
+  const ip  = sec.clientIp(req);
   const now = Date.now();
   const key = 'sub:' + ip;
   const times = (commentRateMap.get(key) || []).filter(t => now - t < 86_400_000);
@@ -8106,7 +8120,7 @@ app.post('/api/suggestions', (req, res) => {
   if (cleanTitle.length < 4) return res.status(400).json({ error: 'Titre trop court.' });
   if (containsBanned(cleanTitle) || containsBanned(cleanDesc)) return res.status(400).json({ error: 'Ta suggestion contient un terme interdit.' });
   // Limite : 5 suggestions / IP / jour.
-  const ip = req.headers['x-forwarded-for']?.split(',')[0] || req.socket.remoteAddress || 'unknown';
+  const ip = sec.clientIp(req);
   const now = Date.now();
   const key = 'sugg:' + ip;
   const times = (commentRateMap.get(key) || []).filter(t => now - t < 86_400_000);
@@ -8215,78 +8229,72 @@ app.delete('/admin/suggestion/:id', (req, res) => {
 // Lie un pseudo + mot de passe a un playerId (la progression). Permet de se
 // reconnecter sur un autre appareil. Le code de recuperation reste en secours.
 // Hachage avec le module crypto natif (scrypt), aucune dependance externe.
-function _hashPw(password, salt) {
-  return crypto.scryptSync(String(password), salt, 64).toString('hex');
+function dbUpsertAccount(key, acc) { store.put('accounts', key, { pseudo: acc.pseudo, salt: acc.salt, hash: acc.hash, playerId: acc.playerId, createdAt: acc.createdAt }); }
+// Essais de connexion : on ne compte que les ECHECS (en Afrique, beaucoup de joueurs partagent la meme adresse mobile).
+// La limite par compte tient meme si l'attaquant change d'adresse a chaque essai.
+const pwFailsAcc = sec.limiter(10, 15 * 60_000), pwFailsIp = sec.limiter(40, 15 * 60_000), pwFailsAll = sec.limiter(200, 15 * 60_000), regByIp = sec.limiter(15, 3_600_000);
+const TOO_MANY = { error: 'Trop de tentatives, reessaie plus tard.' };
+const _pwBlocked = (req, key) => pwFailsAcc.over(key) || pwFailsIp.over(sec.clientIp(req));
+function _pwFailed(req, key) {
+  const ip = sec.clientIp(req), n = pwFailsAcc.hit(key); pwFailsIp.hit(ip);
+  if (n === 10) sec.secLog('compte_essais', 'suspect', { compte: key, ip: sec.maskIp(ip), essais: n });
+  if (pwFailsAll.hit('*') === 200) sec.secLog('comptes_attaque', 'grave', { essais: 200 });
 }
-function dbUpsertAccount(key, acc) {
-  if (!db) return;
-  db.collection('accounts').updateOne({ _id: key }, { $set: acc }, { upsert: true })
-    .catch(e => console.error('Erreur sauvegarde compte:', e));
+async function _setPassword(key, acc, password) {
+  acc.salt = crypto.randomBytes(16).toString('hex');
+  acc.hash = await sec.hashPw(password, acc.salt);
+  accounts.set(key, acc);
+  dbUpsertAccount(key, acc);
 }
-// Anti brute-force : limite les tentatives de login par IP.
-function _accountRateLimited(req) {
-  const ip = req.headers['x-forwarded-for']?.split(',')[0] || req.socket.remoteAddress || 'unknown';
-  const now = Date.now();
-  const key = 'acct:' + ip;
-  const times = (commentRateMap.get(key) || []).filter(t => now - t < 600_000);
-  if (times.length >= 12) return true;
-  times.push(now); commentRateMap.set(key, times);
-  return false;
-}
+const _wrap = fn => (req, res, next) => Promise.resolve(fn(req, res)).catch(next);
+const _registering = new Set();
 
 // Creer un compte : lie le pseudo+mdp au playerId courant (progression actuelle).
-app.post('/api/account/register', (req, res) => {
+app.post('/api/account/register', _wrap(async (req, res) => {
   const { pseudo, password, playerId } = req.body || {};
   const clean = sanitizeName(pseudo, '');
   const pid = safePlayerId(playerId);
   if (!clean || clean === 'Anonyme') return res.status(400).json({ error: 'Pseudo invalide.' });
-  if (!password || String(password).length < 4) return res.status(400).json({ error: 'Mot de passe trop court (4 min).' });
+  if (typeof password !== 'string' || password.length < 4) return res.status(400).json({ error: 'Mot de passe trop court (4 min).' });
   if (!pid) return res.status(400).json({ error: 'Joueur requis.' });
-  const key = clean.toLowerCase();
-  if (accounts.has(key)) return res.status(409).json({ error: 'Ce pseudo a deja un compte.' });
-  const salt = crypto.randomBytes(16).toString('hex');
-  const acc = { pseudo: clean, salt, hash: _hashPw(password, salt), playerId: pid, createdAt: Date.now() };
-  accounts.set(key, acc);
-  dbUpsertAccount(key, acc);
+  const key = clean.toLowerCase(), ip = sec.clientIp(req);
+  if (accounts.has(key) || _registering.has(key)) return res.status(409).json({ error: 'Ce pseudo a deja un compte.' });
+  if (regByIp.over(ip)) return res.status(429).json(TOO_MANY);
+  regByIp.hit(ip);
+  _registering.add(key);
+  try { await _setPassword(key, { pseudo: clean, playerId: pid, createdAt: Date.now() }, password); }
+  finally { _registering.delete(key); }
   console.log(`[🔑] Compte cree : ${clean}`);
   res.json({ ok: true, pseudo: clean });
-});
+}));
 
 // Se connecter : renvoie le playerId lie (le client le restaure + recharge).
-app.post('/api/account/login', (req, res) => {
-  if (_accountRateLimited(req)) return res.status(429).json({ error: 'Trop de tentatives, reessaie plus tard.' });
+app.post('/api/account/login', _wrap(async (req, res) => {
   const { pseudo, password } = req.body || {};
-  const clean = sanitizeName(pseudo, '');
-  const acc = accounts.get((clean || '').toLowerCase());
-  if (!acc) return res.status(404).json({ error: 'Compte introuvable.' });
-  const h = _hashPw(password || '', acc.salt);
-  let ok = false;
-  try { ok = h.length === acc.hash.length && crypto.timingSafeEqual(Buffer.from(h), Buffer.from(acc.hash)); } catch { ok = false; }
-  if (!ok) return res.status(401).json({ error: 'Mot de passe incorrect.' });
+  const key = sanitizeName(pseudo, '').toLowerCase();
+  if (_pwBlocked(req, key)) return res.status(429).json(TOO_MANY);
+  const acc = accounts.get(key);
+  if (!acc) { pwFailsIp.hit(sec.clientIp(req)); return res.status(404).json({ error: 'Compte introuvable.' }); }
+  if (!(await sec.checkPw(password || '', acc))) { _pwFailed(req, key); return res.status(401).json({ error: 'Mot de passe incorrect.' }); }
+  pwFailsAcc.clear(key);
   res.json({ ok: true, playerId: acc.playerId, pseudo: acc.pseudo });
-});
+}));
 
 // Changer son mot de passe : exige l'ancien (preuve d'identite), pose le nouveau.
-app.post('/api/account/change-password', (req, res) => {
-  if (_accountRateLimited(req)) return res.status(429).json({ error: 'Trop de tentatives, reessaie plus tard.' });
+app.post('/api/account/change-password', _wrap(async (req, res) => {
   const { pseudo, oldPassword, newPassword } = req.body || {};
-  const clean = sanitizeName(pseudo, '');
-  const acc = accounts.get((clean || '').toLowerCase());
-  if (!acc) return res.status(404).json({ error: 'Compte introuvable.' });
-  const h = _hashPw(oldPassword || '', acc.salt);
-  let ok = false;
-  try { ok = h.length === acc.hash.length && crypto.timingSafeEqual(Buffer.from(h), Buffer.from(acc.hash)); } catch { ok = false; }
-  if (!ok) return res.status(401).json({ error: 'Mot de passe actuel incorrect.' });
-  if (!newPassword || String(newPassword).length < 4) return res.status(400).json({ error: 'Nouveau mot de passe trop court (4 min).' });
-  const salt = crypto.randomBytes(16).toString('hex');
-  acc.salt = salt;
-  acc.hash = _hashPw(newPassword, salt);
-  const key = (clean || '').toLowerCase();
-  accounts.set(key, acc);
-  dbUpsertAccount(key, acc);
+  const key = sanitizeName(pseudo, '').toLowerCase();
+  if (_pwBlocked(req, key)) return res.status(429).json(TOO_MANY);
+  const acc = accounts.get(key);
+  if (!acc) { pwFailsIp.hit(sec.clientIp(req)); return res.status(404).json({ error: 'Compte introuvable.' }); }
+  if (!(await sec.checkPw(oldPassword || '', acc))) { _pwFailed(req, key); return res.status(401).json({ error: 'Mot de passe actuel incorrect.' }); }
+  if (typeof newPassword !== 'string' || newPassword.length < 4) return res.status(400).json({ error: 'Nouveau mot de passe trop court (4 min).' });
+  pwFailsAcc.clear(key);
+  await _setPassword(key, acc, newPassword);
+  sec.secLog('mdp_change', 'info', { compte: key });
   console.log(`[🔑] Mot de passe change : ${acc.pseudo}`);
   res.json({ ok: true });
-});
+}));
 
 // Signalements du chat entre amis (avec les derniers messages de la conversation).
 app.get('/admin/dm-reports', (req, res) => {
@@ -8312,23 +8320,19 @@ app.get('/admin/accounts', (req, res) => {
 
 // SAV : reinitialisation admin du mot de passe (aucun e-mail sur les comptes,
 // donc seul le proprietaire peut depanner un joueur qui a oublie son mdp).
-app.post('/admin/account-reset', (req, res) => {
+app.post('/admin/account-reset', _wrap(async (req, res) => {
   if (!isAdmin(req)) return res.status(401).json({ error: 'Clé invalide.' });
   const { pseudo, newPassword } = req.body || {};
-  const clean = sanitizeName(pseudo, '');
-  const key = (clean || '').toLowerCase();
+  const key = sanitizeName(pseudo, '').toLowerCase();
   const acc = accounts.get(key);
   if (!acc) return res.status(404).json({ error: 'Compte introuvable.' });
-  if (!newPassword || String(newPassword).length < 4) return res.status(400).json({ error: 'Mot de passe trop court (4 min).' });
-  const salt = crypto.randomBytes(16).toString('hex');
-  acc.salt = salt;
-  acc.hash = _hashPw(newPassword, salt);
-  accounts.set(key, acc);
-  dbUpsertAccount(key, acc);
+  if (typeof newPassword !== 'string' || newPassword.length < 4) return res.status(400).json({ error: 'Mot de passe trop court (4 min).' });
+  await _setPassword(key, acc, newPassword);
+  pwFailsAcc.clear(key);
   adminAudit('account-reset', { pseudo: acc.pseudo });
   console.log(`[🔑] Mot de passe reinitialise (admin) : ${acc.pseudo}`);
   res.json({ ok: true, pseudo: acc.pseudo });
-});
+}));
 
 // ── Lecture (catalogue de livres) ───────────────────────────────────────────
 // Même modèle que le feed vidéos : MongoDB ne stocke que les métadonnées et
@@ -8477,8 +8481,12 @@ app.delete('/admin/feed-book/:id', (req, res) => {
   res.json({ ok: true });
 });
 
-app.get('/admin/reset', async (req, res) => {
+// Efface TOUS les joueurs. Avant : un simple lien suffisait, sans copie. Maintenant : POST, phrase exacte, et copie obligatoire d'abord.
+app.post('/admin/reset', _wrap(async (req, res) => {
   if (!isAdmin(req)) return res.status(401).json({ error: 'Clé invalide.' });
+  if (req.body?.confirm !== 'EFFACER TOUS LES JOUEURS') return res.status(400).json({ error: 'Confirmation manquante.' });
+  sec.secLog('effacement_total', 'grave', {});
+  if (db) { await store.flush(); await store.backup('avant-effacement-' + new Date().toISOString().replace(/[:.]/g, '-')); }
   leaderboard.clear();
   triviaLeaderboard.clear();
   snakeLeaderboard.clear();
@@ -8504,7 +8512,7 @@ app.get('/admin/reset', async (req, res) => {
   io.emit('global-leaderboard-update', []);
   io.emit('libs-update', { balance: 0, pendingBoostHint: 0 });
   res.json({ ok: true, message: 'Classements réinitialisés.' });
-});
+}));
 
 async function mergeDuplicateNames() {
   let merged = 0;
@@ -8579,11 +8587,34 @@ async function mergeDuplicateNames() {
   if (merged > 0) console.log(`🔀 ${merged} groupe(s) de doublons fusionnés.`);
 }
 
+[[_ipNewAccounts, DAY_MS], [libsCheckoutRateMap, 3_600_000], [visitRateMap, 600_000], [botLogRateMap, 3_600_000], [bugReportRateMap, DAY_MS], [commentRateMap, DAY_MS], [commentLikeRateMap, DAY_MS]].forEach(([m, w]) => sec.watchMap(m, w));
+
 (async () => {
+  const loadAt = Date.now();
   await connectDB();
   await loadData();
+  sec.init({
+    save: ev => { if (db) db.collection('security_events').insertOne({ ...ev, exp: new Date(ev.at + 90 * DAY_MS) }).catch(() => {}); },
+    alert: ev => adminAlert('Alerte securite', `${ev.type} : ouvre le tableau de bord pour voir le detail.`),
+  });
+  if (db) {
+    db.collection('security_events').createIndex({ exp: 1 }, { expireAfterSeconds: 0 }).catch(() => {});
+    db.collection('security_events').find().sort({ at: -1 }).limit(200).toArray().then(d => d.forEach(({ _id, exp, ...e }) => sec.events.push(e))).catch(() => {});
+    // 5 minutes apres le demarrage : on recupere ce que l'ancien serveur a ecrit pendant le deploiement.
+    const cols = {
+      libs: d => libs.set(d._id, _libsFromDoc(d)), accounts: d => accounts.set(d._id, _accFromDoc(d)),
+      leaderboard: d => leaderboard.set(d._id, { name: d.name || '', wins: d.wins, losses: d.losses, draws: d.draws }),
+      trivia_leaderboard: d => triviaLeaderboard.set(d._id, { name: d.name || '', points: d.points, games: d.games }),
+      snake_leaderboard: d => snakeLeaderboard.set(d._id, { name: d.name || '', hs: d.hs }),
+      luffy_leaderboard: d => luffyLeaderboard.set(d._id, { name: d.name || '', hs: d.hs }),
+    };
+    const t = setInterval(() => { store.catchUp(cols, loadAt - 5000).catch(e => logServerError('reprise deploiement', e)); if (Date.now() - loadAt > 5 * 60_000) clearInterval(t); }, 10_000);
+    const daily = () => store.backup(_tournamentTodayKey()).then(r => { if (r) console.log(`💾 Copie du jour : ${r.counts.libs} joueurs, ${r.counts.accounts} comptes, ${Math.round(r.bytes / 1024)} Ko.`); })
+      .catch(e => { logServerError('copie du jour', e); sec.secLog('copie_ratee', 'grave', {}); });
+    setTimeout(daily, 10 * 60_000); setInterval(daily, 6 * 3_600_000);
+  }
+  if (process.env.ADMIN_KEY && process.env.ADMIN_KEY.length < 16) sec.secLog('cle_admin_faible', 'grave', { conseil: 'au moins 24 caracteres au hasard' });
   await mergeDuplicateNames();
-  await resetLibsBalancesOnce();
   refreshAllHonorTitles(); // recolle le titre honorifique du n°1 si besoin
 
   const DIST_INTERVAL = 5 * 3_600_000;
@@ -8695,4 +8726,17 @@ async function mergeDuplicateNames() {
   weekend.start();
   commonGoal.start();
   server.listen(PORT, () => console.log(`Serveur démarré sur le port ${PORT}`));
-})();
+  // Arret propre (deploiement, redemarrage) : plus de nouvelles connexions, puis on finit d'enregistrer.
+  let closing = false;
+  const stop = async sig => {
+    if (closing) return; closing = true;
+    console.log(`${sig} : arret propre...`);
+    try { server.close(); io.disconnectSockets(true); } catch {}
+    await new Promise(r => setTimeout(r, 300));
+    const left = await store.flush();
+    if (left) console.error(`${left} ecriture(s) non enregistree(s)`);
+    try { await mongoClient?.close(); } catch {}
+    process.exit(0);
+  };
+  process.on('SIGTERM', () => stop('SIGTERM')); process.on('SIGINT', () => stop('SIGINT'));
+})().catch(e => { console.error('Demarrage impossible :', e.message); process.exit(1); });

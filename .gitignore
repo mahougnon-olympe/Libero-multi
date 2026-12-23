@@ -37,3 +37,6 @@ assets/preview/_raw/
 GUIDE-PROJET.md
 AGENTS.md
 .agents/
+
+# Dossier de securite (local uniquement : le depot est public)
+docs/security/
