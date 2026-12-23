@@ -21,7 +21,7 @@ jobs:
 
       - name: Syntaxe JavaScript (frontend)
         run: |
-          for f in app.js config.js sw.js; do
+          for f in $(ls *.js | grep -v '^icons3d.js$') scripts/*.js; do
             echo "node --check $f"
             node --check "$f"
           done
@@ -34,6 +34,9 @@ jobs:
             node --check "$f"
           done
 
+      - name: Empreintes du service worker a jour
+        run: node scripts/gen-sw.js --check
+
       - name: JSON valides
         run: |
           for f in manifest.json vercel.json backend/package.json; do
@@ -44,7 +47,7 @@ jobs:
 
       - name: Aucun tiret em (regle du projet)
         run: |
-          if grep -RnP '\x{2014}' app.js index.html style.css stats.html legal.html 404.html config.js sw.js backend/*.js 2>/dev/null; then
+          if grep -RnP '\x{2014}' $(git ls-files '*.js' '*.css' '*.html' | grep -v '^vendor/') 2>/dev/null; then
             echo "::error::Tiret em (—) detecte. Utiliser virgule, parentheses ou un tiret simple."
             exit 1
           fi

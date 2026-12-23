@@ -2985,7 +2985,9 @@ let pendingPromoMove = null;
 const $ = id => document.getElementById(id);
 
 // ── Socket ───────────────────────────────────────────────────────────────────
-const socket = io(window.BACKEND_URL, { transports: ['websocket', 'polling'] });
+// tryAllTransports : certains reseaux (operateurs mobiles, ecoles) bloquent le websocket ; sans ce reglage, le jeu
+// n'essayait jamais l'autre voie et restait deconnecte.
+const socket = io(window.BACKEND_URL, { transports: ['websocket', 'polling'], tryAllTransports: true, timeout: window.__netLent ? 45000 : 20000, reconnectionDelayMax: 8000 });
 // Boutique piratee : aucun achat ni cadeau cosmetique tant que le cadenas est ferme (le serveur refuse aussi).
 (() => { const _emit = socket.emit.bind(socket), BLK = ['buy-cosmetic', 'buy-bundle', 'buy-boost', 'gift-cosmetic', 'gift-cosmetic-friend'];
   socket.emit = function (ev, ...r) { if (BLK.includes(ev) && window._hk && window._hk.phase === 'locked') { try { _hkLoad().then(h => h && h.blocked && h.blocked()); } catch (_) {} return socket; } return _emit(ev, ...r); }; })();
@@ -6796,7 +6798,7 @@ socket.on('connect', () => {
   try {
     const _tv = JSON.parse(sessionStorage.getItem('triviaSession') || 'null');
     if (_tv && !_tv.isSolo && _tv.code && _tv.mySocketId) {
-      socket.emit('reconnect-trivia-room', { code: _tv.code, mySocketId: _tv.mySocketId });
+      socket.emit('reconnect-trivia-room', { code: _tv.code, mySocketId: _tv.mySocketId, playerId: getPlayerId() });
       _hold = true;
     } else if (_tv && !_tv.isSolo) clearTriviaSession();
   } catch { clearTriviaSession(); }
@@ -16349,11 +16351,60 @@ socket.on('claim-challenge-result', ({ ok, reward, allDoneBonus } = {}) => {
   if (allDoneBonus > 0) setTimeout(() => showCursorSnakeToast(t().challengePerfectDay(allDoneBonus)), 1800);
 });
 
+// ── Mise a jour du site ──────────────────────────────────────────────────────
+// sw.js prepare la nouvelle version en silence ; c'est ici qu'on decide QUAND la prendre : a l'ouverture, ou quand la
+// page est cachee, jamais pendant une partie ni pendant qu'on ecrit. Une seule recharge, l'ecran en cours est retrouve (F5).
+function _majCalme() {
+  try {
+    if (sessionStorage.getItem('p4session') || sessionStorage.getItem('triviaSession')) return false;
+    if (cursorSnake.isInGame()) return false;
+    const a = document.activeElement; if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.value) return false;
+    // Uno, Undercover, Drapeaux, Direct... vivent dans leur propre couche, posee sur la page : tant qu'elle est ouverte, on attend.
+    const id = document.querySelector('.screen.active')?.id || '';
+    if (!/^screen-(landing|home|quiz-hub|trivia-home|arcade|events|feed|ideas|read|shop|profile|locker|history)$/.test(id)) return false;
+    const h = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
+    return !h || !!h.closest('.screen.active, nav, #boot');
+  } catch { return false; }
+}
+function _majDuSite() {
+  const sw = navigator.serviceWorker, avait = !!sw.controller, ouvert = Date.now();
+  let touche = false, reg = null, recharge = false;
+  ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => { touche = true; }, { once: true, capture: true, passive: true }));
+  const moment = () => (document.hidden || (!touche && Date.now() - ouvert < 8000)) && _majCalme();
+  const prendre = () => { if (reg?.waiting && sw.controller && moment()) reg.waiting.postMessage('maj'); if (recharge && moment()) { recharge = false; location.reload(); } };
+  sw.addEventListener('controllerchange', () => { if (!avait) return; recharge = true; prendre(); });
+  const suivre = r => {
+    reg = r; prendre();
+    r.addEventListener('updatefound', () => { const n = r.installing; n?.addEventListener('statechange', () => { if (n.state === 'installed') prendre(); }); });
+  };
+  // Apres le chargement : preparer la version suivante ne doit pas ralentir l'ouverture.
+  const go = () => sw.register('sw.js', { updateViaCache: 'none' }).then(suivre).catch(() => {});
+  sw.getRegistration().then(r => { if (r?.waiting) { reg = r; prendre(); } }).catch(() => {});
+  if (document.readyState === 'complete') setTimeout(go, 1500); else addEventListener('load', () => setTimeout(go, 1500), { once: true });
+  let vu = Date.now();
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { setTimeout(prendre, 1500); return; }
+    if (recharge) prendre();
+    if (reg && Date.now() - vu > 20 * 60000) { vu = Date.now(); reg.update().catch(() => {}); }
+  });
+  // Bonne connexion et page au repos : on garde aussi les autres jeux, pour qu'ils s'ouvrent meme sans reseau.
+  setTimeout(() => { if (!window.__netLent) sw.controller?.postMessage('modules'); }, 25000);
+}
+// Vitesse reelle, mesuree sur ce qui vient d'etre telecharge : iPhone et Firefox ne la donnent pas (navigator.connection absent).
+addEventListener('load', () => setTimeout(() => {
+  try {
+    const l = performance.getEntriesByType('resource').filter(e => e.transferSize > 30000 && e.responseEnd > e.responseStart);
+    if (!l.length) return;
+    const debit = Math.max(...l.map(e => e.transferSize / (e.responseEnd - e.responseStart))); // octets par ms, soit Ko/s
+    localStorage.setItem('libero_net', JSON.stringify({ lent: debit < 90, at: Date.now() }));
+  } catch {}
+}, 3000), { once: true });
+
 // ── PWA : service worker + notifications push ────────────────────────────────
 (function initPwaAndPush() {
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
-  }
+  if ('serviceWorker' in navigator) _majDuSite();
+  // La progression sans compte vit dans ce navigateur : on lui demande de ne pas l'effacer pour faire de la place.
+  try { navigator.storage?.persisted?.().then(p => { if (!p) navigator.storage.persist?.(); }).catch(() => {}); } catch {}
   const btn = document.getElementById('sp-push-btn');
   if (!btn) return;
   const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
