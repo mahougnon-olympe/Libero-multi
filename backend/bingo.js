@@ -17,7 +17,7 @@ const POOL = [
   { id: 'ludoWin',    n: 1, m: e => e.k === 'played' && e.game === 'ludo' && e.won && e.humans >= 2 },
   { id: 'word3',      n: 1, m: e => e.k === 'word' && e.tries >= 1 && e.tries <= 3 },
   { id: 'giftFriend', n: 1, m: e => e.k === 'giftFriend' },
-  { id: 'hardBot',    n: 1, m: e => e.k === 'played' && ['chess', 'checkers', 'connect4'].includes(e.game) && e.humans === 1 && e.won && e.diff === 'hard' },
+  { id: 'hardBot',    n: 1, m: e => e.k === 'played' && ['chess', 'checkers', 'connect4'].includes(e.game) && e.humans === 1 && e.won && (e.diff === 'hard' || e.diff === 'extreme') },
   { id: 'uno3',       n: 3, m: e => e.k === 'played' && e.game === 'uno' && e.humans >= 2 },
   { id: 'quiz8',      n: 1, m: e => e.k === 'quiz' && e.score >= 8 },
   { id: 'snake50',    n: 1, m: e => e.k === 'score' && e.game === 'snake' && e.score >= 50 },

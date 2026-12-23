@@ -15,6 +15,7 @@ const unoGame    = require('./game-uno');
 const flagsGame  = require('./game-flags');
 const triviaGame = require('./game-trivia');
 const bots       = require('./game-bots');
+const botsPool   = require('./bots-pool'); // les robots de reflexion tournent dans un fil a part
 
 // Origines autorisées : le(s) domaine(s) du site (variable ALLOWED_ORIGINS, liste
 // séparée par des virgules). Si non définie, on retombe sur FRONTEND_URL, sinon
@@ -3303,11 +3304,40 @@ function chessBotAcceptsDraw(room) {
 
 // Tour d'un robot : 'Y' contre un seul robot, ou l'un des sieges robots d'un Ludo a plusieurs robots.
 const _isBotTurn = room => room.botSeats ? room.botSeats.includes(room.state.currentPlayer) : room.state.currentPlayer === 'Y';
+// Les jeux de reflexion (echecs, dames, Puissance 4) calculent dans un fil a part (bots-pool.js) : les autres parties ne sont pas ralenties.
+const _isThinkGame = g => g === 'chess' || g === 'checkers' || g === 'connect4';
+async function _botThink(room, diff) {
+  const hp = safePlayerId(room.playerIds?.R), ctx = {};
+  if (room.gameType === 'chess') {
+    // On n'envoie au fil que ce qui concerne la position : le livre et les habitudes complets seraient lourds a copier.
+    const key = bots.chessKey(room.state.fen), hab = hp ? libs.get(hp)?.chessModel : null;
+    ctx.book = chessBook[key] ? { [key]: chessBook[key] } : null; ctx.player = hab || null;
+    if (room.clk) ctx.ms = Math.max(120, chessClockSnap(room).Y / 30);   // avec la pendule, il gere son temps
+  }
+  try { return await botsPool.ask(room.gameType, room.state, diff, ctx); }
+  catch (e) { // secours : un coup rapide, la partie ne reste jamais bloquee
+    console.error('robot (' + room.gameType + ') :', e && e.message);
+    if (room.gameType === 'chess') return bots.botMoveChess(room.state.fen, 'medium', {});
+    if (room.gameType === 'connect4') return bots.botMoveConnect4(room.state.board, 'medium');
+    return checkers.botMove(room.state, 'medium');
+  }
+}
 function scheduleBotMove(code) {
-  setTimeout(() => {
+  const r0 = rooms.get(code); if (!r0 || r0.botBusy) return;
+  r0.botBusy = true;
+  setTimeout(async () => {
     const room = rooms.get(code);
-    if (!room || !(room.vsBot || room.botSeats) || room.status !== 'playing') return;
-    if (!_isBotTurn(room)) return;
+    if (!room) return;
+    if (!(room.vsBot || room.botSeats) || room.status !== 'playing' || !_isBotTurn(room)) { room.botBusy = false; return; }
+    let think = null;
+    if (_isThinkGame(room.gameType)) {
+      const st0 = room.state;
+      try { think = await _botThink(room, room.botDifficulty || 'medium'); } catch (e) { think = null; }
+      // La partie a pu finir, ou etre relancee, pendant la reflexion.
+      if (rooms.get(code) !== room) return;
+      if (room.status !== 'playing' || room.state !== st0 || !_isBotTurn(room)) { room.botBusy = false; if (room.status === 'playing' && _isBotTurn(room)) scheduleBotMove(code); return; }
+    }
+    room.botBusy = false;
 
     let newState, status, winner;
 
@@ -3325,7 +3355,7 @@ function scheduleBotMove(code) {
         break;
       }
       case 'connect4': {
-        const col = bots.botMoveConnect4(room.state.board, diff);
+        const col = think == null ? -1 : think;
         if (col === -1) return;
         const board = room.state.board.map(r => [...r]);
         const row   = connect4.dropPiece(board, col, 'Y');
@@ -3337,19 +3367,18 @@ function scheduleBotMove(code) {
         break;
       }
       case 'chess': {
-        const hpC = safePlayerId(room.playerIds?.R);
-        const move = bots.botMoveChess(room.state.fen, diff, { book: chessBook, player: hpC ? (libs.get(hpC)?.chessModel || null) : null });
+        const move = think;
         if (!move) return;
         const fenBeforeBot = room.state.fen;
         const res = chessGame.applyMove(room.state, move);
         if (!res) return;
         _chessRecord(room, 'Y', fenBeforeBot, move);
-        newState = { fen: res.fen, currentPlayer: res.currentPlayer, isCheck: res.isCheck, hist: res.hist, drawReason: res.drawReason || null };
+        newState = { fen: res.fen, currentPlayer: res.currentPlayer, isCheck: res.isCheck, hist: res.hist, drawReason: res.drawReason || null, lastMove: res.lastMove };
         status = res.status; winner = res.winner;
         break;
       }
       case 'checkers': {
-        const move = checkers.botMove(room.state, diff);
+        const move = think;
         if (!move) { // le bot ne peut plus bouger : le joueur humain gagne
           room.status = 'won'; room.winner = 'R';
           io.to(code).emit('game-update', { gameType: room.gameType, state: room.state, status: 'won', winner: 'R' });
@@ -3381,7 +3410,9 @@ function scheduleBotMove(code) {
     chessAfterMove(room, 'Y');
     io.to(code).emit('game-update', { gameType: room.gameType, state: newState, status, winner });
 
-    if (status !== 'playing') {
+    if (status !== 'playing' && room.botSeats) {
+      if (chessHooks.over) chessHooks.over(room, status, winner);
+    } else if (status !== 'playing') {
       _chessGameOver(room, status, winner);
       const humanName = room.playerNames.R;
       const humanId   = room.playerIds?.R || humanName;
@@ -3499,6 +3530,7 @@ function unoSchedule(room) {
 function unoAuto(room, pid) {
   if (room.status !== 'playing' || !room.state || unoGame.current(room.state) !== pid) return;
   const a = unoGame.botAct(room.state, pid);
+  if (!_unoPlayer(room, pid)?.bot && a.act === 'play') a.uno = true; // un joueur absent n'est pas penalise par les oublis d'un robot
   unoAct(room, pid, a.act, a);
 }
 function unoAct(room, pid, act, a = {}) {
@@ -3617,7 +3649,7 @@ io.on('connection', (socket) => {
     const ckVariant = gameType === 'checkers' ? (variant === 'en' ? 'en' : 'intl') : null;
     if (!VALID_GAMES.has(gameType)) return;
     const playerName = sanitizeName(name, 'Anonyme');
-    const diff = ['easy', 'medium', 'hard'].includes(botDifficulty) ? botDifficulty : 'medium';
+    const diff = ['easy', 'medium', 'hard'].includes(botDifficulty) ? botDifficulty : botDifficulty === 'extreme' ? (_isThinkGame(gameType) ? 'extreme' : 'hard') : 'medium';
     // Duel avec mise : montants fixes, jamais contre le bot, solde suffisant exige.
     let duelStake = [25, 50, 100].includes(Number(stake)) && !vsBot ? Number(stake) : 0;
     if (duelStake > 0) {
@@ -3691,14 +3723,15 @@ io.on('connection', (socket) => {
   const isLudoLobby = room => !!room && room.gameType === 'ludo' && !room.vsBot && Array.isArray(room.seats);
   // Les roles occupes d'une salle (les 2 camps pour les autres jeux).
   const roomRoles = room => isLudoLobby(room) ? room.seats.slice() : ['R', 'Y'].filter(r => room.players[r]);
+  const _isBotSeat = (room, r) => !!(room.botSeats && room.botSeats.includes(r));
   const seatList = room => room.seats.map(r => ({
-    role: r, name: room.playerNames[r], connected: !!room.players[r], host: r === room.host,
+    role: r, name: room.playerNames[r], connected: !!room.players[r], host: r === room.host, bot: _isBotSeat(room, r) || undefined,
     portrait: (room.playerIds[r] && libs.get(room.playerIds[r])?.portrait) || getPortraitByName(room.playerNames[r]) || null,
   }));
   function emitLudoLobby(room) {
     if (!isLudoLobby(room)) return;
     io.to(room.code).emit('ludo-lobby', { code: room.code, stake: room.stake || 0, host: room.host, max: 4,
-      status: room.status, seats: seatList(room), opts: room.ludoOpts || ludo.normOpts() });
+      status: room.status, seats: seatList(room), opts: room.ludoOpts || ludo.normOpts(), botDiff: room.botDifficulty || 'medium' });
   }
   // Un siege quitte le salon d'attente (ou la partie terminee) : on libere sa place.
   function removeLudoSeat(room, role) {
@@ -3710,9 +3743,10 @@ io.on('connection', (socket) => {
     if (sock) sock.leave(room.code);
     delete room.players[role]; delete room.playerNames[role]; delete room.playerIds[role];
     room.seats = room.seats.filter(r => r !== role);
+    if (room.botSeats) { room.botSeats = room.botSeats.filter(r => r !== role); if (!room.botSeats.length) room.botSeats = null; }
     room.restartVotes.clear();
     if (!room.seats.length || (room.botSeats && room.seats.every(r => room.botSeats.includes(r)))) { rooms.delete(room.code); return; }
-    if (room.host === role) room.host = room.seats.find(r => room.players[r]) || room.seats[0];
+    if (room.host === role) room.host = room.seats.find(r => room.players[r] && !_isBotSeat(room, r)) || room.seats.find(r => !_isBotSeat(room, r));
     emitLudoLobby(room);
   }
   // Fin de partie du Ludo a plusieurs : classements, historique, defis. (bumpDaily est fait par l'appelant)
@@ -3749,6 +3783,7 @@ io.on('connection', (socket) => {
     io.to(room.code).emit('game-update', { gameType: 'ludo', state: room.state, status: r.status, winner: r.winner });
     io.to(room.code).emit('ludo-seat', { role, event: 'forfeit' });
     if (r.status !== 'playing') { bumpDaily('games'); _finishLudoLobby(room, r.status, r.winner); }
+    else if (room.botSeats && _isBotTurn(room)) scheduleBotMove(room.code); // la main passe a un robot
   }
   function startLudoGame(room) {
     room.state = ludo.createState(room.seats, room.ludoOpts);
@@ -3760,6 +3795,7 @@ io.on('connection', (socket) => {
         stake: room.stake || 0, pot: (room.stake || 0) * room.seats.length, seats: seatList(room),
       });
     }
+    if (room.botSeats && _isBotTurn(room)) scheduleBotMove(room.code);
   }
 
   // ── Mises de duel : encaissement au depart, reglement a la fin ────────────
@@ -3827,6 +3863,8 @@ io.on('connection', (socket) => {
     const mine = pid && room.seats.find(r => safePlayerId(room.playerIds[r]) === pid);
     let role = mine;
     if (!role) {
+      // Un ami arrive et le salon est complete par des robots : un robot lui laisse sa place.
+      if (room.seats.length >= 4 && room.botSeats && room.botSeats.length) removeLudoSeat(room, room.botSeats[room.botSeats.length - 1]);
       if (room.seats.length >= 4) { socket.emit('error', { message: 'Le salon est complet (4 joueurs max).' }); return true; }
       if (room.stake > 0) {
         const je = pid ? getLibsEntry(pid) : null;
@@ -4024,6 +4062,29 @@ io.on('connection', (socket) => {
     emitLudoLobby(room);
   });
 
+  // ── Ludo : l'hote complete le salon avec des robots (2 amis + 1 ou 2 robots...), ou les retire ──
+  socket.on('ludo-add-bot', () => {
+    const room = rooms.get(roomCode);
+    if (!isLudoLobby(room) || room.status !== 'waiting' || room.host !== myPlayer || room.seats.length >= 4) return;
+    if (!allowAction('ludobot', 12, 10_000)) return;
+    if (room.stake > 0) { socket.emit('error', { message: 'ludo_bot_stake' }); return; } // un robot ne peut pas miser
+    const role = LUDO_SEAT_ORDER.find(r => !room.seats.includes(r)), names = new Set(Object.values(room.playerNames));
+    let n = 1; while (names.has('Robot ' + n)) n++;
+    room.seats.push(role); room.players[role] = 'bot'; room.playerNames[role] = 'Robot ' + n; room.playerIds[role] = null;
+    room.botSeats = (room.botSeats || []).concat(role);
+    emitLudoLobby(room);
+  });
+  socket.on('ludo-remove-bot', ({ role } = {}) => {
+    const room = rooms.get(roomCode);
+    if (!isLudoLobby(room) || room.status !== 'waiting' || room.host !== myPlayer || !room.botSeats || !room.botSeats.length) return;
+    removeLudoSeat(room, room.botSeats.includes(role) ? role : room.botSeats[room.botSeats.length - 1]);
+  });
+  socket.on('ludo-bot-level', ({ level } = {}) => {
+    const room = rooms.get(roomCode);
+    if (!isLudoLobby(room) || room.status !== 'waiting' || room.host !== myPlayer || !['easy', 'medium', 'hard'].includes(level)) return;
+    room.botDifficulty = level; emitLudoLobby(room);
+  });
+
   // ── Ludo : le createur lance la partie (des 2 joueurs dans le salon) ──────
   socket.on('start-ludo', () => {
     const room = rooms.get(roomCode);
@@ -4050,7 +4111,7 @@ io.on('connection', (socket) => {
     io.to(room.code).emit('game-update', { gameType: 'chess', state: room.state, status, winner });
     boardGameOver(room, status, winner);
   }
-  chessHooks.end = endChessRoom;
+  chessHooks.end = endChessRoom; chessHooks.over = boardGameOver;
   socket.on('chess-draw-offer', () => {
     const room = rooms.get(roomCode);
     if (!room || room.gameType !== 'chess' || room.status !== 'playing' || (myPlayer !== 'R' && myPlayer !== 'Y')) return;
@@ -4190,7 +4251,7 @@ io.on('connection', (socket) => {
         const result = chessGame.applyMove(room.state, move);
         if (!result) return;
         _chessRecord(room, myPlayer, fenBefore, move);
-        newState = { fen: result.fen, currentPlayer: result.currentPlayer, isCheck: result.isCheck, hist: result.hist, drawReason: result.drawReason || null };
+        newState = { fen: result.fen, currentPlayer: result.currentPlayer, isCheck: result.isCheck, hist: result.hist, drawReason: result.drawReason || null, lastMove: result.lastMove };
         status   = result.status;
         winner   = result.winner;
         break;

@@ -47,7 +47,7 @@ module.exports = function createWeekend(ctx) {
   function event(pid, e) {
     try {
       if (!pid || !e || phase() !== 'live' || e.k !== 'played') return;
-      if (!(e.won && e.humans === 1 && e.diff === 'hard' && BOT_GAMES.includes(e.game))) return;
+      if (!(e.won && e.humans === 1 && (e.diff === 'hard' || e.diff === 'extreme') && BOT_GAMES.includes(e.game))) return;
       if (!named(pid)) return;
       const p = player(pid, true);
       if (p.wins.length >= cfg.slots) return;

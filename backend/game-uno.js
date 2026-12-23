@@ -256,7 +256,9 @@ function forfeit(s, id, rnd = Math.random) {
   return { ok: true };
 }
 
-// Robot : joue la meilleure carte, sinon pioche (et joue la carte piochee si possible).
+// Robot. REGLE D'EQUITE : il ne voit que sa main et le nombre de cartes de chacun, jamais qui est humain.
+// Il joue comme une personne : parfois (`SLIP`) il pose une carte jouable au hasard, et parfois il oublie de dire UNO.
+const SLIP = 0.22, FORGET = 0.18;
 function botAct(s, id) {
   const hand = s.hands[id];
   const pick = list => {
@@ -271,10 +273,10 @@ function botAct(s, id) {
   }
   const cand = s.drawn != null ? hand.filter(c => c.id === s.drawn) : hand.filter(c => playable(s, c));
   if (cand.length) {
-    const c = pick(cand), rest = hand.filter(x => x.id !== c.id);
+    const c = Math.random() < SLIP ? cand[Math.floor(Math.random() * cand.length)] : pick(cand), rest = hand.filter(x => x.id !== c.id);
     let target = null;
-    if (c.v === '7') { let best = 1e9; s.seats.forEach((p, k) => { if (p !== id && s.hands[p].length < best) { best = s.hands[p].length; target = k; } }); }
-    return { act: 'play', cardId: c.id, color: c.c === 'W' ? bestColor(rest) : null, uno: hand.length === 2, target };
+    if (c.v === '7') { const o = s.seats.map((p, k) => k).filter(k => s.seats[k] !== id), min = Math.min(...o.map(k => s.hands[s.seats[k]].length)), eq = o.filter(k => s.hands[s.seats[k]].length === min); target = eq[Math.floor(Math.random() * eq.length)]; } // a egalite, au hasard (avant : toujours le premier siege, donc l'hote)
+    return { act: 'play', cardId: c.id, color: c.c === 'W' ? bestColor(rest) : null, uno: hand.length === 2 && Math.random() >= FORGET, target };
   }
   if (s.pend && s.pend.ch && Math.random() < .3) return { act: 'challenge' };
   return s.drawn != null ? { act: 'pass' } : { act: 'draw' };

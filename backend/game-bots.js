@@ -159,319 +159,81 @@ function botMoveTTT(board, difficulty = 'hard', ctx = {}) {
 }
 
 // ══════════════════════════════════════════════════════════════════
-//  CONNECT4 : minimax avec élagage alpha-bêta (profondeur 5-6)
+//  PUISSANCE 4 (moteur dans c4-engine.js)
 // ══════════════════════════════════════════════════════════════════
-const ROWS = 6, COLS = 7;
-
-function c4ValidCols(board) {
-  return Array.from({ length: COLS }, (_, c) => c).filter(c => board[0][c] === null);
-}
-
-function c4Drop(board, col, player) {
-  const b = board.map(r => [...r]);
-  for (let r = ROWS - 1; r >= 0; r--) {
-    if (!b[r][col]) { b[r][col] = player; return b; }
-  }
-  return null;
-}
-
-function c4Win(board, player) {
-  for (let r = 0; r < ROWS; r++)
-    for (let c = 0; c <= COLS - 4; c++)
-      if ([0,1,2,3].every(i => board[r][c+i] === player)) return true;
-  for (let r = 0; r <= ROWS - 4; r++)
-    for (let c = 0; c < COLS; c++)
-      if ([0,1,2,3].every(i => board[r+i][c] === player)) return true;
-  for (let r = 0; r <= ROWS - 4; r++)
-    for (let c = 0; c <= COLS - 4; c++)
-      if ([0,1,2,3].every(i => board[r+i][c+i] === player)) return true;
-  for (let r = 3; r < ROWS; r++)
-    for (let c = 0; c <= COLS - 4; c++)
-      if ([0,1,2,3].every(i => board[r-i][c+i] === player)) return true;
-  return false;
-}
-
-function c4ScoreWindow(w, player) {
-  const opp = player === 'Y' ? 'R' : 'Y';
-  const mine = w.filter(c => c === player).length;
-  const oppN = w.filter(c => c === opp).length;
-  const empty = w.filter(c => c === null).length;
-  if (mine === 4) return 100;
-  if (mine === 3 && empty === 1) return 5;
-  if (mine === 2 && empty === 2) return 2;
-  if (oppN === 3 && empty === 1) return -4;
-  return 0;
-}
-
-function c4Eval(board) {
-  let score = 0;
-  const mid = Math.floor(COLS / 2);
-  score += board.map(r => r[mid]).filter(c => c === 'Y').length * 3;
-
-  for (let r = 0; r < ROWS; r++)
-    for (let c = 0; c <= COLS-4; c++)
-      score += c4ScoreWindow([board[r][c],board[r][c+1],board[r][c+2],board[r][c+3]], 'Y');
-  for (let r = 0; r <= ROWS-4; r++)
-    for (let c = 0; c < COLS; c++)
-      score += c4ScoreWindow([board[r][c],board[r+1][c],board[r+2][c],board[r+3][c]], 'Y');
-  for (let r = 0; r <= ROWS-4; r++)
-    for (let c = 0; c <= COLS-4; c++)
-      score += c4ScoreWindow([board[r][c],board[r+1][c+1],board[r+2][c+2],board[r+3][c+3]], 'Y');
-  for (let r = 3; r < ROWS; r++)
-    for (let c = 0; c <= COLS-4; c++)
-      score += c4ScoreWindow([board[r][c],board[r-1][c+1],board[r-2][c+2],board[r-3][c+3]], 'Y');
-  return score;
-}
-
-function c4Minimax(board, depth, alpha, beta, isMax) {
-  const cols = c4ValidCols(board);
-  if (c4Win(board, 'Y')) return { score:  1_000_000 };
-  if (c4Win(board, 'R')) return { score: -1_000_000 };
-  if (!cols.length || depth === 0) return { score: c4Eval(board) };
-
-  let best = { score: isMax ? -Infinity : Infinity };
-  for (const col of cols) {
-    const b = c4Drop(board, col, isMax ? 'Y' : 'R');
-    const res = c4Minimax(b, depth - 1, alpha, beta, !isMax);
-    if (isMax ? res.score > best.score : res.score < best.score)
-      best = { score: res.score, col };
-    if (isMax) alpha = Math.max(alpha, best.score);
-    else       beta  = Math.min(beta,  best.score);
-    if (alpha >= beta) break;
-  }
-  return best;
-}
-
+const c4 = require('./c4-engine');
+// Facile : au hasard, mais il ne rate pas une victoire evidente une fois sur deux. Moyen : 3 coups d'avance.
+// Difficile : 8 coups d'avance. Extreme : tout ce qu'il peut calculer en 2 secondes (15 a 25 coups, puis la partie entiere).
 function botMoveConnect4(board, difficulty = 'hard') {
-  const cols = c4ValidCols(board);
+  const cols = [0, 1, 2, 3, 4, 5, 6].filter(c => board[0][c] === null);
   if (!cols.length) return -1;
   if (difficulty === 'easy') return cols[Math.floor(Math.random() * cols.length)];
-  const pieces = board.flat().filter(c => c !== null).length;
-  const depth = difficulty === 'medium' ? 3 : (pieces < 12 ? 4 : pieces < 26 ? 5 : 6);
-  const res = c4Minimax(board, depth, -Infinity, Infinity, true);
-  return res.col !== undefined ? res.col : cols[Math.floor(Math.random() * cols.length)];
+  const o = difficulty === 'medium' ? { depth: 3, ms: 200, margin: 3 } : difficulty === 'extreme' ? { ms: 2000 } : { depth: 8, ms: 900, margin: 1 };
+  return c4.best(board, o).col;
 }
 
 // ══════════════════════════════════════════════════════════════════
-//  CHESS : minimax 3 demi-coups + élagage alpha-bêta
-//  Bot joue les Noirs (Y), humain joue les Blancs (R)
+//  ECHECS (moteur dans chess-engine.js)
 // ══════════════════════════════════════════════════════════════════
-const P_VAL = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 0 };
-// Tables de position (vue des Blancs, ligne 0 = 8e rangee).
-const PST = {
-  p: [[0,0,0,0,0,0,0,0],[50,50,50,50,50,50,50,50],[10,10,20,30,30,20,10,10],[5,5,10,25,25,10,5,5],[0,0,0,20,20,0,0,0],[5,-5,-10,0,0,-10,-5,5],[5,10,10,-20,-20,10,10,5],[0,0,0,0,0,0,0,0]],
-  n: [[-50,-40,-30,-30,-30,-30,-40,-50],[-40,-20,0,0,0,0,-20,-40],[-30,0,10,15,15,10,0,-30],[-30,5,15,20,20,15,5,-30],[-30,0,15,20,20,15,0,-30],[-30,5,10,15,15,10,5,-30],[-40,-20,0,5,5,0,-20,-40],[-50,-40,-30,-30,-30,-30,-40,-50]],
-  b: [[-20,-10,-10,-10,-10,-10,-10,-20],[-10,0,0,0,0,0,0,-10],[-10,0,5,10,10,5,0,-10],[-10,5,5,10,10,5,5,-10],[-10,0,10,10,10,10,0,-10],[-10,10,10,10,10,10,10,-10],[-10,5,0,0,0,0,5,-10],[-20,-10,-10,-10,-10,-10,-10,-20]],
-  r: [[0,0,0,0,0,0,0,0],[5,10,10,10,10,10,10,5],[-5,0,0,0,0,0,0,-5],[-5,0,0,0,0,0,0,-5],[-5,0,0,0,0,0,0,-5],[-5,0,0,0,0,0,0,-5],[-5,0,0,0,0,0,0,-5],[0,0,0,5,5,0,0,0]],
-  q: [[-20,-10,-10,-5,-5,-10,-10,-20],[-10,0,0,0,0,0,0,-10],[-10,0,5,5,5,5,0,-10],[-5,0,5,5,5,5,0,-5],[0,0,5,5,5,5,0,-5],[-10,5,5,5,5,5,0,-10],[-10,0,5,0,0,0,0,-10],[-20,-10,-10,-5,-5,-10,-10,-20]],
-  k: [[-30,-40,-40,-50,-50,-40,-40,-30],[-30,-40,-40,-50,-50,-40,-40,-30],[-30,-40,-40,-50,-50,-40,-40,-30],[-30,-40,-40,-50,-50,-40,-40,-30],[-20,-30,-30,-40,-40,-30,-30,-20],[-10,-20,-20,-20,-20,-20,-20,-10],[20,20,0,0,0,0,20,20],[20,30,10,0,0,10,30,20]],
-  // Roi en fin de partie : il doit monter au centre.
-  ke: [[-50,-40,-30,-20,-20,-30,-40,-50],[-30,-20,-10,0,0,-10,-20,-30],[-30,-10,20,30,30,20,-10,-30],[-30,-10,30,40,40,30,-10,-30],[-30,-10,30,40,40,30,-10,-30],[-30,-10,20,30,30,20,-10,-30],[-30,-30,0,0,0,0,-30,-30],[-50,-30,-30,-30,-30,-30,-30,-50]],
-};
-const MATE = 100000;
-const PASSED = [0, 120, 80, 50, 30, 15, 10, 0]; // bonus du pion passe selon sa rangee (vue des Blancs)
-
-// Evaluation du point de vue de `side` : materiel, placement, paire de fous,
-// structure de pions (doubles, isoles, passes), roi au centre en finale,
-// developpement en ouverture.
-function chessEval(chess, side) {
-  const board = chess.board();
-  let s = 0, nonPawn = 0;
-  const pawns = { w: [], b: [] }, bishops = { w: 0, b: 0 };
-  for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
-    const sq = board[r][c]; if (!sq) continue;
-    if (sq.type === 'p') pawns[sq.color].push([r, c]);
-    else if (sq.type !== 'k') nonPawn += P_VAL[sq.type];
-    if (sq.type === 'b') bishops[sq.color]++;
-  }
-  const endgame = nonPawn <= 2600;
-  for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
-    const sq = board[r][c]; if (!sq) continue;
-    const tbl = sq.type === 'k' && endgame ? PST.ke : PST[sq.type];
-    const v = P_VAL[sq.type] + tbl[sq.color === 'w' ? r : 7 - r][c];
-    s += sq.color === side ? v : -v;
-  }
-  for (const col of ['w', 'b']) {
-    let v = bishops[col] >= 2 ? 30 : 0;
-    const mine = pawns[col], theirs = pawns[col === 'w' ? 'b' : 'w'];
-    const files = Array(8).fill(0); mine.forEach(([, c]) => files[c]++);
-    for (const [r, c] of mine) {
-      if (files[c] > 1) v -= 12;                                         // pion double
-      if (!(files[c - 1] || 0) && !(files[c + 1] || 0)) v -= 12;          // pion isole
-      const ahead = col === 'w' ? (rr => rr < r) : (rr => rr > r);
-      const passed = !theirs.some(([rr, cc]) => Math.abs(cc - c) <= 1 && ahead(rr));
-      if (passed) v += PASSED[col === 'w' ? r : 7 - r] * (endgame ? 1.5 : 1);
-    }
-    s += col === side ? v : -v;
-  }
-  if (chess.moveNumber() <= 10) {
-    for (const col of ['w', 'b']) {
-      const home = col === 'w' ? 7 : 0, row = board[home];
-      let undeveloped = 0;
-      [1, 2, 5, 6].forEach(c => { const p = row[c]; if (p && p.color === col && (p.type === 'n' || p.type === 'b')) undeveloped++; });
-      const q = row[3]; const queenOut = !(q && q.color === col && q.type === 'q');
-      const pen = undeveloped * 12 + (queenOut && undeveloped >= 2 ? 55 : 0);
-      s += col === side ? -pen : pen;
-    }
-  }
-  return s;
-}
-
-const _mvv = m => (m.captured ? 10 * P_VAL[m.captured] - P_VAL[m.piece] + 1000 : 0) + (m.promotion ? 900 : 0);
-function orderMoves(moves, ttMove) {
-  return moves.sort((a, b) => {
-    const ta = ttMove && a.from + a.to === ttMove ? 1e6 : 0, tb = ttMove && b.from + b.to === ttMove ? 1e6 : 0;
-    return (tb + _mvv(b) + (b.san.includes('+') ? 50 : 0)) - (ta + _mvv(a) + (a.san.includes('+') ? 50 : 0));
-  });
-}
+const engine = require('./chess-engine');
 // Cle d'une position (sans les compteurs de coups) pour le livre et les modeles.
 function chessKey(fenOrChess) {
   const f = typeof fenOrChess === 'string' ? fenOrChess : fenOrChess.fen();
   return f.split(' ').slice(0, 4).join(' ');
 }
-
-class Timeout extends Error {}
-// Recherche : negamax alpha-beta + table de transposition + recherche des
-// prises jusqu'au calme (quiescence) pour ne plus perdre une piece au-dela de l'horizon.
-function makeSearcher(deadline) {
-  const TT = new Map();
-  let nodes = 0;
-  function quiesce(chess, alpha, beta, qd) {
-    if ((++nodes & 63) === 0 && Date.now() > deadline) throw new Timeout();
-    const stand = chessEval(chess, chess.turn());
-    if (stand >= beta) return stand;
-    if (stand > alpha) alpha = stand;
-    if (qd >= 6) return stand;
-    const caps = orderMoves(chess.moves({ verbose: true }).filter(m => m.captured || m.promotion));
-    for (const m of caps) {
-      if (stand + P_VAL[m.captured || 'p'] + 200 < alpha && !m.promotion) continue; // prise inutile (delta)
-      chess.move(m);
-      const sc = -quiesce(chess, -beta, -alpha, qd + 1);
-      chess.undo();
-      if (sc >= beta) return sc;
-      if (sc > alpha) alpha = sc;
-    }
-    return alpha;
-  }
-  function negamax(chess, depth, alpha, beta, ply) {
-    if ((++nodes & 63) === 0 && Date.now() > deadline) throw new Timeout();
-    if (chess.isCheckmate()) return -MATE + ply;
-    if (chess.isDraw()) return 0;
-    const inCheck = chess.inCheck ? chess.inCheck() : chess.isCheck();
-    if (depth <= 0 && !inCheck) return quiesce(chess, alpha, beta, 0);
-    if (depth <= 0) depth = 1; // echec : on prolonge d'un demi-coup
-    const key = chess.fen();
-    const hit = TT.get(key);
-    if (hit && hit.depth >= depth) {
-      if (hit.flag === 0) return hit.score;
-      if (hit.flag === 1 && hit.score >= beta) return hit.score;
-      if (hit.flag === -1 && hit.score <= alpha) return hit.score;
-    }
-    const a0 = alpha;
-    let best = -Infinity, bestMove = null;
-    for (const m of orderMoves(chess.moves({ verbose: true }), hit && hit.move)) {
-      chess.move(m);
-      const sc = -negamax(chess, depth - 1, -beta, -alpha, ply + 1);
-      chess.undo();
-      if (sc > best) { best = sc; bestMove = m.from + m.to; }
-      if (sc > alpha) alpha = sc;
-      if (alpha >= beta) break;
-    }
-    TT.set(key, { depth, score: best, flag: best <= a0 ? -1 : (best >= beta ? 1 : 0), move: bestMove });
-    return best;
-  }
-  return { negamax, quiesce, TT };
-}
-
-// Joue le coup du robot. ctx = { book, player } (facultatif) :
-//  - book   : livre d'ouvertures commun { cle: { coup: [parties, points] } }, rempli au fil des parties ;
-//  - player : modele du joueur en face { cle: { coup: nombre } } (ses habitudes).
+const rnd = a => a[Math.floor(Math.random() * a.length)];
+// `minNodes` garantit une vraie reflexion meme quand le serveur est lent ; `maxMs` empeche l'attente de s'eterniser.
+const CHESS_LVL = {
+  medium:  { ms: 150,  maxMs: 600,  depth: 3, margin: 45 },
+  hard:    { ms: 900,  maxMs: 2500, minNodes: 80000, margin: 12 },
+  extreme: { ms: 2500, maxMs: 6500, minNodes: 500000, margin: 0 },
+};
+// Joue le coup du robot. ctx = { book, player, history, ms } (facultatif) :
+//  - book    : livre d'ouvertures commun { cle: { coup: [parties, points] } }, rempli au fil des parties ;
+//  - player  : modele du joueur en face { cle: { coup: nombre } } (ses habitudes) ;
+//  - history : positions deja vues dans la partie (repetitions) ; ms : temps maximum (pendule).
 function botMoveChess(fen, difficulty = 'hard', ctx = {}) {
   let chess;
   try { chess = new Chess(fen); } catch { return null; }
   const moves = chess.moves({ verbose: true });
   if (!moves.length) return null;
   const pick = m => ({ from: m.from, to: m.to, promotion: m.promotion || 'q' });
-
   if (difficulty === 'easy') {
     const caps = moves.filter(m => m.captured);
-    if (caps.length && Math.random() < 0.4) return pick(caps[Math.floor(Math.random() * caps.length)]);
-    return pick(moves[Math.floor(Math.random() * moves.length)]);
+    return pick(caps.length && Math.random() < 0.4 ? rnd(caps) : rnd(moves));
   }
+  const L = { ...(CHESS_LVL[difficulty] || CHESS_LVL.hard) };
+  const opening = chess.moveNumber() <= 8;
+  if (opening && difficulty !== 'medium') L.margin = difficulty === 'extreme' ? 8 : 20;   // un peu de variete au debut
+  if (ctx.ms > 0) { L.ms = Math.min(L.ms, ctx.ms); L.maxMs = Math.min(L.maxMs, ctx.ms * 1.6); }
+  const list = engine.analyse(fen, { ...L, history: ctx.history }).moves;
+  if (!list.length) return pick(rnd(moves));
+  const best = list[0].score, mate = Math.abs(best) > engine.MATE - 200;
+  if (mate) return pick(list[0]);
+  let cands = list.filter(x => x.score >= best - L.margin);
+  if (difficulty !== 'hard') return pick(rnd(cands));
 
-  const hard = difficulty !== 'medium';
-  const deadline = Date.now() + (hard ? 800 : 250);
-  const maxDepth = hard ? 8 : 2;
-  const opening = chess.moveNumber() <= 10;
-  const margin = hard ? (opening ? 20 : 12) : 40;
-  const S = makeSearcher(deadline);
-
-  // Approfondissement progressif : on garde les scores de la derniere profondeur terminee.
-  let scored = orderMoves(moves).map(m => ({ m, s: 0 }));
-  for (let depth = 1; depth <= maxDepth; depth++) {
-    try {
-      const next = [];
-      let top = -Infinity;
-      for (const { m } of scored) {
-        chess.move(m);
-        const lo = top === -Infinity ? -Infinity : top - 60; // fenetre : seuls les coups proches comptent
-        const sc = -S.negamax(chess, depth - 1, -Infinity, -lo, 1);
-        chess.undo();
-        if (sc > top) top = sc;
-        next.push({ m, s: sc });
-      }
-      scored = next.sort((a, b) => b.s - a.s);
-      if (top >= MATE - 100) break; // mat trouve
-    } catch (e) {
-      if (!(e instanceof Timeout)) throw e;
-      try { while (chess.fen() !== fen) chess.undo(); } catch {}
-      chess = new Chess(fen);
-      break;
-    }
+  // Livre d'ouvertures appris : un coup sur qui a souvent mene a la victoire passe devant.
+  const bk = opening && ctx.book && ctx.book[chessKey(fen)];
+  if (bk) {
+    const good = cands.map(x => { const st = bk[x.from + x.to + (x.promotion || '')]; return { x, r: st && st[0] >= 2 ? (st[1] + 0.5) / (st[0] + 1) : 0 }; }).filter(y => y.r >= 0.55).sort((a, b) => b.r - a.r);
+    if (good.length) cands = good.slice(0, 3).map(y => y.x);
   }
-  const best = scored[0].s;
-  let cands = scored.filter(x => x.s >= best - margin && (best < MATE - 100 || x.s === best));
-
-  // Livre d'ouvertures appris : en ouverture, un coup sur (a 40 points du meilleur)
-  // qui a souvent mene a la victoire passe devant.
-  const key = chessKey(chess);
-  const bk = ctx.book && ctx.book[key];
-  if (bk && opening && best < MATE - 100) {
-    const safe = scored.filter(x => x.s >= best - 40);
-    const rated = safe.map(x => { const st = bk[x.m.from + x.m.to + (x.m.promotion || '')]; return { ...x, r: st && st[0] >= 2 ? (st[1] + 0.5) / (st[0] + 1) : null }; }).filter(x => x.r !== null);
-    const good = rated.filter(x => x.r >= 0.55).sort((a, b) => b.r - a.r);
-    if (good.length) cands = good.slice(0, 3);
+  // Habitudes du joueur : si sa reponse habituelle a un coup est une erreur, on la provoque.
+  if (ctx.player && cands.length > 1) {
+    const rated = cands.slice(0, 5).map(x => {
+      let e = x.score;
+      try {
+        const c = new Chess(fen); c.move(pick(x)); const hab = ctx.player[chessKey(c)];
+        if (hab) { const tot = Object.values(hab).reduce((a, b) => a + b, 0), [uci, n] = Object.entries(hab).sort((a, b) => b[1] - a[1])[0];
+          c.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] || 'q' });
+          const r = engine.analyse(c.fen(), { ms: 40, maxMs: 80 }).moves[0], p = Math.min(0.85, n / (tot + 1)); if (r) e = p * r.score + (1 - p) * x.score; }
+      } catch {}
+      return { x, e };
+    });
+    const top = Math.max(...rated.map(y => y.e)); cands = rated.filter(y => y.e >= top - 5).map(y => y.x);
   }
-
-  // Habitudes du joueur : si on sait ce qu'il repond souvent apres un coup, on
-  // verifie si cette reponse habituelle est une erreur pour lui, et on la provoque.
-  if (ctx.player && cands.length > 1 && best < MATE - 100) {
-    const S2 = makeSearcher(Date.now() + 250);
-    try {
-      cands = cands.slice(0, 6).map(x => {
-        chess.move(x.m);
-        const habits = ctx.player[chessKey(chess)];
-        let exp = x.s;
-        if (habits) {
-          const tot = Object.values(habits).reduce((a, b) => a + b, 0);
-          const [uci, cnt] = Object.entries(habits).sort((a, b) => b[1] - a[1])[0];
-          const reply = chess.moves({ verbose: true }).find(r => r.from + r.to + (r.promotion || '') === uci);
-          if (reply && tot >= 1) {
-            chess.move(reply);
-            const v = S2.negamax(chess, 1, -Infinity, Infinity, 2); // score pour le robot apres sa reponse habituelle
-            chess.undo();
-            const p = Math.min(0.85, cnt / (tot + 1));
-            exp = p * v + (1 - p) * x.s;
-          }
-        }
-        chess.undo();
-        return { ...x, e: exp };
-      });
-      const topE = Math.max(...cands.map(x => x.e));
-      cands = cands.filter(x => x.e >= topE - 5);
-    } catch (e) { chess = new Chess(fen); }
-  }
-  return pick(cands[Math.floor(Math.random() * cands.length)].m);
+  return pick(rnd(cands));
 }
 
 // ── Apprentissage aux echecs ──

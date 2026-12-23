@@ -50,6 +50,7 @@ function applyMove(state, move) {
     winner,
     hist,
     drawReason,
+    lastMove: { from: move.from, to: move.to },
   };
 }
 

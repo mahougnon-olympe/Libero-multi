@@ -209,20 +209,26 @@ function clueFor(l, own, said) {
   if (!pool.length) pool = VAGUE[l].filter(ok);
   return rnd(pool.length ? pool : VAGUE[l]);
 }
-// Vote : on soupconne ceux dont l'indice ne colle a rien de ce que je connais, ceux qui n'ont rien dit,
-// et on suit un peu le debat. Le caractere dose le hasard.
+// Vote. REGLE D'EQUITE : un robot ne sait pas (et ne regarde jamais) qui est humain et qui est robot.
+//  - indice lie a mon mot : confiance ; indice connu mais lie a un autre mot : soupcon ; rien dit : gros soupcon ;
+//  - indice inconnu de la banque (presque toujours celui d'un humain) : on ne peut rien en conclure, il recoit donc
+//    le soupcon MOYEN des autres. Avant, il etait compte comme suspect et les humains prenaient deux fois trop de votes.
+// Le debat pese un peu, le caractere dose le hasard. Mesure : test/fairness.test.js.
+const KNOWN = {}; for (const l of ['fr', 'en']) KNOWN[l] = new Set(Object.values(BANK[l]).flat().map(norm));
 function chooseVote(l, bot, ownWord, targets, clues, chat) {
-  const mine = ownWord ? bankOf(l, ownWord).map(norm) : [];
-  const score = {};
+  const mine = ownWord ? bankOf(l, ownWord).map(norm) : [], sus = {}, unknown = [];
   targets.forEach(t => {
-    let s = Math.random() * (bot.mood === 'careful' ? 0.6 : bot.mood === 'chatty' ? 1.4 : 1);
-    const c = clues[t] || [];
-    if (!c.length || c.every(x => !x)) s += 1.5;
-    else if (mine.length && !c.some(x => mine.includes(norm(x)))) s += 0.9;
-    if (chat[t]) s += 0.4 * chat[t];                 // nombre d'accusations recues
-    score[t] = s;
+    const c = (clues[t] || []).filter(Boolean).map(norm);
+    if (!c.length) sus[t] = 1.5;
+    else if (!mine.length) unknown.push(t);
+    else if (c.some(x => mine.includes(x))) sus[t] = 0;
+    else if (c.some(x => KNOWN[l].has(x))) sus[t] = 0.9;
+    else unknown.push(t);
   });
-  if (bot.mood === 'sharp') { const hum = targets.filter(t => !String(t).startsWith('bot')); if (hum.length && Math.random() < .3) score[rnd(hum)] += 1.2; }
+  const known = Object.values(sus), mean = known.length ? known.reduce((a, b) => a + b, 0) / known.length : 0.4;
+  unknown.forEach(t => { sus[t] = mean; });
+  const wild = bot.mood === 'careful' ? 0.6 : bot.mood === 'chatty' ? 1.4 : 1, score = {};
+  targets.forEach(t => { score[t] = sus[t] + Math.random() * wild + 0.4 * Math.min(3, chat[t] || 0); });
   return targets.slice().sort((a, b) => score[b] - score[a])[0];
 }
 // `used` : ensemble des repliques deja dites dans la partie, pour ne pas se repeter. `mood` ajoute les repliques du caractere.

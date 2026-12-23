@@ -419,6 +419,10 @@ module.exports = function createUndercover(ctx) {
       const t = String(text || '').trim().replace(/\s+/g, ' ').slice(0, 100); if (!t) return;
       try { if (ctx.containsBanned(t)) { socket.emit('uc-error', { message: 'banned' }); return; } } catch {}
       g.chat.push({ pid: m.pid, text: t }); if (g.chat.length > 60) g.chat.shift();
+      // Les robots ecoutent aussi les humains : nommer un joueur dans le debat pese autant que l'accusation d'un robot (une fois par personne et par manche).
+      const said = ' ' + String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ') + ' ';
+      g.accuse = g.accuse || {}; g.accBy = g.accBy && g.accBy.r === g.round ? g.accBy : { r: g.round, s: new Set() };
+      g.alive.forEach(x => { if (x === m.pid) return; const nm = String(player(m.room, x)?.name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(), k = m.pid + '>' + x; if (nm.length >= 2 && said.includes(' ' + nm + ' ') && !g.accBy.s.has(k)) { g.accBy.s.add(k); g.accuse[x] = (g.accuse[x] || 0) + 1; } });
       emit(m.room, { t: 'say', p: idxOf(m.room, m.pid), text: t });
     });
     socket.on('uc-vote', ({ idx } = {}) => {

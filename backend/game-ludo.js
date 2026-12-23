@@ -236,6 +236,8 @@ function botMove(state, difficulty = 'medium') {
     const n = state.pawns[o].filter(p => absOf(o, p) === abs).length;
     return n > 0 && !(optsOf(state).barrage && n >= 2);
   });
+  // REGLE D'EQUITE : entre plusieurs prises, on vise le pion le plus avance, quel que soit son proprietaire (humain ou robot).
+  const victimGain = abs => Math.max(0, ...opps.flatMap(o => state.pawns[o].filter(p => absOf(o, p) === abs))) * 0.4;
   const oppPawns = () => opps.flatMap(o => state.pawns[o].map(p => ({ o, abs: absOf(o, p) })));
   const score = (i) => {
     const from = state.pawns[player][i];
@@ -243,7 +245,7 @@ function botMove(state, difficulty = 'medium') {
     let sc = 0;
     if (to === DONE) sc += 90;                                    // terminer un pion
     const abs = absOf(player, to);
-    if (abs !== null && !SAFE_ABS.has(abs) && capturable(abs)) sc += 100;   // capturer
+    if (abs !== null && !SAFE_ABS.has(abs) && capturable(abs)) sc += 100 + victimGain(abs);   // capturer
     if (abs !== null && optsOf(state).barrage && state.pawns[player].some((p, k) => k !== i && absOf(player, p) === abs)) sc += 12; // former un barrage
     if (from === -1) sc += 40;                                    // sortir de la base
     if (abs !== null && SAFE_ABS.has(abs)) sc += 15;              // se mettre a l'abri
@@ -259,9 +261,8 @@ function botMove(state, difficulty = 'medium') {
     }
     return sc;
   };
-  let best = playable[0], bestSc = -Infinity;
-  for (const i of playable) { const sc = score(i); if (sc > bestSc) { bestSc = sc; best = i; } }
-  return { pawn: best };
+  const all = playable.map(i => ({ i, s: score(i) })), max = Math.max(...all.map(x => x.s)), eq = all.filter(x => x.s === max);
+  return { pawn: eq[Math.floor(Math.random() * eq.length)].i };
 }
 
 module.exports = { COLORS, START_ABS, DEFAULT_OPTS, normOpts, createState, applyMove, forfeit, nextPlayer, orderOf, playablePawns, botMove };

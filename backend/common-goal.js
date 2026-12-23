@@ -63,7 +63,7 @@ module.exports = function createCommonGoal(ctx) {
       pid = ctx.safePlayerId(pid);
       if (!pid || phase() !== 'live' || !info) return;
       // Seul face au robot : il faut un niveau moyen ou difficile.
-      if (!(info.humans >= 2) && !['medium', 'hard'].includes(info.diff)) return;
+      if (!(info.humans >= 2) && !['medium', 'hard', 'extreme'].includes(info.diff)) return;
       const e = entry(pid); if (!named(e)) return;
       const p = st.players[pid] || (st.players[pid] = { n: 0, paid: 0, libs: 0, name: e.name });
       p.name = e.name;

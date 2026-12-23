@@ -28,7 +28,7 @@ jobs:
 
       - name: Syntaxe JavaScript (backend)
         run: |
-          for f in backend/server.js backend/game-*.js backend/trivia-questions.js; do
+          for f in backend/*.js; do
             [ -f "$f" ] || continue
             echo "node --check $f"
             node --check "$f"
@@ -44,8 +44,14 @@ jobs:
 
       - name: Aucun tiret em (regle du projet)
         run: |
-          if grep -RnP '\x{2014}' app.js index.html style.css stats.html legal.html 404.html config.js sw.js backend/server.js backend/game-*.js 2>/dev/null; then
+          if grep -RnP '\x{2014}' app.js index.html style.css stats.html legal.html 404.html config.js sw.js backend/*.js 2>/dev/null; then
             echo "::error::Tiret em (—) detecte. Utiliser virgule, parentheses ou un tiret simple."
             exit 1
           fi
           echo "OK : aucun tiret em."
+
+      - name: Tests des moteurs de jeu et de l'equite des robots
+        working-directory: backend
+        run: |
+          npm ci --omit=dev --no-audit --no-fund
+          node --test test/*.test.js

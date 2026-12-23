@@ -343,6 +343,57 @@ const isIntl = st => st && st.variant === 'intl';
 function createState(variant) { return variant === 'intl' ? intlCreateState() : enCreateState(); }
 function getLegalMoves(state, from) { return isIntl(state) ? intlGetLegalMoves(state, from) : enGetLegalMoves(state, from); }
 function applyMove(state, move) { return isIntl(state) ? intlApplyMove(state, move) : enApplyMove(state, move); }
-function botMove(state, diff) { return isIntl(state) ? intlBotMove(state, diff) : enBotMove(state, diff); }
+
+// ── Recherche (Difficile et Extreme) : alpha-beta sur les vrais coups des deux regles, prises jouees jusqu'au bout ──
+const STOP = new Error('stop');
+function allMoves(st) {
+  const { board, currentPlayer: me, mustFrom } = st;
+  if (!isIntl(st)) return _legalMovesForBot(st).map(m => ({ from: m.from, to: m.to, cap: m.over !== undefined }));
+  if (mustFrom !== null && mustFrom !== undefined) return [...new Set((st.seqs || []).map(s => s[0].to))].map(to => ({ from: mustFrom, to, cap: true }));
+  const caps = intlMaxSeqs(board, me), out = [], seen = new Set();
+  if (caps.length) { caps.forEach(x => { const k = x.from + '-' + x.steps[0].to; if (!seen.has(k)) { seen.add(k); out.push({ from: x.from, to: x.steps[0].to, cap: true }); } }); return out; }
+  for (let i = 0; i < board.length; i++) if (ownerOf(board[i]) === me) intlSimple(board, i).forEach(to => out.push({ from: i, to, cap: false }));
+  return out;
+}
+function evalBoard(board, n, intl) { // du point de vue de 'R'
+  const K = intl ? 330 : 165; let s = 0;
+  for (let i = 0; i < board.length; i++) { const p = board[i]; if (!p) continue;
+    const r = Math.floor(i / n), c = i % n, red = ownerOf(p) === 'R', mid = Math.min(c, n - 1 - c);
+    let v = isKing(p) ? K + mid * 2 : 100 + (red ? n - 1 - r : r) * 3 + mid;
+    if (!isKing(p) && r === (red ? n - 1 : 0)) v += 9;                    // garder sa derniere rangee
+    s += red ? v : -v; }
+  return s;
+}
+function searchMove(state, ms) {
+  const intl = isIntl(state), n = intl ? N : 8, end = Date.now() + ms; let nodes = 0;
+  const go = (st, d, a, b, ply) => {   // note du point de vue du joueur au trait
+    if ((++nodes & 63) === 0 && Date.now() > end) throw STOP;
+    const me = st.currentPlayer, mv = allMoves(st);
+    if (!mv.length) return -50000 + ply;
+    if (d <= 0 && !mv[0].cap) { const e = evalBoard(st.board, n, intl); return me === 'R' ? e : -e; }
+    let best = -Infinity;
+    for (const m of mv) {
+      const nx = applyMove(st, m); if (!nx) continue; let s;
+      if (nx.status === 'won') s = 50000 - ply; else if (nx.currentPlayer === me) s = go(nx, d, a, b, ply + 1); else s = -go(nx, d - 1, -b, -a, ply + 1);
+      if (s > best) best = s; if (s > a) a = s; if (a >= b) break;
+    }
+    return best;
+  };
+  let list = allMoves(state).map(m => ({ m, s: 0 })), depth = 0; const me = state.currentPlayer;
+  if (list.length <= 1) return list[0] ? { from: list[0].m.from, to: list[0].m.to } : null;
+  try {
+    for (let d = 1; d <= 24; d++) {
+      const nx = []; let top = -Infinity;
+      for (const { m } of list) { const st = applyMove(state, m); const lo = top === -Infinity ? -Infinity : top - 4; const s = st.status === 'won' ? 50000 : st.currentPlayer === me ? go(st, d, lo, Infinity, 1) : -go(st, d - 1, -Infinity, -lo, 1); if (s > top) top = s; nx.push({ m, s }); }
+      list = nx.sort((a, b) => b.s - a.s); depth = d; if (Math.abs(list[0].s) > 40000 || Date.now() > end - ms * .45) break;
+    }
+  } catch (e) { if (e !== STOP) throw e; }
+  const m = _pick(depth ? list.filter(x => x.s >= list[0].s - 3) : list).m;
+  return { from: m.from, to: m.to };
+}
+function botMove(state, diff) {
+  if (diff === 'hard' || diff === 'extreme') return searchMove(state, diff === 'extreme' ? 2200 : 350);
+  return isIntl(state) ? intlBotMove(state, diff) : enBotMove(state, diff);
+}
 
 module.exports = { createState, getLegalMoves, applyMove, botMove };
