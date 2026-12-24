@@ -138,9 +138,10 @@
   <link rel="stylesheet" href="cahier.css" media="print"
         onload="this.media='all'; if (window.__cssPret) window.__cssPret();" />
   <noscript><link rel="stylesheet" href="cahier.css" /></noscript>
-  <link rel="stylesheet" href="weekend.css?v=4" media="print" onload="this.media='all'" />
-  <link rel="stylesheet" href="stickers.css?v=1" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="weekend.css?v=5" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="stickers.css?v=2" media="print" onload="this.media='all'" />
   <link rel="stylesheet" href="quickplay.css?v=1" />
+  <link rel="stylesheet" href="jeux-plus.css?v=1" media="print" onload="this.media='all'" />
   <script>(function(){try{var n=Date.now();if(n>=Date.parse('2026-10-28T00:00:00+01:00')&&n<Date.parse('2026-11-02T00:00:00+01:00')&&localStorage.getItem('libero_hw_off')!=='1'){var r=document.documentElement;r.classList.add('hw-boot');if(sessionStorage.getItem('libero_hw_boot'))r.classList.add('hw-seen');else sessionStorage.setItem('libero_hw_boot','1');}}catch(e){}})();</script>
   <script>(function(){var s=sessionStorage.getItem('libero_screen');if(s&&s!=='landing'){document.documentElement.classList.add('restoring');document.documentElement.setAttribute('data-restore',s);}
     // Une partie multijoueur (ou un quiz en salon) est en cours : le serveur doit repondre avant qu'il y ait quoi que ce soit a afficher.
@@ -394,6 +395,8 @@
       </button>
     </div>
 
+    <button type="button" id="btn-how" class="hidden" data-rules=""></button>
+
     <!-- Dames : choix des regles (visible seulement quand Dames est choisi) -->
     <div id="ck-rules" class="ck-rules hidden">
       <p class="step-label" id="step-ck-rules">Règles</p>
@@ -426,6 +429,7 @@
         spellcheck="false"
       />
       <p class="pseudo-warning hidden" id="pseudo-warning"></p>
+      <button type="button" id="btn-uc1"></button>
       <p class="step-label" id="step-who">Avec qui ?</p>
       <div class="who-row">
         <button type="button" class="who-btn" data-who="bot" id="who-bot">Seul contre le robot</button>
@@ -458,7 +462,9 @@
         <button class="btn bot-btn" data-diff="easy">Facile</button>
         <button class="btn bot-btn" data-diff="medium">Moyen</button>
         <button class="btn bot-btn" data-diff="hard">Difficile</button>
+        <button class="btn bot-btn" id="bot-extreme" data-diff="extreme">Extrême</button>
       </div>
+      <p id="bot-extreme-note"></p>
       </div>
       <div class="who-pane" data-for="friend">
       <p class="step-label" id="step-stake">Mise (le vainqueur rafle tout)</p>
@@ -530,23 +536,27 @@
   <div id="screen-game" class="screen game-screen">
 
     <header class="game-header">
-      <div class="player-badge" id="badge-r">
-        <span id="badge-r-icon" class="player-icon"></span>
-        <span id="label-r"></span>
+      <!-- L'adversaire en haut, toi en bas : app.js (_placerJoueurs) range les etiquettes -->
+      <div class="gp-slot" id="gp-top">
+        <div class="player-badge" id="badge-y"><span id="badge-y-icon" class="player-icon"></span><span id="label-y"></span><span id="tk-y" class="gp-tk"></span></div>
       </div>
-      <div class="game-header-center">
-        <div id="turn-indicator" class="turn-text"></div>
-        <button id="btn-quit" class="btn-quit abandon-btn" title="Quitter la partie"><span class="ui-ic" data-ic="quit">🚪</span> Quitter</button>
-        <button id="btn-draw" class="btn-quit draw-btn hidden" type="button"></button>
-      </div>
-      <div class="player-badge" id="badge-y">
-        <span id="label-y"></span>
-        <span id="badge-y-icon" class="player-icon"></span>
-      </div>
+      <button id="btn-help-game" class="gp-ic" type="button" data-rules="">?</button>
     </header>
 
     <!-- Plateau dynamique (injecté par JS selon le type de jeu) -->
     <div id="board-area"></div>
+    <div class="game-header game-me" id="game-me">
+      <div class="gp-slot" id="gp-me"><div class="player-badge" id="badge-r"><span id="badge-r-icon" class="player-icon"></span><span id="label-r"></span><span id="tk-r" class="gp-tk"></span></div></div>
+      <div id="turn-indicator" class="turn-text"></div>
+      <button id="btn-game-menu" class="gp-ic" type="button" aria-haspopup="true" aria-expanded="false">&#183;&#183;&#183;</button>
+    </div>
+    <div id="chess-say" class="chess-say" role="status" aria-live="polite" hidden></div>
+    <div id="jp-first" class="jp-first" hidden></div>
+    <div id="game-menu" class="gm-menu hidden" role="dialog" aria-modal="true"><div class="gm-box">
+      <button id="btn-draw" class="btn-quit draw-btn hidden" type="button"></button>
+      <button id="btn-quit" class="btn-quit abandon-btn" type="button">Abandonner</button>
+      <button id="gm-continue" class="btn btn-primary" type="button"></button>
+    </div></div>
 
     <!-- Echecs : l'adversaire propose le nul -->
     <div id="draw-banner" class="draw-banner hidden" role="alertdialog" aria-labelledby="draw-banner-t">
@@ -587,9 +597,6 @@
       </form>
     </section>
 
-    <!-- Bouton aide inline (mobile uniquement, sous le chat) -->
-    <button id="btn-help-game" class="btn-help-inline" title="Aide">?</button>
-
   </div>
 
   <!-- ── Overlay : Déconnexion / reconnexion ── -->
@@ -616,6 +623,7 @@
     <div class="logo">
       <h1 id="qh-title">Quiz</h1>
       <p id="qh-sub" class="subtitle">À quoi veux-tu jouer ?</p>
+      <button type="button" class="jp-how" data-rules="quiz"></button>
     </div>
     <div class="qh-cards">
       <button type="button" class="qh-card" id="qh-quiz">
@@ -819,6 +827,7 @@
       <div class="snake-modes" id="snake-modes" role="group"></div>
       <p class="snake-mode-desc" id="snake-mode-desc"></p>
       <button id="btn-event-play" class="btn btn-primary">Jouer</button>
+      <button type="button" class="jp-how" data-rules="snake"></button>
       <button type="button" class="quit-link" id="btn-snake-skins">Skins Snake en boutique</button>
     </div>
     <!-- Formulaire pseudo (obligatoire avant de jouer) -->
@@ -895,6 +904,7 @@
       <p id="luffy-challenge-desc">Aide Libero à courir le plus loin possible ! Saute par-dessus les obstacles au sol, accroupis-toi sous ceux qui volent.</p>
       <div class="event-hs-display" id="luffy-hs-display"></div>
       <button id="btn-luffy-play" class="btn btn-primary">Jouer</button>
+      <button type="button" class="jp-how" data-rules="run"></button>
       <button id="btn-luffy-suggest" class="luffy-suggest-link"><span class="ui-ic" data-ic="chat">💬</span> Proposer un jeu pour cette section</button>
     </div>
     <!-- Formulaire pseudo (obligatoire avant de jouer) -->
@@ -1112,6 +1122,7 @@
         <button id="wordle-back" class="btn-back"><span id="wordle-back-label">Retour</span></button>
         <h1 id="wordle-title" class="wordle-h1">Le Mot</h1>
         <span id="wordle-streak" class="wordle-streak"></span>
+        <button type="button" class="gp-ic" data-rules="wordle" aria-label="?">?</button>
       </div>
       <p id="wordle-sub" class="wordle-sub">Devine le mot de 5 lettres du jour en 6 essais.</p>
       <button id="wordle-hint-btn" class="wordle-hint-btn"><span class="ui-ic" data-ic="bulb">💡</span> <span id="wordle-hint-label">Indice</span></button>
@@ -1416,7 +1427,8 @@
       </div>
 
       <div class="help-tabs-bar">
-        <button class="help-tab active" data-tab="general">Général</button>
+        <button class="help-tab active" data-tab="games">Comment jouer</button>
+        <button class="help-tab" data-tab="general">Général</button>
         <button class="help-tab" data-tab="quiz">Quiz</button>
         <button class="help-tab" data-tab="connect4">Puissance 4</button>
         <button class="help-tab" data-tab="ttt">Morpion</button>
@@ -1425,8 +1437,11 @@
 
       <div class="help-body">
 
+        <!-- Fiches de regles (regles.js) -->
+        <div class="help-panel active" id="help-tab-games"></div>
+
         <!-- Général -->
-        <div class="help-panel active" id="help-tab-general"></div>
+        <div class="help-panel" id="help-tab-general"></div>
 
         <!-- Quiz -->
         <div class="help-panel" id="help-tab-quiz"></div>
@@ -2139,7 +2154,7 @@
         </div>
         <label id="account-pw-label" class="recovery-label">Mot de passe</label>
         <div class="pw-field">
-          <input id="account-pw" class="recovery-input" type="password" maxlength="64" placeholder="Au moins 4 caractères" autocomplete="current-password" />
+          <input id="account-pw" class="recovery-input" type="password" maxlength="64" placeholder="Au moins 8 caractères" autocomplete="current-password" />
           <button type="button" id="account-pw-toggle" class="pw-toggle" aria-label="Afficher le mot de passe"><span data-ic="eye">👁</span></button>
         </div>
         <label id="account-pw2-label" class="recovery-label account-confirm">Confirme le mot de passe</label>
@@ -2184,8 +2199,9 @@
   <script src="advent.js?v=4" defer></script>
   <script src="stickers-art.js?v=1" defer></script>
   <script src="stickers.js?v=1" defer></script>
-  <script src="quickplay.js?v=1" defer></script>
-  <script src="qg.js?v=1" defer></script>
+  <script src="quickplay.js?v=2" defer></script>
+  <script src="regles.js?v=1" defer></script>
+  <script src="qg.js?v=2" defer></script>
   <!-- Icones en relief (dessins lucide embarques), posees apres le premier affichage. -->
   <script type="module" src="icons3d.js"></script>
 </body>

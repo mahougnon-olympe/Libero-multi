@@ -98,7 +98,7 @@
     if (V.view === 'prize') anchor.parentNode.insertBefore(b, anchor); else anchor.parentNode.insertBefore(b, anchor.nextSibling);
     announce(U().annGift, 'mark', 'OK');
   }
-  function loadCss() { if (document.getElementById('live-css')) return; const l = document.createElement('link'); l.id = 'live-css'; l.rel = 'stylesheet'; l.href = 'live.css?v=9'; document.head.appendChild(l); }
+  function loadCss() { if (document.getElementById('live-css')) return; const l = document.createElement('link'); l.id = 'live-css'; l.rel = 'stylesheet'; l.href = 'live.css?v=10'; document.head.appendChild(l); }
   function ensure() {
     loadCss();
     if (root) return;

@@ -622,7 +622,7 @@ const DICT = {
       p3Title:'Protège ton carnet', p3Note:'Un mot de passe te permet de retrouver ta progression sur un autre téléphone.', pwPh:'Choisis un mot de passe', protect:'Protéger et commencer', later:'Plus tard, je veux jouer',
       loginTitle:'Content de te revoir !', loginPw:'Ton mot de passe', loginBtn:'Ouvrir mon carnet', useCode:'J\'ai plutôt un code de récupération', forgot:'Mot de passe oublié ? Écris au créateur depuis « Donner mon avis ».',
       codeTitle:'Tu as un code ?', codeNote:'C\'est le code de récupération noté sur ton ancien appareil (Profil, « Sauvegarder ma progression »).', codePh:'Colle ton code ici', codeBtn:'Récupérer ma progression', usePw:'J\'ai plutôt un mot de passe',
-      needPseudo:'Écris d\'abord ton pseudo.', shortPw:'Au moins 4 caractères.', welcomeBack:n => `Te revoilà, ${n} !` },
+      needPseudo:'Écris d\'abord ton pseudo.', shortPw:'Au moins 8 caractères.', needPw:'Écris ton mot de passe.', welcomeBack:n => `Te revoilà, ${n} !` },
     siteTitle:'Jeux Multijoueur', siteSubtitle:'Choisis ta partie, ou ouvre un livre.', bulTitle:'Carnet de correspondance', bulTitles:['Carnet de correspondance','Carnet de l\'élève','Carnet du bon élève','Carnet d\'honneur','Tableau d\'honneur'], bulLevel:'Niveau', bulStreak:'Série en cours', bulBalance:'Solde', bulChallenges:'Défis du jour', bulDays:n => n + (n > 1 ? ' jours' : ' jour'),
     bulAppreLabel:'Appréciation :',
     bulAppre:{ anon:'Choisis un pseudo pour recevoir tes notes.', allDone:'Tous les défis du jour sont faits. Excellent travail !', streak:n => `Très assidu : ${n} jours de suite, continue comme ça.`, high:'Joueur confirmé, redoutable sur le plateau.', mid:'De bons progrès, encore un effort pour monter de niveau.', start:'Bon début. Reviens demain pour allonger ta série.' },
@@ -632,7 +632,7 @@ const DICT = {
     accountCreateIntro:'Crée un compte pour ne jamais perdre ta progression et te reconnecter sur un autre appareil.',
     accountLoginIntro:'Connecte-toi avec ton pseudo et ton mot de passe pour retrouver ta progression.',
     accountPseudoLabel:'Pseudo', accountPwLabel:'Mot de passe', accountPwConfirmLabel:'Confirme le mot de passe', accountPwMismatch:'Les mots de passe ne correspondent pas.', accountCreateBtn:'Créer mon compte', accountLoginBtn:'Se connecter', logoutBtn:'Se déconnecter de cet appareil', logoutNote:'Ta progression reste sur ton compte.', logoutTitle:'Te déconnecter ?', logoutAsk:'Tu retrouveras tout en te reconnectant avec ton pseudo et ton mot de passe.', logoutOk:'Se déconnecter',
-    accountNeedPseudo:'Choisis un pseudo.', accountShortPw:'Mot de passe trop court (4 caractères min).',
+    accountNeedPseudo:'Choisis un pseudo.', accountShortPw:'Mot de passe trop court (8 caractères min).',
     accountTabChange:'Mot de passe', accountChangeIntro:'Choisis un nouveau mot de passe. Il faut connaitre ton mot de passe actuel.', accountChangeBtn:'Changer mon mot de passe', accountOldPwLabel:'Mot de passe actuel', accountNewPwLabel:'Nouveau mot de passe', accountNeedOldPw:'Entre ton mot de passe actuel.', accountPwChanged:'Mot de passe changé !',
     accountCreated:'Compte créé ! Ta progression est protégée.', accountError:'Une erreur est survenue, réessaie.', accountWelcome:(n)=>`Bienvenue ${n} ! Chargement…`,
     accountCardTitle:'Mon compte', accountCardSub:'Créer un compte ou se connecter',
@@ -911,7 +911,7 @@ const DICT = {
     triviaTitle:'Culture Générale', triviaDesc:'Quiz par thèmes · Solo & Multi',
     homeSubtitle:'2 joueurs • Temps réel',
     botLabel:'🤖 Jouer seul contre le robot :',
-    botEasy:'😊 Facile', botMedium:'🎯 Moyen', botHard:'💀 Difficile', unoBotsStep:'Nombre de robots', unoBots:n=>`${n} robot${n>1?'s':''}`, ludoBotsStep:'Nombre de robots',
+    botEasy:'😊 Facile', botMedium:'🎯 Moyen', botHard:'💀 Difficile', botExtreme:'Extrême', unoBotsStep:'Nombre de robots', unoBots:n=>`${n} robot${n>1?'s':''}`, ludoBotsStep:'Nombre de robots',
     btnCreate:'Créer une partie',
     namePh:'Ton pseudo (obligatoire)', codePh:'Code à 4 lettres', errNoName:'Entre un pseudo pour continuer.',
     errNameTaken:'🚫 Ce pseudo est déjà pris. Choisis-en un autre.',
@@ -946,7 +946,7 @@ const DICT = {
     ludoStampYou:'TU GAGNES', ludoStamp:n=>`${n} GAGNE`, ludoStatCap:'captures', ludoStatSix:'six lancés', ludoStatRolls:'lancers', ludoRankNote:'Classement : pions rentrés, puis distance parcourue.',
     ludoStep1:'Invite tes amis', ludoStep2:'Règle la partie', ludoRulesHost:"Choisi par l'hôte",
     ludoRules:{ barrage:['Barrage','Deux pions de même couleur ne peuvent pas être pris'], three6:['Trois 6 de suite','Le troisième 6 fait perdre le tour'], replayHome:['Rejouer après une arrivée','Un pion rentré donne un nouveau lancer'], threeTries:['Trois essais pour sortir',"Tous les pions en base : jusqu'à 3 lancers"], exact:['Arrivée exacte','Il faut le nombre exact pour rentrer'] },
-    ludoLobbyTitle:'Salon Ludo', ludoLobbyHint:'Dès 2 joueurs, le créateur peut lancer la partie. 4 joueurs maximum.',
+    ludoLobbyTitle:'Salon Ludo', ludoLobbyHint:'Dès 2 joueurs, le créateur peut lancer la partie. 4 joueurs maximum.', ludoAddBot:'+ Robot', ludoRmBot:'Retirer', ludoBotLevel:'Niveau des robots', ludoBotNote:'Un ami peut encore arriver avec le code : il prendra la place d\'un robot.', ludoBotOpt:'Les robots sont facultatifs. Tu peux lancer dès que vous êtes deux.', ludoBotStake:'Pas de robot quand il y a une mise.',
     ludoStartBtn:'Lancer la partie', ludoWaitHost:'En attente du lancement par le créateur…', ludoNeedTwo:'Il faut au moins 2 joueurs pour lancer.',
     ludoYou:'toi', ludoHost:'créateur', ludoAway:'déconnecté', ludoFree:'place libre', ludoClosed:'Le créateur a fermé le salon.',
     ludoSeatTaken:'Cette partie a été ouverte sur un autre onglet ou appareil.', ludoOut:'a quitté',
@@ -1008,7 +1008,7 @@ const DICT = {
     colLabel:n => `Jouer colonne ${n}`,
     restartRequested:"\nL'adversaire veut rejouer !",
     errConnect:'Impossible de joindre le serveur. Réessaie.',
-    help:{ title:'Aide', tabs:{ general:'Général', quiz:'Quiz', connect4:'Puissance 4', ttt:'Morpion', chess:'Échecs' } },
+    help:{ title:'Aide', tabs:{ games:'Comment jouer', general:'Général', quiz:'Quiz', connect4:'Puissance 4', ttt:'Morpion', chess:'Échecs' } },
     chatbot:{
       fabTitle:'Assistant Libero',
       title:'🤖 Assistant Libero',
@@ -1331,7 +1331,7 @@ const DICT = {
         { icon:'🖼️', title:'Mon portrait et modèles', desc:"Dans ton <strong>Profil</strong>, dessine ton <strong>portrait</strong> (visage, cheveux, tenue, décor ; certaines pièces sont payantes). À partir du <strong>niveau 5</strong>, publie-le comme <strong>modèle</strong> dans la boutique, <strong>gratuit</strong> (s'il n'a aucune pièce payante) ou payant ; tu touches <strong>70 %</strong> de chaque vente. Rien n'est en vente avant la validation de l'équipe. 3 modèles maximum." },
         { icon:'🎮', title:'Créer une partie classique', desc:"Dans <em>Jeux Multijoueur</em> : 1) choisis le jeu (Puissance 4, Tic Tac Toe, Échecs, Dames ou Ludo) ; 2) aux Dames, choisis les <strong>règles</strong> (internationales 10×10 ou anglaises 8×8) ; 3) réponds à <strong>Avec qui ?</strong> : <strong>Seul</strong> (contre le robot : Facile, Moyen, Difficile), <strong>Avec des amis</strong> (mise possible, puis <em>Créer une partie</em> ou <em>Défier un ami</em>) ou <strong>J'ai un code</strong> pour rejoindre. Partage le code à 4 lettres ou le lien. Au <strong>Ludo</strong>, tu crées un salon de 2 à 4 joueurs. Si ta connexion saute, ta partie t'attend." },
         { icon:'⛂', title:'Dames', desc:"Deux règles au choix quand tu crées la partie. <strong>Internationales</strong> (par défaut) : damier 10×10, 20 pions chacun ; les pions prennent aussi en arrière ; la dame <strong>vole</strong> sur toute la diagonale ; tu dois prendre le <strong>plus grand nombre</strong> de pièces ; les pièces prises restent visibles jusqu'à la fin de la rafle ; un pion devient dame seulement s'il <strong>finit</strong> son coup sur la dernière rangée. <strong>Anglaises</strong> : damier 8×8, 12 pions, prise vers l'avant seulement, dame d'une case. Dans les deux cas la prise est obligatoire, et tu gagnes quand l'adversaire n'a plus de pièce ou ne peut plus jouer. Le robot connaît les deux règles." },
-        { icon:'🤖', title:'Mode Solo (vs Bot)', desc:"Joue seul contre le robot. <em>Facile</em> : il joue au hasard. <em>Moyen</em> : il bloque et attaque. <em>Difficile</em> : il joue le mieux possible (au Tic Tac Toe il ne perd jamais et apprend tes habitudes). Toutes les difficultés comptent dans le classement classique et le tournoi du samedi. Pas de mise contre le robot." },
+        { icon:'🤖', title:'Mode Solo (vs Bot)', desc:"Joue seul contre le robot. <em>Facile</em> : il joue au hasard. <em>Moyen</em> : il bloque et attaque. <em>Difficile</em> : il joue le mieux possible (au Tic Tac Toe il ne perd jamais et apprend tes habitudes). <em>Extrême</em> (échecs, dames, Puissance 4) : presque imbattable, il réfléchit jusqu'à 6 secondes. Toutes les difficultés comptent dans le classement classique et le tournoi du samedi. Pas de mise contre le robot." },
         { icon:'🔗', title:'Rejoindre', desc:"Entre le code à 4 lettres reçu et clique <em>Rejoindre</em>. La partie démarre automatiquement dès que les deux joueurs sont connectés." },
         { icon:'💬', title:'Chat', desc:"Envoie des messages à ton adversaire pendant une partie classique. Le bouton <em>Vider</em> efface l'historique côté local uniquement." },
         { icon:'🔄', title:'Reconnexion', desc:"Si tu recharges la page, ou si tu quittes l'appli et la rouvres, tu retrouves automatiquement ta partie en cours. Chacun a <strong>60 secondes</strong> pour se reconnecter, sinon la partie est annulée." },
@@ -1344,7 +1344,7 @@ const DICT = {
         { icon:'🔊', title:'Sons & Musique', desc:"<strong>Sons</strong> : des effets sonores accompagnent chaque action (poser une pièce, victoire, quiz, chat, boutique, Snake…). Active/désactive-les via <strong>⚙️ → Sons</strong> et règle le volume.<br><strong>Musique</strong> : une musique ambiante joue en fond. Active/désactive-la via <strong>⚙️ → Musique</strong> avec son propre curseur de volume. Les deux se gèrent indépendamment." },
         { icon:'🐍', title:'Serpent', desc:"Un petit serpent suit ton curseur. Il <strong>grandit et change de couleur</strong> selon ton score global 🌍 : or (1er), bleu (2e), bronze (3e). Joue et grimpe dans le classement pour l'allonger ! Active ou désactive-le dans l'onglet <strong>Profil</strong> → carte <strong>Réglages</strong> → <strong>Serpent</strong>." },
         { icon:'', title:'Thème cahier / ardoise', desc:"Dans l'onglet <strong>Profil</strong>, la carte <strong>Réglages</strong> → <strong>Thème</strong> bascule entre le <strong>cahier</strong> et l'<strong>ardoise</strong>. Le cahier est le thème par défaut. Ton choix manuel est mémorisé entre les sessions." },
-        { icon:'🚪', title:'Bouton Quitter', desc:"Pendant une partie, <em>Abandonner</em> (en rouge, en haut) te ramène au menu ; si la partie est en cours, une confirmation te prévient qu'elle compte comme perdue. En salle d'attente, <em>Déchirer le ticket</em> ferme le salon. Dans les menus pause, seul <em>Reprendre</em> est un bouton ; « changer de jeu » et « quitter la partie » sont des liens. La croix à la craie ferme les fenêtres." },
+        { icon:'🚪', title:'Bouton Quitter', desc:"Pendant une partie, touche les trois points à côté de ton nom, puis <em>Abandonner</em> : ça te ramène au menu ; si la partie est en cours, une confirmation te prévient qu'elle compte comme perdue. En salle d'attente, <em>Déchirer le ticket</em> ferme le salon. Dans les menus pause, seul <em>Reprendre</em> est un bouton ; « changer de jeu » et « quitter la partie » sont des liens. La croix à la craie ferme les fenêtres." },
         { icon:'✉️', title:'Laisser un commentaire', desc:"Dans l'onglet <strong>Profil</strong>, section <strong>Aide et avis</strong>, la carte <strong>Donner mon avis</strong> envoie un message au créateur : avis, idée, bug… Aucune connexion requise. Tu peux laisser un pseudo ou rester anonyme." },
         { icon:'⚡', titleKey:'helpLibsTitle', descKey:'helpLibsDesc' },
         { icon:'💳', titleKey:'helpLibsBuyTitle', descKey:'helpLibsBuyDesc' },
@@ -1446,7 +1446,7 @@ const DICT = {
       p3Title:'Protect your notebook', p3Note:'A password lets you get your progress back on another phone.', pwPh:'Choose a password', protect:'Protect and start', later:'Later, I want to play',
       loginTitle:'Good to see you again!', loginPw:'Your password', loginBtn:'Open my notebook', useCode:'I have a recovery code instead', forgot:'Forgot your password? Write to the creator via « Give feedback ».',
       codeTitle:'Got a code?', codeNote:'It is the recovery code saved on your old device (Profile, « Save my progress »).', codePh:'Paste your code here', codeBtn:'Recover my progress', usePw:'I have a password instead',
-      needPseudo:'Write your nickname first.', shortPw:'At least 4 characters.', welcomeBack:n => `Welcome back, ${n}!` },
+      needPseudo:'Write your nickname first.', shortPw:'At least 8 characters.', needPw:'Type your password.', welcomeBack:n => `Welcome back, ${n}!` },
     siteTitle:'Multiplayer Games', siteSubtitle:'Pick a game, or open a book.', bulTitle:'Correspondence book', bulTitles:['Correspondence book','Pupil\'s book','Good pupil\'s book','Book of honour','Honour roll'], bulLevel:'Level', bulStreak:'Current streak', bulBalance:'Balance', bulChallenges:'Daily challenges', bulDays:n => n + (n > 1 ? ' days' : ' day'),
     bulAppreLabel:'Teacher\'s comment:',
     bulAppre:{ anon:'Pick a nickname to get your grades.', allDone:'All of today\'s challenges are done. Excellent work!', streak:n => `Very regular: ${n} days in a row, keep it up.`, high:'Seasoned player, formidable on the board.', mid:'Good progress, one more push to level up.', start:'Good start. Come back tomorrow to grow your streak.' },
@@ -1456,7 +1456,7 @@ const DICT = {
     accountCreateIntro:'Create an account so you never lose your progress and can log back in on another device.',
     accountLoginIntro:'Log in with your nickname and password to get your progress back.',
     accountPseudoLabel:'Nickname', accountPwLabel:'Password', accountPwConfirmLabel:'Confirm password', accountPwMismatch:'Passwords do not match.', accountCreateBtn:'Create my account', accountLoginBtn:'Log in', logoutBtn:'Log out of this device', logoutNote:'Your progress stays on your account.', logoutTitle:'Log out?', logoutAsk:'You will get everything back by logging in again with your nickname and password.', logoutOk:'Log out',
-    accountNeedPseudo:'Choose a nickname.', accountShortPw:'Password too short (4 characters min).',
+    accountNeedPseudo:'Choose a nickname.', accountShortPw:'Password too short (8 characters min).',
     accountTabChange:'Password', accountChangeIntro:'Choose a new password. You need to know your current password.', accountChangeBtn:'Change my password', accountOldPwLabel:'Current password', accountNewPwLabel:'New password', accountNeedOldPw:'Enter your current password.', accountPwChanged:'Password changed!',
     accountCreated:'Account created! Your progress is safe.', accountError:'Something went wrong, try again.', accountWelcome:(n)=>`Welcome ${n}! Loading…`,
     accountCardTitle:'My account', accountCardSub:'Create an account or log in',
@@ -1735,7 +1735,7 @@ const DICT = {
     triviaTitle:'General Knowledge', triviaDesc:'Themed quizzes · Solo & Multi',
     homeSubtitle:'2 players • Real time',
     botLabel:'🤖 Play solo against the bot:',
-    botEasy:'😊 Easy', botMedium:'🎯 Medium', botHard:'💀 Hard', unoBotsStep:'Number of robots', unoBots:n=>`${n} robot${n>1?'s':''}`, ludoBotsStep:'Number of robots',
+    botEasy:'😊 Easy', botMedium:'🎯 Medium', botHard:'💀 Hard', botExtreme:'Extreme', unoBotsStep:'Number of robots', unoBots:n=>`${n} robot${n>1?'s':''}`, ludoBotsStep:'Number of robots',
     btnCreate:'Create a game',
     namePh:'Your username (required)', codePh:'4-letter code', errNoName:'Enter a username to continue.',
     errNameTaken:'🚫 This username is already taken. Choose another one.',
@@ -1770,7 +1770,7 @@ const DICT = {
     ludoStampYou:'YOU WIN', ludoStamp:n=>`${n} WINS`, ludoStatCap:'captures', ludoStatSix:'sixes rolled', ludoStatRolls:'rolls', ludoRankNote:'Ranking: pawns home, then distance travelled.',
     ludoStep1:'Invite your friends', ludoStep2:'Set up the game', ludoRulesHost:'Chosen by the host',
     ludoRules:{ barrage:['Block','Two pawns of the same colour cannot be captured'], three6:['Three 6s in a row','The third 6 loses the turn'], replayHome:['Roll again after a pawn gets home','A pawn reaching home gives another roll'], threeTries:['Three tries to get out','All pawns in base: up to 3 rolls'], exact:['Exact finish','You need the exact number to get home'] },
-    ludoLobbyTitle:'Ludo lobby', ludoLobbyHint:'From 2 players on, the host can start the game. 4 players maximum.',
+    ludoLobbyTitle:'Ludo lobby', ludoLobbyHint:'From 2 players on, the host can start the game. 4 players maximum.', ludoAddBot:'+ Robot', ludoRmBot:'Remove', ludoBotLevel:'Robot level', ludoBotNote:'A friend can still join with the code: they take a robot\'s seat.', ludoBotOpt:'Robots are optional. You can start as soon as there are two of you.', ludoBotStake:'No robots when there is a stake.',
     ludoStartBtn:'Start the game', ludoWaitHost:'Waiting for the host to start…', ludoNeedTwo:'You need at least 2 players to start.',
     ludoYou:'you', ludoHost:'host', ludoAway:'disconnected', ludoFree:'free seat', ludoClosed:'The host closed the lobby.',
     ludoSeatTaken:'This game was opened in another tab or device.', ludoOut:'left',
@@ -1832,7 +1832,7 @@ const DICT = {
     colLabel:n => `Play column ${n}`,
     restartRequested:'\nOpponent wants to play again!',
     errConnect:'Cannot reach the server. Please try again.',
-    help:{ title:'Help', tabs:{ general:'General', quiz:'Quiz', connect4:'Connect 4', ttt:'Tic Tac Toe', chess:'Chess' } },
+    help:{ title:'Help', tabs:{ games:'How to play', general:'General', quiz:'Quiz', connect4:'Connect 4', ttt:'Tic Tac Toe', chess:'Chess' } },
     chatbot:{
       fabTitle:'Libero Assistant',
       title:'🤖 Libero Assistant',
@@ -2155,7 +2155,7 @@ const DICT = {
         { icon:'🖼️', title:'My portrait and templates', desc:"In your <strong>Profile</strong>, draw your <strong>portrait</strong> (face, hair, outfit, background; some pieces cost Libs). From <strong>level 5</strong>, publish it as a <strong>template</strong> in the shop, <strong>free</strong> (if it has no paid piece) or paid; you earn <strong>70%</strong> of each sale. Nothing is on sale before the team approves it. 3 templates max." },
         { icon:'🎮', title:'Create a classic game', desc:"In <em>Multiplayer games</em>: 1) pick the game (Connect 4, Tic Tac Toe, Chess, Checkers or Ludo); 2) for Checkers, pick the <strong>rules</strong> (international 10×10 or English 8×8); 3) answer <strong>Who with?</strong>: <strong>Alone</strong> (against the bot: Easy, Medium, Hard), <strong>With friends</strong> (optional stake, then <em>Create a game</em> or <em>Challenge a friend</em>) or <strong>I have a code</strong> to join. Share the 4-letter code or the link. In <strong>Ludo</strong>, you create a lobby for 2 to 4 players. If your connection drops, your game waits for you." },
         { icon:'⛂', title:'Checkers', desc:"Two rule sets to choose when you create the game. <strong>International</strong> (default): 10×10 board, 20 pieces each; men also capture backwards; kings <strong>fly</strong> along the whole diagonal; you must capture the <strong>most pieces</strong> possible; captured pieces stay visible until the end of the sequence; a man is crowned only if it <strong>ends</strong> its move on the last row. <strong>English</strong>: 8×8 board, 12 pieces, forward captures only, kings move one square. Capturing is mandatory in both, and you win when the opponent has no piece left or cannot move. The bot knows both rule sets." },
-        { icon:'🤖', title:'Solo mode (vs Bot)', desc:"Play alone against the robot. <em>Easy</em>: it plays at random. <em>Medium</em>: it blocks and attacks. <em>Hard</em>: it plays as well as it can (at Tic Tac Toe it never loses and learns your habits). Every difficulty counts in the classic leaderboard and the Saturday tournament. No stake against the robot." },
+        { icon:'🤖', title:'Solo mode (vs Bot)', desc:"Play alone against the robot. <em>Easy</em>: it plays at random. <em>Medium</em>: it blocks and attacks. <em>Hard</em>: it plays as well as it can (at Tic Tac Toe it never loses and learns your habits). <em>Extreme</em> (chess, checkers, Connect 4): nearly unbeatable, it thinks for up to 6 seconds. Every difficulty counts in the classic leaderboard and the Saturday tournament. No stake against the robot." },
         { icon:'🔗', title:'Join', desc:"Enter the 4-letter code you received and click <em>Join</em>. The game starts automatically as soon as both players are connected." },
         { icon:'💬', title:'Chat', desc:"Send messages to your opponent during a classic game. The <em>Clear</em> button erases the history on your side only." },
         { icon:'🔄', title:'Reconnection', desc:"If you reload the page, or leave the app and open it again, you automatically rejoin your ongoing game. Each player has <strong>60 seconds</strong> to reconnect, otherwise the game is cancelled." },
@@ -2168,7 +2168,7 @@ const DICT = {
         { icon:'🔊', title:'Sound & Music', desc:"<strong>Sound</strong>: sound effects play on every action (placing a piece, win, quiz, chat, shop, Snake…). Toggle via <strong>⚙️ → Sound</strong> and adjust the volume.<br><strong>Music</strong>: ambient background music plays while you browse. Toggle via <strong>⚙️ → Music</strong> with its own volume slider. Both are controlled independently." },
         { icon:'🐍', title:'Snake', desc:"A little snake follows your cursor. It <strong>grows and changes colour</strong> based on your global score 🌍: gold (1st), blue (2nd), bronze (3rd). Play and climb the leaderboard to make it longer! Enable or disable it in the <strong>Profile</strong> tab → <strong>Settings</strong> card → <strong>Snake</strong>." },
         { icon:'', title:'Notebook / slate theme', desc:"In the <strong>Profile</strong> tab, the <strong>Settings</strong> card → <strong>Theme</strong> switches between the <strong>notebook</strong> and the <strong>slate</strong>. The notebook is the default theme. Your choice is remembered between sessions." },
-        { icon:'🚪', title:'Quit button', desc:"During a game, <em>Give up</em> (in red, at the top) takes you back to the menu; if the game is in progress, a confirmation warns you it counts as a loss. In a waiting room, <em>Tear up the ticket</em> closes the room. In pause menus, only <em>Resume</em> is a button; \"change game\" and \"quit the game\" are links. The chalk cross closes windows." },
+        { icon:'🚪', title:'Quit button', desc:"During a game, tap the three dots next to your name, then <em>Give up</em>: it takes you back to the menu; if the game is in progress, a confirmation warns you it counts as a loss. In a waiting room, <em>Tear up the ticket</em> closes the room. In pause menus, only <em>Resume</em> is a button; \"change game\" and \"quit the game\" are links. The chalk cross closes windows." },
         { icon:'✉️', title:'Leave a comment', desc:"In the <strong>Profile</strong> tab, <strong>Help and feedback</strong> section, the <strong>Send feedback</strong> card sends a message to the creator: feedback, idea, bug… No account required. You can leave a username or stay anonymous." },
         { icon:'⚡', titleKey:'helpLibsTitle', descKey:'helpLibsDesc' },
         { icon:'💳', titleKey:'helpLibsBuyTitle', descKey:'helpLibsBuyDesc' },
@@ -2939,6 +2939,7 @@ function applyLang() {
     if (lbl) tab.textContent = lbl;
   });
   renderHelp();
+  window._jp?.retexte(); window.LiberoUC1?.retexte();
 
   // Honour modal button
   const bhra = $('btn-honor-reward-accept'); if (bhra) bhra.textContent = d.honorModalBtn;
@@ -3131,6 +3132,7 @@ function showScreen(name) {
   if (name === 'landing') { _scheduleNewsCollapse(); }
   else { clearTimeout(_newsTimer); }
   if (window._tutoOnScreen) window._tutoOnScreen(name);
+  window._jp?.ecran(name);
   _navRecord(name);
 }
 
@@ -3164,6 +3166,8 @@ const _NAV_QUIT = { game: 'btn-quit', waiting: 'btn-cancel-wait', 'trivia-game':
 function _navBackAction(cur) {
   const ov = [...document.querySelectorAll('.overlay:not(.hidden)')].pop();
   if (!document.getElementById('overlay-dm')?.classList.contains('hidden')) { document.getElementById('dm-close')?.click(); return; }
+  if (ov?.id === 'jp-ov') { window._jp.fermer(); return; }
+  if (!document.getElementById('game-menu')?.classList.contains('hidden')) { window._jp?.menu(false); return; }
   if (ov) {
     const x = ov.querySelector('[id$="-close"], .help-close-btn');
     if (x) x.click();
@@ -3176,7 +3180,7 @@ function _navBackAction(cur) {
   if (cur === 'undercover' && window.LiberoUC && window.LiberoUC.back()) return;
   if (cur === 'uno') { const b = ['un-menu', 'un-leave'].map(i => document.getElementById(i)).find(x => x && x.offsetParent !== null); if (b) { b.click(); return; } }
   const q = _NAV_QUIT[cur] && document.getElementById(_NAV_QUIT[cur]);
-  if (q && q.offsetParent !== null) { q.click(); return; }
+  if (q && (cur === 'game' || q.offsetParent !== null)) { q.click(); return; } // en partie, « Abandonner » est range dans le menu
   const back = document.querySelector(`#screen-${cur} .btn-back`);
   if (back && back.offsetParent !== null) { back.click(); return; }
   if (cur !== 'landing') showScreen('landing');
@@ -3401,6 +3405,8 @@ document.querySelectorAll('.game-btn').forEach(btn => {
     window._unoWhoSync?.();
     window._ucWhoSync?.();
     window._ludoWhoSync?.();
+    window._jp?.boutonJeu();
+    document.getElementById('home-who')?.classList.toggle('has-extreme', ['chess', 'checkers', 'connect4'].includes(selectedGameType));
   });
 });
 
@@ -3471,7 +3477,7 @@ function _flagsLoad() {
   if (window.LiberoFlags) return Promise.resolve(window.LiberoFlags);
   if (_flagsP) return _flagsP;
   _flagsP = new Promise(res => {
-    const sc = document.createElement('script'); sc.src = 'flags.js?v=7';
+    const sc = document.createElement('script'); sc.src = 'flags.js?v=8';
     sc.onload = () => res(window.LiberoFlags); sc.onerror = () => { _flagsP = null; res(null); };
     document.head.appendChild(sc);
   });
@@ -3483,7 +3489,7 @@ function _mixLoad() {
   if (window.LiberoMix) return Promise.resolve(window.LiberoMix);
   if (_mixP) return _mixP;
   _mixP = new Promise(res => {
-    const sc = document.createElement('script'); sc.src = 'mix.js?v=5';
+    const sc = document.createElement('script'); sc.src = 'mix.js?v=6';
     sc.onload = () => res(window.LiberoMix); sc.onerror = () => { _mixP = null; res(null); };
     document.head.appendChild(sc);
   });
@@ -3500,7 +3506,7 @@ function _liveLoad() {
   if (window.LiberoLive) return Promise.resolve(window.LiberoLive);
   if (_liveP) return _liveP;
   _liveP = new Promise(res => {
-    const sc = document.createElement('script'); sc.src = 'live.js?v=20';
+    const sc = document.createElement('script'); sc.src = 'live.js?v=21';
     sc.onload = () => res(window.LiberoLive); sc.onerror = () => { _liveP = null; res(null); };
     document.head.appendChild(sc);
   });
@@ -3512,7 +3518,7 @@ function _giftLoad() {
   if (window.LiberoGift) return Promise.resolve(window.LiberoGift);
   if (_giftP) return _giftP;
   _giftP = new Promise(res => {
-    const sc = document.createElement('script'); sc.src = 'live-gift.js?v=1';
+    const sc = document.createElement('script'); sc.src = 'live-gift.js?v=2';
     sc.onload = () => res(window.LiberoGift); sc.onerror = () => { _giftP = null; res(null); };
     document.head.appendChild(sc);
   });
@@ -3642,7 +3648,7 @@ function _unoLoad() {
   if (window.LiberoUno) return Promise.resolve(window.LiberoUno);
   if (_unoP) return _unoP;
   _unoP = new Promise(res => {
-    const sc = document.createElement('script'); sc.src = 'uno.js?v=7';
+    const sc = document.createElement('script'); sc.src = 'uno.js?v=8';
     sc.onload = () => res(window.LiberoUno); sc.onerror = () => { _unoP = null; res(null); };
     document.head.appendChild(sc);
   });
@@ -3666,7 +3672,7 @@ function _hkLoad() {
   if (window.LiberoHk) { window.LiberoHk.init(socket); if (window._hk) window.LiberoHk.setState(window._hk); return Promise.resolve(window.LiberoHk); }
   if (_hkLoadP) return _hkLoadP;
   _hkLoadP = new Promise(res => {
-    const sc = document.createElement('script'); sc.src = 'hacker.js?v=7';
+    const sc = document.createElement('script'); sc.src = 'hacker.js?v=8';
     sc.onload = () => { try { window.LiberoHk.init(socket); if (window._hk) window.LiberoHk.setState(window._hk); } catch {} res(window.LiberoHk); };
     sc.onerror = () => { _hkLoadP = null; res(null); };
     document.head.appendChild(sc);
@@ -3730,7 +3736,7 @@ function _qrLoad() {
   if (window.LiberoQR) return Promise.resolve(window.LiberoQR);
   if (_qrP) return _qrP;
   _qrP = new Promise(res => {
-    if (!document.querySelector('link[href^="qr.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'qr.css?v=1'; document.head.appendChild(l); }
+    if (!document.querySelector('link[href^="qr.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'qr.css?v=2'; document.head.appendChild(l); }
     const s1 = document.createElement('script'); s1.src = 'vendor/qrcode.min.js';
     s1.onload = () => { const s2 = document.createElement('script'); s2.src = 'qr.js?v=1'; s2.onload = () => res(window.LiberoQR); s2.onerror = () => { _qrP = null; res(null); }; document.head.appendChild(s2); };
     s1.onerror = () => { _qrP = null; res(null); }; document.head.appendChild(s1);
@@ -3758,7 +3764,7 @@ function _bingoLoad() {
   if (window.LiberoBingo) { window.LiberoBingo.init(socket); if (window._bingo) window.LiberoBingo.setState(window._bingo); return Promise.resolve(window.LiberoBingo); }
   if (_bingoLoadP) return _bingoLoadP;
   _bingoLoadP = new Promise(res => {
-    const sc = document.createElement('script'); sc.src = 'bingo.js?v=2';
+    const sc = document.createElement('script'); sc.src = 'bingo.js?v=3';
     sc.onload = () => { try { window.LiberoBingo.init(socket); if (window._bingo) window.LiberoBingo.setState(window._bingo); } catch {} res(window.LiberoBingo); };
     sc.onerror = () => { _bingoLoadP = null; res(null); };
     document.head.appendChild(sc);
@@ -3804,7 +3810,7 @@ function _ucLoad() {
   if (window.LiberoUC) return Promise.resolve(window.LiberoUC);
   if (_ucP) return _ucP;
   _ucP = new Promise(res => {
-    const sc = document.createElement('script'); sc.src = 'undercover.js?v=13';
+    const sc = document.createElement('script'); sc.src = 'undercover.js?v=14';
     sc.onload = () => res(window.LiberoUC); sc.onerror = () => { _ucP = null; res(null); };
     document.head.appendChild(sc);
   });
@@ -3819,6 +3825,16 @@ window._ucResume = function () {
   } catch {}
 };
 // « Avec qui ? » : Undercover seul = choisir 3 a 9 robots (le bouton lance la partie) ; pas de mise ni de defi a deux.
+// Undercover sur un seul telephone : charge a la demande, marche sans connexion.
+let _uc1P = null;
+function _uc1Load() {
+  return _uc1P ||= new Promise(res => {
+    const sc = document.createElement('script'); sc.src = 'undercover-local.js?v=1';
+    sc.onload = () => res(window.LiberoUC1); sc.onerror = () => { _uc1P = null; res(null); };
+    document.head.appendChild(sc);
+  });
+}
+document.getElementById('btn-uc1')?.addEventListener('click', () => _uc1Load().then(m => { if (m) m.open(); else showCursorSnakeToast(currentLang === 'en' ? 'Loading failed. Check your connection.' : 'Chargement impossible. Vérifie ta connexion.'); }));
 window._ucWhoSync = function () {
   const on = selectedGameType === 'undercover', card = document.getElementById('home-who'); if (!card) return;
   card.classList.toggle('is-uc', on);
@@ -3854,7 +3870,7 @@ window._unoWhoSync = function () {
   const card = document.getElementById('home-who'); if (!card) return;
   card.classList.toggle('is-uno', on);
   const stepBot = document.getElementById('step-bot');
-  const btns = [...card.querySelectorAll('.bot-btn')];
+  const btns = [...card.querySelectorAll('.bot-btn:not(#bot-extreme)')];
   if (stepBot) stepBot.textContent = on ? d.unoBotsStep : (d.who?.stepBot || stepBot.textContent);
   btns.forEach((b, i) => {
     if (on) { if (b.dataset.orig === undefined) b.dataset.orig = b.textContent; b.dataset.unobots = [1, 3, 5][i]; b.textContent = d.unoBots([1, 3, 5][i]); }
@@ -3970,6 +3986,13 @@ function setPlayerBadges(gameType, yourPlayer) {
   $('label-y').textContent = names.Y;
   $('badge-r').classList.toggle('you', yourPlayer === 'R');
   $('badge-y').classList.toggle('you', yourPlayer === 'Y');
+  // Comme autour d'une table : l'adversaire au-dessus du plateau, moi en dessous. Au Ludo, le plateau montre deja les joueurs.
+  const moi = yourPlayer === 'Y' ? 'y' : 'r', ludo = gameType === 'ludo';
+  $('gp-top').appendChild($('badge-' + (moi === 'r' ? 'y' : 'r'))); $('gp-me').appendChild($('badge-' + moi));
+  const tete = $('btn-help-game').parentNode, pied = $('game-me');
+  if (ludo) { tete.insertBefore($('turn-indicator'), $('btn-help-game')); tete.appendChild($('btn-game-menu')); }
+  else pied.append($('turn-indicator'), $('btn-game-menu'));
+  window._jp?.partie(gameType);
 }
 
 function updateTurnUI(currentPlayer, gameType) {
@@ -4149,6 +4172,7 @@ function showGameOver(status, winner) {
   const gs = $('game-status');
   gs.classList.remove(...VICTORY_BANNER_CLASSES);
   window._chEndReason?.(status);
+  window._jp?.fini(status);
   gs.querySelector('.vb-show')?.remove();
 
   if (status === 'won') {
@@ -4225,7 +4249,7 @@ function updateGameBoard(gameType, state) {
   switch (gameType) {
     case 'connect4':  updateConnect4(state.board);                          break;
     case 'tictactoe': updateTTT(state.board, state.winLine);                break;
-    case 'chess':     updateChess(state.fen, state.isCheck, state.currentPlayer); break;
+    case 'chess':     updateChess(state.fen, state.isCheck, state.currentPlayer); window._jp?.position(state); break;
     case 'checkers':  updateCheckers(state);                                break;
     case 'ludo':      updateLudo(state);                                    break;
   }
@@ -4426,7 +4450,7 @@ function isPawnPromotion(from, to, fenBoard) {
 
 function buildChess(container, state, yourPlayer) {
   currentFen = state.fen;
-  lastMove   = null;
+  lastMove   = state.lastMove || null;
   const flipped = yourPlayer === 'Y';
 
   // Rangée de labels de fichiers (a-h)
@@ -4496,6 +4520,7 @@ function buildChess(container, state, yourPlayer) {
 
   container.appendChild(wrapper);
   updateChess(state.fen, state.isCheck, state.currentPlayer);
+  window._jp?.position(state);
   _applyChessTheme(equippedChess);
 }
 
@@ -4508,7 +4533,7 @@ function updateChess(fen, isCheck, currentPlayer) {
     const piece  = fenBoard[square];
 
     // Réinitialiser
-    sq.classList.remove('selected', 'can-move', 'has-piece', 'in-check', 'last-move');
+    sq.classList.remove('selected', 'can-move', 'has-piece', 'in-check', 'last-move', 'castle', 'castle-rook', 'pin-line');
 
     // Pièce
     sq.innerHTML = '';
@@ -4603,11 +4628,11 @@ function onChessClick(square) {
   clearChessSelection();
   const fenBoard = parseFenBoard(currentFen);
   const piece = fenBoard[square];
-  if (!piece) return;
+  if (!piece) { window._jp?.rien(); return; }
 
   // Vérifier que c'est bien notre pièce
   const isWhitePiece = piece === piece.toUpperCase();
-  if ((myPlayer === 'R') !== isWhitePiece) return;
+  if ((myPlayer === 'R') !== isWhitePiece) { window._jp?.rien(); return; }
 
   selectedSquare = square;
   document.querySelector(`.chess-sq[data-sq="${square}"]`)?.classList.add('selected');
@@ -5106,20 +5131,21 @@ function ludoRefreshTexts() { luChrome(LU.shown || ludoState, null); if (LU.show
 
 // ── Promotion du pion ─────────────────────────────────────────────────────────
 function showPromoModal(player) {
+  const en = currentLang === 'en';
   const choices = [
-    { piece: 'q', icon: player === 'R' ? '♕' : '♛', label: 'Dame' },
-    { piece: 'r', icon: player === 'R' ? '♖' : '♜', label: 'Tour' },
-    { piece: 'b', icon: player === 'R' ? '♗' : '♝', label: 'Fou' },
-    { piece: 'n', icon: player === 'R' ? '♘' : '♞', label: 'Cavalier' },
+    { piece: 'q', icon: player === 'R' ? '♕' : '♛', label: en ? 'Queen' : 'Dame', info: en ? 'The strongest. Almost always the right choice.' : 'La plus forte. Le bon choix presque toujours.' },
+    { piece: 'r', icon: player === 'R' ? '♖' : '♜', label: en ? 'Rook' : 'Tour', info: en ? 'Rows and columns.' : 'Lignes et colonnes.' },
+    { piece: 'b', icon: player === 'R' ? '♗' : '♝', label: en ? 'Bishop' : 'Fou', info: en ? 'Diagonals.' : 'Diagonales.' },
+    { piece: 'n', icon: player === 'R' ? '♘' : '♞', label: en ? 'Knight' : 'Cavalier', info: en ? 'Jumps in an L over the others.' : 'Saute en L par-dessus les autres.' },
   ];
 
   const container = $('promo-choices');
   container.innerHTML = '';
-  choices.forEach(({ piece, icon, label }) => {
+  choices.forEach(({ piece, icon, label, info }) => {
     const btn = document.createElement('button');
     btn.className = 'promo-btn';
     const cls = player === 'R' ? 'cp-w' : 'cp-b';
-    btn.innerHTML = `<span class="${cls}"><img src="assets/pieces/celtic/${player === 'R' ? 'w' : 'b'}${piece.toUpperCase()}.svg" alt="${icon}" style="width:46px;height:46px;display:block" onerror="this.replaceWith(document.createTextNode(this.alt))"></span><span>${label}</span>`;
+    btn.innerHTML = `<span class="${cls}"><img src="assets/pieces/celtic/${player === 'R' ? 'w' : 'b'}${piece.toUpperCase()}.svg" alt="${icon}" style="width:46px;height:46px;display:block" onerror="this.replaceWith(document.createTextNode(this.alt))"></span><span>${label}<small>${info}</small></span>`;
     btn.addEventListener('click', () => {
       $('overlay-promotion').classList.add('hidden');
       if (pendingPromoMove) {
@@ -6199,9 +6225,6 @@ $('btn-home').addEventListener('click', goToHome);
 $('btn-help').addEventListener('click', () => {
   $('overlay-help').classList.remove('hidden');
 });
-document.getElementById('btn-help-game').addEventListener('click', () => {
-  $('overlay-help').classList.remove('hidden');
-});
 // Carte Aide du hub Profil : les boutons flottants sont masques sur cet ecran.
 (() => { const b = $('go-help'); if (b) b.addEventListener('click', () => {
   $('overlay-help').classList.remove('hidden');
@@ -6922,14 +6945,17 @@ function renderLudoLobby(lb) {
   const cards = seats.map(sx => {
     const pf = window.LiberoPortrait ? (sx.portrait ? _ptSvg(sx.portrait) : _ptBlank()) : '';
     const tags = [sx.role === myPlayer ? d.ludoYou : '', sx.host ? d.ludoHost : '', sx.connected ? '' : d.ludoAway].filter(Boolean).join(' · ');
-    return `<li class="ldo-sc${sx.connected ? '' : ' away'}" style="--c:${LUDO_COL[sx.role]}"><span class="ldo-dot"></span><span class="ldo-pf">${pf}</span><b>${_escHtml(sx.name || '?')}</b><small>${tags}</small></li>`;
+    return `<li class="ldo-sc${sx.connected ? '' : ' away'}" style="--c:${LUDO_COL[sx.role]}"><span class="ldo-dot"></span><span class="ldo-pf">${sx.bot ? LUDO_ROBOT_SVG : pf}</span><b>${_escHtml(sx.name || '?')}</b>${sx.bot && iAmHost ? `<button type="button" class="ldo-bt" data-ldo-rm="${sx.role}" aria-label="${d.ludoRmBot} ${_escHtml(sx.name)}">${d.ludoRmBot}</button>` : `<small>${tags}</small>`}</li>`;
   });
-  for (let i = seats.length; i < 4; i++) cards.push(`<li class="ldo-sc free" style="--c:${LUDO_COL[nextFree[i - seats.length]] || '#888'}"><span class="ldo-dot"></span><b>${d.ludoFree}</b></li>`);
+  const robots = iAmHost && !(ludoLobby.stake > 0), aRobot = seats.some(x => x.bot);
+  for (let i = seats.length; i < 4; i++) cards.push(`<li class="ldo-sc free${robots ? ' add' : ''}" style="--c:${LUDO_COL[nextFree[i - seats.length]] || '#888'}"><span class="ldo-dot"></span><b>${d.ludoFree}</b>${robots ? `<button type="button" class="ldo-bt" data-ldo-add>${d.ludoAddBot}</button>` : ''}</li>`);
   ul.innerHTML = cards.join('');
   // Les regles de la partie : l'hote les regle, les autres les voient.
   const rb = $('ldo-rules'), o = ludoLobby.opts || {};
   rb.classList.remove('hidden');
-  rb.innerHTML = `<div class="ldo-step">2) <b>${d.ludoStep2}</b></div>` + LUDO_OPT_KEYS.map(k => {
+  const niv = ludoLobby.botDiff || 'medium';
+  const rob = `<div class="ldo-bots">${aRobot ? `<div class="ldo-step"><b>${d.ludoBotLevel}</b></div><div class="ldo-lv">${['easy', 'medium', 'hard'].map(k => `<button type="button" data-ldo-lv="${k}" aria-pressed="${k === niv}"${iAmHost ? '' : ' disabled'}>${d.diffLabels[k]}</button>`).join('')}</div>` : ''}${iAmHost ? `<p>${ludoLobby.stake > 0 ? d.ludoBotStake : aRobot ? d.ludoBotNote : d.ludoBotOpt}</p>` : ''}</div>`;
+  rb.innerHTML = rob + `<div class="ldo-step">2) <b>${d.ludoStep2}</b></div>` + LUDO_OPT_KEYS.map(k => {
     const on = o[k] !== false, lab = d.ludoRules[k];
     return `<div class="ldo-rl"><span>${lab[0]}<small>${lab[1]}</small></span><button type="button" class="ldo-tg${on ? ' on' : ''}" data-opt="${k}" role="switch" aria-checked="${on}" aria-label="${lab[0]}"${iAmHost ? '' : ' disabled'}></button></div>`;
   }).join('') + (iAmHost ? '' : `<p class="ldo-note">${d.ludoRulesHost}</p>`);
@@ -6939,6 +6965,12 @@ function renderLudoLobby(lb) {
   btn.textContent = d.ludoStartBtn + ` (${here}/4)`;
   btn.disabled = here < 2;
 }
+document.addEventListener('click', e => {
+  const r = e.target.closest?.('[data-ldo-add], [data-ldo-rm], [data-ldo-lv]'); if (!r || r.disabled) return;
+  if (r.dataset.ldoLv) socket.emit('ludo-bot-level', { level: r.dataset.ldoLv });
+  else if (r.dataset.ldoRm) socket.emit('ludo-remove-bot', { role: r.dataset.ldoRm });
+  else socket.emit('ludo-add-bot');
+});
 document.addEventListener('click', e => {
   const b = e.target.closest?.('#ldo-rules [data-opt]'); if (!b || b.disabled || !ludoLobby) return;
   const k = b.dataset.opt, cur = (ludoLobby.opts || {})[k] !== false;
@@ -7085,7 +7117,7 @@ function _gameSfx(type, prevBox, st) {
 }
 socket.on('game-update', ({ gameType, state, status, winner, resync }) => {
   window._lastGameState = state;
-  if (gameType === 'chess') lastMove = null; // sera mis à jour via onChessClick
+  if (gameType === 'chess') { lastMove = state.lastMove || null; selectedSquare = null; availableMoves = []; castleMap = {}; } // le dernier coup vient du serveur : le mien comme celui de l'adversaire
   // Un etat recu prouve que la partie est vivante : si on avait coupe le jeu
   // (« adversaire se reconnecte ») sans recevoir le « il est revenu », on le reprend.
   if (status === 'playing' && currentGame === gameType && !gameActive) { gameActive = true; hideOverlay(); }
@@ -7116,10 +7148,12 @@ socket.on('legal-moves', ({ square, moves }) => {
     const el = document.querySelector(`.chess-sq[data-sq="${mv}"]`);
     if (el) {
       el.classList.add('can-move');
-      if (el.textContent) el.classList.add('has-piece');
+      // Piece a prendre ; un pion qui change de colonne vers une case vide prend « en passant ».
+      if (el.firstChild || (/^p$/i.test(parseFenBoard(currentFen)[square] || '') && mv[0] !== square[0])) el.classList.add('has-piece');
     }
   });
   markCastling(square, moves);
+  window._jp?.piece(square, moves);
 });
 
 socket.on('opponent-reconnecting', () => {
@@ -7519,6 +7553,7 @@ socket.on('boost-hint-result', ({ eliminateChoice } = {}) => {
 });
 
 socket.on('error', ({ message, stake } = {}) => {
+  if (message === 'ludo_bot_stake')          { showCursorSnakeToast(t().ludoBotStake); return; }
   if (message === 'ludo_need_two')           { showCursorSnakeToast(t().ludoNeedTwo); return; }
   if (message === 'stake_insufficient')      { showError(t().stakeInsufficient); return; }
   if (message === 'stake_insufficient_join') { showError(t().stakeInsufficientJoin(stake || 0)); return; }
@@ -11764,8 +11799,9 @@ socket.on('comment-star', ({ pseudo, message, likes }) => {
       bx = clamp(lx + lw + 8, 8, W - bw - 8); by = clamp(ly - 20, 8, H - bh - 8);
       if (bx < lx + lw) { by = ly - bh - 6; }
     }
+    if (current.screen === 'waiting' && W < 1024) { ly = 8; lx = 8; bx = lx + lw + 8; by = 8; bubble.style.width = Math.min(bw, W - bx - 12) + 'px'; } // jamais sur le code ni le QR
     libe.style.left = lx + 'px'; libe.style.top = ly + 'px';
-    bubble.style.cssText = `width:${bw}px;left:${bx}px;top:${by}px`;
+    bubble.style.cssText = `width:${Math.min(bw, W - bx - 12)}px;left:${bx}px;top:${by}px`;
   }
   addEventListener('resize', () => place(), { passive: true });
   addEventListener('scroll', () => place(), { passive: true, capture: true });
@@ -11825,7 +11861,7 @@ socket.on('comment-star', ({ pseudo, message, likes }) => {
     // Cherche la prochaine étape non faite sur le même écran
     const next = STEPS.find(s => s.screen === screenName && !isDone(s.id));
     if (next) {
-      setTimeout(() => showStep(next), 200);
+      setTimeout(() => { if (document.getElementById('screen-' + screenName)?.classList.contains('active')) showStep(next); else hideBubble(); }, 200);
     } else {
       hideBubble();
     }
@@ -11854,7 +11890,8 @@ socket.on('comment-star', ({ pseudo, message, likes }) => {
     }
     // Montre la première étape non faite pour ce nouvel écran
     const step = STEPS.find(s => s.screen === screenName && !isDone(s.id));
-    if (step) setTimeout(() => showStep(step), 450);
+    // L'ecran a pu changer entre-temps (partie reprise apres un F5) : la bulle ne se montre que sur le sien.
+    if (step) setTimeout(() => { if (document.getElementById('screen-' + screenName)?.classList.contains('active')) showStep(step); }, 450);
   };
 
   // Appelé par l'onboarding : « je suis nouveau » -> le guide démarre sur
@@ -13125,6 +13162,7 @@ document.body.classList.add('nav-bottom-visible');
     }
     return;
   }
+  if (saved === 'uc1') { _uc1Load().then(m => { if (m) m.open(); else showScreen('home'); }); return; }
   if (saved === 'live') { _liveLoad().then(m => { if (m) m.restore(); else showScreen('landing'); }); return; }
   if (saved === 'mix-home') { _mixLoad().then(m => { if (m) m.restore(); else { showScreen('landing'); } }); return; }
   if (saved === 'flag-home' || saved === 'flag-game') { _flagsLoad().then(f => { if (f) f.restore(); else { showScreen('landing'); } }); return; }
@@ -15350,7 +15388,7 @@ try {
     const w = pw.value;
     if (!p) { status.textContent = d.accountNeedPseudo; status.className = 'recovery-warn recovery-err'; return; }
     if (mode === 'change' && (!pwOld || !pwOld.value)) { status.textContent = d.accountNeedOldPw; status.className = 'recovery-warn recovery-err'; return; }
-    if (!w || w.length < 4) { status.textContent = d.accountShortPw; status.className = 'recovery-warn recovery-err'; return; }
+    if (!w || (mode !== 'login' && w.length < 8)) { status.textContent = mode === 'login' ? d.onb.needPw : d.accountShortPw; status.className = 'recovery-warn recovery-err'; return; }
     if ((mode === 'create' || mode === 'change') && pw2 && w !== pw2.value) { status.textContent = d.accountPwMismatch; status.className = 'recovery-warn recovery-err'; pw2.focus(); return; }
     submit.disabled = true; status.textContent = '…'; status.className = 'recovery-warn';
     try {
@@ -16168,7 +16206,7 @@ socket.on('redeem-gift-result', ({ ok, cosmeticId, bundleId, granted, fromName, 
   // Page 3 : creer le compte (pseudo + mot de passe) puis entrer.
   document.getElementById('onb-protect')?.addEventListener('click', async () => {
     const pw = document.getElementById('onb-pw')?.value || '';
-    if (pw.length < 4) { err(t().onb.shortPw); return; }
+    if (pw.length < 8) { err(t().onb.shortPw); return; }
     const btn = document.getElementById('onb-protect'); btn.disabled = true;
     try {
       const res = await fetch(`${window.BACKEND_URL}/api/account/register`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pseudo: pseudoVal(), password: pw, playerId: getPlayerId() }) });
@@ -16184,7 +16222,7 @@ socket.on('redeem-gift-result', ({ ok, cosmeticId, bundleId, granted, fromName, 
   async function doLogin() {
     const p = (document.getElementById('onb-login-pseudo')?.value || '').trim(), w = document.getElementById('onb-login-pw')?.value || '';
     if (!p) { err(t().onb.needPseudo); return; }
-    if (w.length < 4) { err(t().onb.shortPw); return; }
+    if (!w) { err(t().onb.needPw); return; }
     const btn = document.getElementById('onb-login-btn'); btn.disabled = true;
     try {
       const res = await fetch(`${window.BACKEND_URL}/api/account/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pseudo: p, password: w }) });

@@ -53,7 +53,7 @@
 .un-seat { display: flex; align-items: center; gap: 10px; background: var(--card); border: 2px solid var(--border); border-radius: 12px; padding: 8px 10px; font-weight: 800; }
 .un-seat .av { width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--text); overflow: hidden; background: var(--card2); flex: none; display: grid; place-items: center; font-size: 12px; }
 .un-seat .av svg { width: 100%; height: 100%; }
-.un-seat .tg { font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-left: auto; }
+.un-seat .tg { font-size: 12px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-left: auto; }
 .un-seat.off { opacity: .55; }
 .un-lobby .un-acts { display: flex; gap: 8px; flex-wrap: wrap; } .un-lobby .un-acts .btn { flex: 1; min-width: 150px; }
 .un-lobby .un-hint { color: var(--muted); font-size: 14px; margin: 0; }
@@ -66,7 +66,7 @@
 .un-disc { position: relative; width: 76px; height: 112px; }
 .un-disc .uc { position: absolute; left: 0; top: 0; }
 .un-colorbar { position: absolute; inset: -6px; border-radius: 15px; pointer-events: none; box-shadow: 0 0 0 4px var(--curc, transparent), 0 0 22px 6px var(--curc, transparent); transition: box-shadow .3s; }
-.un-lbl { position: absolute; left: 0; right: 0; top: 100%; margin-top: 8px; text-align: center; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.un-lbl { position: absolute; left: 0; right: 0; top: 100%; margin-top: 8px; text-align: center; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 .un-pl { position: absolute; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 3px; z-index: 3; width: 96px; }
 .un-pl .pill { display: flex; align-items: center; gap: 5px; max-width: 100%; background: var(--card); border: 2px solid var(--text); border-radius: 22px; padding: 3px 9px 3px 3px; font-weight: 800; font-size: 12px; white-space: nowrap; }
 .un-pl .av { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--text); overflow: hidden; background: var(--card2); flex: none; }

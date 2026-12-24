@@ -10,7 +10,7 @@
 .cl{border:2px solid var(--line);background:var(--card);color:var(--text);border-radius:8px;padding:5px 12px;font:400 .8rem var(--fd);cursor:pointer;box-shadow:0 2px 0 var(--hard)}
 .tt{font:400 1rem var(--fd);flex:1;text-align:center}
 .bal{display:flex;align-items:center;gap:6px;font:400 .95rem var(--fd);border:2px solid var(--line);border-radius:999px;padding:2px 11px 2px 4px;background:var(--card2)}
-.coin{width:20px;height:20px;border-radius:50%;background:var(--mark);border:2px solid var(--line);display:grid;place-items:center;font:400 .6rem var(--fd);color:#22252b}
+.coin{width:20px;height:20px;border-radius:50%;background:var(--mark);border:2px solid var(--line);display:grid;place-items:center;font:400 .75rem var(--fd);color:#22252b}
 .bal b{font-weight:400;font-variant-numeric:tabular-nums}
 .bal.bump{animation:bump .6s}
 @keyframes bump{30%{transform:scale(1.22) rotate(-4deg)}60%{transform:scale(.96) rotate(2deg)}}
@@ -27,12 +27,12 @@
 .grid{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;perspective:700px}
 .tile{position:relative;aspect-ratio:1;border:2px solid var(--line);border-radius:6px;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 4px;text-align:center;overflow:hidden;transition:background .3s}
 .tile svg{width:24px;height:24px;stroke:var(--ink);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;transition:opacity .3s}
-.tile span.t{font:700 .6rem/1.16 var(--fb);transition:opacity .3s}
+.tile span.t{font:700 .75rem/1.16 var(--fb);transition:opacity .3s}
 .tile .pr{font:700 1rem/1 var(--fh);color:var(--muted)}
 .tile.done{background:var(--card2)}
 .tile.done svg,.tile.done span.t{opacity:.55}
 .stamp{position:absolute;right:1px;top:1px;pointer-events:none;opacity:0}
-.stamp b{font:400 .62rem var(--fd);color:var(--ink);border:2.5px solid var(--ink);border-radius:50%;width:40px;height:40px;display:grid;place-items:center;letter-spacing:.04em;transform:rotate(-14deg);background:var(--card);box-shadow:inset 0 0 0 2px var(--card),inset 0 0 0 3.5px var(--ink)}
+.stamp b{font:400 .75rem var(--fd);color:var(--ink);border:2.5px solid var(--ink);border-radius:50%;width:40px;height:40px;display:grid;place-items:center;letter-spacing:.04em;transform:rotate(-14deg);background:var(--card);box-shadow:inset 0 0 0 2px var(--card),inset 0 0 0 3.5px var(--ink)}
 .tile.done .stamp{animation:inkin .35s ease-out forwards}
 .tile.inst .stamp{animation:none;opacity:.92}
 @keyframes inkin{0%{opacity:0;transform:scale(1.7)}100%{opacity:.92;transform:scale(1)}}
@@ -55,7 +55,7 @@
 .pays{display:grid;gap:6px}
 .pay{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;border:2px dashed var(--soft);border-radius:8px;font-size:.8rem;transition:background .3s}
 .pay b{font:700 1.15rem var(--fh);color:var(--muted)}
-.pay .tag{margin-left:auto;margin-right:8px;font:400 .6rem var(--fd);color:var(--ok);border:2px solid var(--ok);border-radius:4px;padding:1px 7px;transform:rotate(-6deg);display:none}
+.pay .tag{margin-left:auto;margin-right:8px;font:400 .75rem var(--fd);color:var(--ok);border:2px solid var(--ok);border-radius:4px;padding:1px 7px;transform:rotate(-6deg);display:none}
 .pay.got{border-style:solid;border-color:var(--line);background:var(--card2)}
 .pay.got b{color:var(--ink)}
 .pay.got .tag{display:inline-block}

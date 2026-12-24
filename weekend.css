@@ -14,7 +14,7 @@ html:not(.light) #wk-box { --wk-ok: #8fe3a8; }
 .wk-card p { margin: 0; color: var(--muted); }
 .wk-card.off .wk-note:first-of-type { color: var(--text); font-weight: 700; }
 .wk-h { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.wk-fam { font-size: .68rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; border: 2px solid currentColor; }
+.wk-fam { font-size: .75rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; border: 2px solid currentColor; }
 .wk-fam.c3 { color: var(--accent); } .wk-fam.c1 { color: var(--wk-ok); }
 .wk-day { font: 700 1.15rem var(--font-hand); color: var(--muted); margin-left: auto; }
 .wk-reward { font-weight: 700; border-bottom: 3px solid var(--accent); width: fit-content; max-width: 100%; padding-bottom: 1px; }
@@ -51,7 +51,7 @@ html:not(.light) #wk-box { --wk-ok: #8fe3a8; }
 .wk-slots { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 .wk-slot { aspect-ratio: 3 / 4; border: 2px dashed var(--line); border-radius: 10px; display: grid; place-items: center; position: relative; padding: 2px; min-width: 0; }
 .wk-slot .n { font-family: var(--font-display); font-size: 1.15rem; color: var(--muted); opacity: .6; }
-.wk-slot .g { display: none; font-size: .6rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wk-slot .g { display: none; font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wk-slot svg { display: none; position: absolute; inset: 0; margin: auto; width: 78%; height: auto; overflow: visible; }
 .wk-slot .ring, .wk-slot .chk { fill: none; stroke: var(--wk-ok); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
 .wk-slot .ring { stroke-dasharray: 152; stroke-dashoffset: 152; }

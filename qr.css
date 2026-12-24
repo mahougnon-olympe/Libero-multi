@@ -4,7 +4,7 @@
 .qr-card::before{content:"";position:absolute;top:-10px;left:50%;width:70px;height:20px;margin-left:-35px;background:rgba(255,242,122,.85);border:1px solid rgba(0,0,0,.15);transform:rotate(2deg)}
 .qr-card canvas{width:min(46vw,168px);height:min(46vw,168px);display:block;image-rendering:pixelated}
 .qr-card .qr-cap{font:700 1.15rem var(--font-hand,'Caveat',cursive)}
-.qr-card small{color:#5e6470;font-size:.72rem}
+.qr-card small{color:#5e6470;font-size:.75rem}
 .qr-card .qr-exp{position:absolute;right:8px;top:8px;width:26px;height:26px;border:2px solid #22252b;border-radius:6px;background:#fff;display:grid;place-items:center}
 .qr-card .qr-exp svg{width:14px;height:14px;stroke:#22252b;fill:none;stroke-width:2.4}
 .qr-scan-btn{display:inline-flex;gap:8px;align-items:center;justify-content:center;width:100%;margin-top:10px}

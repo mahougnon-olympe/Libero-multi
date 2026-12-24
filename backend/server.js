@@ -6365,7 +6365,11 @@ BOUTON : si ta réponse parle d'un écran du site, termine par une seule balise 
 FAITS SUR LE SITE (vérifiés ; pour une question sur le site, réponds UNIQUEMENT avec ces faits) :
 - Jeux multijoueur en temps réel : Puissance 4, Tic Tac Toe, Échecs, Dames (à 2), Ludo (salon de 2 à 4). Contre un ami (code à 4 lettres, lien ou « Défier un ami ») ou contre le robot (facile, moyen, difficile ; toutes comptent au classement ; pas de mise contre le robot). Pour lancer : choisir le jeu, puis « Avec qui ? » (seul contre le robot, avec un ami, ou « J'ai un code »). On peut miser 25, 50 ou 100 Libs : le vainqueur rafle tout.
 - Dames : deux règles au choix à la création. Internationales (par défaut) : damier 10×10, 20 pions, les pions prennent aussi en arrière, la dame vole sur toute la diagonale, il faut prendre le plus grand nombre de pièces, promotion seulement si le pion finit son coup sur la dernière rangée. Anglaises : 8×8, 12 pions, prise vers l'avant seulement, dame d'une case, prise obligatoire au choix.
-- Robot difficile : au Tic Tac Toe il ne perd jamais et apprend les habitudes des joueurs ; aux échecs il réfléchit moins d'une seconde par coup.
+- Robot difficile : au Tic Tac Toe il ne perd jamais et apprend les habitudes des joueurs. Niveau Extrême (échecs, dames, Puissance 4) : presque imbattable, il réfléchit jusqu'à 6 secondes.
+- Comment jouer : chaque jeu a sa fiche de règles. Bouton « Comment jouer ? » après avoir choisi un jeu, bouton « ? » pendant la partie, ou page Aide. Aux échecs, une note sous le plateau explique chaque coup (roque, en passant, promotion, pièce clouée, échec).
+- Ludo entre amis : le créateur du salon peut ajouter ou retirer des robots sur les places libres (sauf avec une mise).
+- Undercover sur un seul téléphone : Jeux multijoueur, choisir Undercover, puis « Sur un seul téléphone ». De 3 à 12 joueurs, sans connexion, sans Libs.
+- Mot de passe : 8 caractères minimum pour un nouveau compte ou un changement ; les anciens restent valables.
 - Culture générale : quiz de 15 thèmes (dont Bénin), en solo ou en salon jusqu'à 100 joueurs, 10 à 40 questions, difficulté mixte à extrême.
 - Le Mot : un mot mystère de 5 lettres à trouver en 6 essais, un nouveau chaque jour.
 - Arcade (tuile de l'accueil) : Libero Run, un jeu de course, et Snake (le serpent mange des pommes, ou la nourriture du skin équipé ; il ne rapporte PAS de Libs, mais compte pour les défis et le tournoi), jouables tous les jours. Évents : le calendrier des week-ends (Double XP, quiz en direct, Le Mot Marathon, coupes, défis…), on touche un évent pour ses règles ; tournoi le samedi (heure du Bénin) : victoire +10 pts, bonne réponse au quiz +2, Lib mangé au Snake +1 ; le meilleur gagne 2000 Libs et le titre « Champion de la semaine ».
@@ -8255,7 +8259,7 @@ app.post('/api/account/register', _wrap(async (req, res) => {
   const clean = sanitizeName(pseudo, '');
   const pid = safePlayerId(playerId);
   if (!clean || clean === 'Anonyme') return res.status(400).json({ error: 'Pseudo invalide.' });
-  if (typeof password !== 'string' || password.length < 4) return res.status(400).json({ error: 'Mot de passe trop court (4 min).' });
+  if (typeof password !== 'string' || password.length < 8) return res.status(400).json({ error: 'Mot de passe trop court (8 min).' });
   if (!pid) return res.status(400).json({ error: 'Joueur requis.' });
   const key = clean.toLowerCase(), ip = sec.clientIp(req);
   if (accounts.has(key) || _registering.has(key)) return res.status(409).json({ error: 'Ce pseudo a deja un compte.' });
@@ -8288,7 +8292,7 @@ app.post('/api/account/change-password', _wrap(async (req, res) => {
   const acc = accounts.get(key);
   if (!acc) { pwFailsIp.hit(sec.clientIp(req)); return res.status(404).json({ error: 'Compte introuvable.' }); }
   if (!(await sec.checkPw(oldPassword || '', acc))) { _pwFailed(req, key); return res.status(401).json({ error: 'Mot de passe actuel incorrect.' }); }
-  if (typeof newPassword !== 'string' || newPassword.length < 4) return res.status(400).json({ error: 'Nouveau mot de passe trop court (4 min).' });
+  if (typeof newPassword !== 'string' || newPassword.length < 8) return res.status(400).json({ error: 'Nouveau mot de passe trop court (8 min).' });
   pwFailsAcc.clear(key);
   await _setPassword(key, acc, newPassword);
   sec.secLog('mdp_change', 'info', { compte: key });
@@ -8326,7 +8330,7 @@ app.post('/admin/account-reset', _wrap(async (req, res) => {
   const key = sanitizeName(pseudo, '').toLowerCase();
   const acc = accounts.get(key);
   if (!acc) return res.status(404).json({ error: 'Compte introuvable.' });
-  if (typeof newPassword !== 'string' || newPassword.length < 4) return res.status(400).json({ error: 'Mot de passe trop court (4 min).' });
+  if (typeof newPassword !== 'string' || newPassword.length < 8) return res.status(400).json({ error: 'Mot de passe trop court (8 min).' });
   await _setPassword(key, acc, newPassword);
   pwFailsAcc.clear(key);
   adminAudit('account-reset', { pseudo: acc.pseudo });

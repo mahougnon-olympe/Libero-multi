@@ -34,7 +34,7 @@ svg.i.fill{fill:currentColor}
 
 .chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 12px;border:1.5px solid var(--line);border-radius:7px;background:var(--card);color:var(--text);font:700 .85rem var(--font-body);cursor:pointer;box-shadow:0 2px 0 var(--hard)}
 .chip[aria-pressed=true]{background:var(--mark);color:var(--chip-on)}
-.tagc{display:inline-flex;align-items:center;gap:4px;font:700 .68rem var(--font-body);letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:4px;border:1.5px solid currentColor}
+.tagc{display:inline-flex;align-items:center;gap:4px;font:700 .75rem var(--font-body);letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:4px;border:1.5px solid currentColor}
 .tagc.live{color:var(--margin)}
 .tagc.maj{color:var(--accent)}
 .sec-t{display:flex;align-items:baseline;gap:10px;margin:24px 0 10px;font:400 1.15rem var(--font-display);flex-wrap:wrap}
@@ -61,7 +61,7 @@ svg.i.fill{fill:currentColor}
 .agent small{display:block;margin-top:5px;color:#aab8b0}
 .astats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px;text-align:center}
 .astats b{display:block;font:400 1.3rem var(--font-display)}
-.astats span{font-size:.7rem;color:#aab8b0;line-height:1.15;display:block}
+.astats span{font-size:.75rem;color:#aab8b0;line-height:1.15;display:block}
 
 .resume{display:flex;align-items:center;gap:12px;padding:12px 14px;margin:16px 0 0;border:1.5px dashed var(--line);border-radius:8px;background:var(--card);flex-wrap:wrap}
 .resume b{font:400 1rem var(--font-display)}

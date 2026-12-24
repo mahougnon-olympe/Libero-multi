@@ -58,7 +58,7 @@
   // ── Ecrans ──────────────────────────────────────────────────────────────────
   let home = null, game = null, S = null, raf = 0, tick = 0, S_rows = [];
   const ordEn = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th'));
-  function loadCss() { if (document.getElementById('flags-css')) return; const l = document.createElement('link'); l.id = 'flags-css'; l.rel = 'stylesheet'; l.href = 'flags.css?v=5'; document.head.appendChild(l); }
+  function loadCss() { if (document.getElementById('flags-css')) return; const l = document.createElement('link'); l.id = 'flags-css'; l.rel = 'stylesheet'; l.href = 'flags.css?v=6'; document.head.appendChild(l); }
   function ensure() {
     loadCss();
     if (home) return;

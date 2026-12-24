@@ -72,7 +72,7 @@
   }
   function loadCss() {
     if (document.getElementById('uno-css')) return;
-    const l = document.createElement('link'); l.id = 'uno-css'; l.rel = 'stylesheet'; l.href = 'uno.css?v=5'; document.head.appendChild(l);
+    const l = document.createElement('link'); l.id = 'uno-css'; l.rel = 'stylesheet'; l.href = 'uno.css?v=6'; document.head.appendChild(l);
   }
 
   // ── Etat ────────────────────────────────────────────────────────────────────
@@ -97,7 +97,7 @@
     if (root) return root;
     root = el(`<div id="screen-uno" class="screen uno-cards" data-view="lobby">
       <div class="un-lobby">
-        <h2 id="un-l-title"></h2>
+        <h2 id="un-l-title"></h2><button type="button" class="jp-how" data-rules="uno">?</button>
         <div class="un-code" id="un-code"></div>
         <div class="un-share"><button class="btn btn-secondary" id="un-copy"></button><button class="btn btn-secondary" id="un-share"></button></div>
         <ul class="un-seats" id="un-seats"></ul>
@@ -108,7 +108,7 @@
         <div class="un-acts"><button class="btn btn-primary" id="un-start"></button><button class="btn tear-btn" id="un-leave"></button></div>
       </div>
       <div class="un-table">
-        <div class="un-top"><button class="un-menu" id="un-menu"></button><span class="un-codeb" id="un-codeb"></span></div>
+        <div class="un-top"><button class="un-menu" id="un-menu"></button><span class="un-codeb" id="un-codeb"></span><button type="button" class="gp-ic" data-rules="uno" aria-label="?">?</button></div>
         <div class="un-ring"></div><div class="un-dir" id="un-dir"></div>
         <div id="un-pls"></div>
         <div class="un-center"><div class="un-deck" id="un-deck"><div id="un-deck-c"></div><span class="un-lbl" id="un-deck-l"></span></div>

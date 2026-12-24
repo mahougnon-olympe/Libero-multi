@@ -90,7 +90,7 @@
 #stk-ov .coll .c{text-align:center;position:relative}
 #stk-ov .coll .sl{border-style:solid;border-color:transparent}
 #stk-ov .coll small{display:block;font:600 1rem var(--font-hand);color:var(--ink)}
-#stk-ov .coll .tg{position:absolute;left:0;top:-4px;font:700 .62rem var(--font-body);letter-spacing:.08em;text-transform:uppercase;border:1.5px solid currentColor;border-radius:8px;padding:0 5px;background:var(--card);z-index:2}
+#stk-ov .coll .tg{position:absolute;left:0;top:-4px;font:700 .75rem var(--font-body);letter-spacing:.08em;text-transform:uppercase;border:1.5px solid currentColor;border-radius:8px;padding:0 5px;background:var(--card);z-index:2}
 #stk-ov .tg.r2{color:#3d64b8}
 #stk-ov .tg.r3{color:#b57800}
 #stk-ov .tg.r1{color:var(--ink-soft)}/* ══ ALBUM D'AUTOCOLLANTS (event 12-13 dec.) ══ */

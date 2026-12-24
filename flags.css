@@ -48,7 +48,7 @@ body.screen-flag-game-active .btn-help-float, body.screen-flag-game-active .btn-
 .fh-head { text-align: center; } .fh-head h1 { margin: 0; } .fh-head .subtitle { margin: 2px 0 0; }
 .fh-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
 .fh-stats div { border: 2px solid var(--border); border-radius: 12px; background: var(--card); padding: 6px 4px; }
-.fh-stats b { display: block; font: 400 21px 'Archivo Black', system-ui, sans-serif; } .fh-stats small { font-size: 11px; color: var(--muted); font-weight: 700; }
+.fh-stats b { display: block; font: 400 21px 'Archivo Black', system-ui, sans-serif; } .fh-stats small { font-size: 12px; color: var(--muted); font-weight: 700; }
 .fh-name input { width: 100%; }
 .fh-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .fh-mode { display: grid; gap: 4px; text-align: left; padding: 10px; border: 2px solid var(--text); border-radius: 14px; background: var(--card); color: var(--text); cursor: pointer; font: inherit; box-shadow: 0 3px 0 var(--text); }

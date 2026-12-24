@@ -1,0 +1,156 @@
+/* Fiches de regles, echecs expliques, en-tete et menu de partie, Undercover sur un telephone (regles.js, undercover-local.js).
+   Jetons de couleur de cahier.css : cahier le jour, ardoise la nuit. */
+
+/* ── Boutons carres (?, ..., fermer) ─────────────────────────────────────── */
+.gp-ic { width: 46px; height: 46px; flex: none; display: grid; place-items: center; padding: 0; border: 2px solid var(--ink); border-radius: 10px; background: var(--card); color: var(--text); font: 400 1.15rem/1 var(--font-display); cursor: pointer; box-shadow: 0 2px 0 var(--hard); }
+.gp-ic:active { transform: translateY(2px); box-shadow: none; }
+
+/* ── En-tete de partie : l'adversaire au-dessus du plateau, toi en dessous ── */
+:root:root .game-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; max-width: 420px; padding: 0; box-sizing: border-box; }
+.gp-slot { flex: 1 1 auto; min-width: 0; }
+.gp-slot:empty { display: none; }
+:root:root .gp-slot .player-badge { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 46px; box-sizing: border-box; padding: 4px 10px; border: 2px solid var(--ink); border-radius: 10px; background: var(--card); font-size: 1.15rem; color: var(--text); text-decoration: none; }
+:root:root .gp-slot .player-badge.active { border-color: #1f9d61; box-shadow: 0 0 0 2px #1f9d61; background: var(--card); }
+.gp-slot .player-badge > [id^="label-"] { min-width: 0; padding-right: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:root:root .gp-slot .player-badge.you::after { content: none; }
+.gp-tk { margin-left: auto; display: flex; flex: none; align-items: center; }
+.gp-tk span { display: inline-flex; align-items: center; font: 700 .75rem var(--font-body); color: var(--muted); }
+.gp-tk img { width: 19px; height: 19px; margin-left: -3px; }
+.game-me .turn-text { flex: none; max-width: 42%; line-height: 1.05; }
+.game-screen.ludo-game .gp-slot { display: none; }
+.game-screen.ludo-game .game-header .turn-text { flex: 1; text-align: left; }
+.game-screen.ludo-game .game-me { display: none !important; }
+#btn-help-game { margin: 0; }
+.gm-menu { position: fixed; inset: 0; z-index: 8500; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; justify-content: center; }
+.gm-menu.hidden { display: none; }
+.gm-box { width: 100%; max-width: 440px; display: grid; gap: 10px; padding: 16px 16px calc(18px + env(safe-area-inset-bottom, 0px)); background: var(--card); border: 2px solid var(--ink); border-bottom: 0; border-radius: 16px 16px 0 0; box-sizing: border-box; }
+:root:root .gm-box button { width: 100%; min-height: 50px; font-size: 1rem; margin: 0; }
+@media (min-width: 700px) { .gm-menu { align-items: center; } .gm-box { border-bottom: 2px solid var(--ink); border-radius: 16px; padding-bottom: 16px; } }
+
+/* Ordinateur et telephone couche : le plateau a gauche, tout le reste empile a droite */
+@media (min-width: 1024px), (orientation: landscape) and (max-height: 500px) {
+  :root:root #screen-game.active:not(.ludo-game) { grid-template-rows: repeat(9, auto) 1fr; }
+  :root:root #screen-game.active:not(.ludo-game) > .game-header { grid-column: 2; grid-row: auto; max-width: none; justify-self: stretch; }
+  :root:root #screen-game.active:not(.ludo-game) > #board-area { grid-column: 1; grid-row: 1 / span 10; }
+}
+
+/* ── Premiere partie : une ligne, pas une fenetre ────────────────────────── */
+.jp-first { display: flex; align-items: center; gap: 8px; width: 100%; max-width: 420px; box-sizing: border-box; padding: 4px 4px 4px 12px; border: 2px dashed var(--ink); border-radius: 10px; font-weight: 700; font-size: .9rem; }
+.jp-first[hidden] { display: none; }
+.jp-first span { flex: 1; }
+.jp-first button { min-height: 44px; min-width: 44px; border: 0; background: none; color: var(--accent); font: inherit; font-weight: 800; cursor: pointer; }
+.jp-first button:first-of-type { text-decoration: underline; }
+
+/* ── Echecs ──────────────────────────────────────────────────────────────── */
+.chess-say { width: 100%; max-width: 420px; min-height: 92px; box-sizing: border-box; padding: 9px 13px; background: #fffbe0; color: #22252b; border: 2px solid var(--ink); border-radius: 10px; font-size: .95rem; line-height: 1.4; text-align: left; }
+html:not(.light) .chess-say { background: #3a3f2a; color: #eef1ea; }
+.chess-say[hidden] { display: none; }
+.chess-say b { display: block; font: 700 1.35rem/1.1 var(--font-hand); color: #c22d42; }
+html:not(.light) .chess-say b { color: #ffb0b0; }
+:root:root .chess-sq.last-move { box-shadow: inset 0 0 0 100px rgba(255,214,51,.5); }
+:root:root .chess-sq.can-move::after { background: rgba(16,92,50,.62); }
+:root:root .chess-sq.can-move.has-piece::after { background: transparent; border-color: rgba(200,30,50,.88); }
+:root:root .chess-sq.castle::after { background: transparent; }
+:root:root .chess-sq.pin-line { outline: 4px solid rgba(200,30,50,.85); outline-offset: -4px; }
+@media (max-width: 699px) and (orientation: portrait) { :root { --chess-cell: min(52px, calc((100vw - 60px) / 8)); } }
+#promo-choices { display: grid; gap: 8px; }
+:root:root #promo-choices .promo-btn { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px; width: 100%; min-height: 58px; padding: 4px 12px; text-align: left; }
+#promo-choices .promo-btn > span:last-child { font: 700 1rem/1.3 var(--font-body); color: var(--text); }
+#promo-choices .promo-btn small { display: block; font-weight: 500; font-size: .85rem; color: var(--muted); }
+
+/* ── Fiches de regles ────────────────────────────────────────────────────── */
+.jp-ov { z-index: 9500 !important; }
+.jp-sheet { width: 100%; max-width: 560px; max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; padding: 14px 16px 18px; background: var(--card); color: var(--text); border: 2px solid var(--ink); border-radius: 16px; text-align: left; display: grid; gap: 12px; align-content: start; grid-template-columns: minmax(0, 1fr); }
+.jp-head { display: flex; align-items: center; gap: 10px; position: sticky; top: -14px; z-index: 1; background: var(--card); padding: 6px 0; }
+.jp-head h2 { flex: 1; min-width: 0; margin: 0; font: 400 1.35rem/1.15 var(--font-display); color: var(--text); }
+.jp-games { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.jp-games button { display: grid; align-content: start; gap: 3px; min-width: 0; padding: 10px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); color: var(--text); text-align: left; font: inherit; cursor: pointer; box-shadow: 0 3px 0 var(--hard); }
+.jp-games svg { width: 100%; height: 70px; }
+.jp-games b { font-weight: 800; }
+.jp-games small { font-size: .82rem; color: var(--muted); line-height: 1.3; }
+.jp-hero { width: 100%; height: 130px; }
+.jp-goal, .jp-tip { margin: 0; line-height: 1.45; }
+.jp-goal b { font: 700 1.4rem/1 var(--font-hand); color: var(--margin); }
+.jp-tip { padding: 9px 12px; border-radius: 8px; background: var(--mark); }
+.jp-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; counter-reset: s; }
+.jp-steps li { counter-increment: s; position: relative; padding-left: 42px; min-height: 30px; line-height: 1.4; }
+.jp-steps li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 28px; height: 28px; display: grid; place-items: center; border: 2px solid var(--margin); border-radius: 50%; color: var(--margin); font: 700 1.25rem/1 var(--font-hand); }
+.jp-steps b { display: block; }
+.jp-how, #btn-how { min-height: 46px; padding: 8px 16px; border: 2px dashed var(--accent); border-radius: 10px; background: transparent; color: var(--accent); font: 800 .95rem var(--font-body); cursor: pointer; }
+#btn-how { width: 100%; max-width: 560px; margin: 4px auto 10px; display: block; }
+#btn-how.hidden { display: none; }
+#bot-extreme { display: none; }
+.has-extreme #bot-extreme { display: block; }
+.has-extreme .bot-row:has(#bot-extreme) { display: grid; grid-template-columns: 1fr 1fr; }
+#bot-extreme-note { display: none; margin: 8px 0 0; font-size: .86rem; color: var(--muted); line-height: 1.35; }
+.has-extreme #bot-extreme-note { display: block; }
+.qp-lvl { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+#btn-uc1 { display: none; width: 100%; min-height: 62px; margin: 0 0 12px; padding: 8px 14px; border: 2px solid var(--ink); border-radius: 12px; background: #ffe169; color: #22252b; text-align: left; font: inherit; cursor: pointer; box-shadow: 0 3px 0 var(--hard); }
+.is-uc #btn-uc1 { display: grid; gap: 2px; }
+#btn-uc1 b { font: 400 1.05rem/1.2 var(--font-display); }
+#btn-uc1 small { font-size: .86rem; }
+
+/* ── Salon Ludo : robots ─────────────────────────────────────────────────── */
+.ldo-sc .ldo-bt { width: 100%; min-height: 44px; border: 2px solid var(--c); border-radius: 8px; background: transparent; color: var(--text); font: 800 .9rem var(--font-body); cursor: pointer; }
+.ldo-sc.free.add { opacity: 1; }
+.ldo-lv { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.ldo-lv button { min-height: 46px; border: 2px solid var(--line); border-radius: 8px; background: var(--card); color: var(--text); font: 700 .9rem var(--font-body); cursor: pointer; }
+.ldo-lv button[aria-pressed="true"] { background: var(--mark); border-color: var(--ink); }
+.ldo-lv button:disabled { cursor: default; }
+.ldo-bots { margin-bottom: 14px; }
+.ldo-bots p { margin: 8px 0 0; font-size: .86rem; color: var(--muted); }
+
+/* ── Aide et Libe en fin d'ecran (telephone, tablette) ───────────────────── */
+#jp-dock { display: flex; justify-content: center; align-items: center; gap: 14px; width: 100%; grid-column: 1 / -1; order: 99; padding: 14px 0 6px; box-sizing: border-box; flex: none; }
+:root:root:root #jp-dock .btn-help-float, :root:root:root #jp-dock .btn-chatbot-float { position: static; inset: auto; width: 52px; height: 52px; margin: 0; }
+@media (max-width: 1023px) and (min-height: 501px) { body.nav-bottom-visible :is(#screen-shop, #screen-profile) #jp-dock { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); } }
+#screen-quiz-hub .jp-how { margin-top: 12px; }
+#jp-dock:not(:has(> button)) { display: none; }
+#jp-dock .libe-hint { display: none; }
+
+/* ── Lisibilite sur telephone ────────────────────────────────────────────── */
+@media (max-width: 1023px) {
+  :root:root:root :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), textarea, select) { font-size: 16px; }
+  :root:root:root :is(#input-name, #input-trivia-name) { font-size: 16px; }
+  :root:root #landing-legal-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; }
+  :root:root #btn-portrait-edit { min-width: 44px; min-height: 44px; }
+  :root:root .arcade-tab { min-width: 44px; min-height: 44px; }
+}
+
+/* ── Undercover sur un seul telephone ────────────────────────────────────── */
+.uc1 { color: var(--text); }
+.u1-top, .u1-in { width: 100%; max-width: 440px; margin-inline: auto; box-sizing: border-box; }
+.u1-top { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+:root:root .u1-top .btn-back { position: static; margin: 0; }
+.u1-stop { min-height: 44px; border: 0; background: none; color: var(--margin); font: 700 .9rem var(--font-body); text-decoration: underline; cursor: pointer; }
+.u1-in { display: flex; flex-direction: column; gap: 12px; min-height: min(620px, calc(100dvh - 150px)); }
+.u1-in h2 { margin: 0; font: 400 1.5rem/1.15 var(--font-display); overflow-wrap: anywhere; }
+.u1-in h2.u1-big { font-size: 2rem; }
+.u1-in p { margin: 0; line-height: 1.45; }
+.u1-big.oui { color: #1f8a54; } html:not(.light) .u1-big.oui { color: #8fe0a8; }
+.u1-big.non { color: var(--margin); }
+.u1-s { font-size: .9rem; color: var(--muted); }
+.u1-c { text-align: center; }
+.u1-hand { font: 700 1.7rem/1.15 var(--font-hand); }
+.u1-m { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 16px; text-align: center; }
+.u1-l { display: grid; gap: 8px; }
+.u1-n { display: grid; grid-template-columns: minmax(0, 1fr) 48px; gap: 8px; }
+.u1-n.seul { grid-template-columns: minmax(0, 1fr); }
+:root:root .u1-n input { width: 100%; min-height: 48px; margin: 0; padding: 0 12px; box-sizing: border-box; border: 2px solid var(--line); border-radius: 8px; background: var(--card); color: var(--text); font-size: 16px; }
+.u1-x { border: 2px solid var(--line); border-radius: 8px; background: var(--card); color: var(--text); font-size: 1.2rem; cursor: pointer; }
+.u1-b { width: 100%; min-height: 50px; padding: 8px 14px; border: 2px solid var(--ink); border-radius: 10px; background: var(--card); color: var(--text); font: 800 1rem var(--font-body); cursor: pointer; box-shadow: 0 3px 0 var(--hard); }
+.u1-b.p { background: var(--board); color: var(--on-board, #fff); }
+.u1-b:disabled { opacity: .45; cursor: not-allowed; }
+.u1-p { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 50px; box-sizing: border-box; padding: 6px 12px; border: 2px solid var(--line); border-radius: 10px; background: var(--card); color: var(--text); font: 800 1rem var(--font-body); text-align: left; }
+button.u1-p { cursor: pointer; }
+.u1-p i { font: 700 1.5rem/1 var(--font-hand); color: var(--margin); min-width: 18px; }
+.u1-p small { margin-left: auto; font-weight: 600; font-size: .85rem; color: var(--muted); }
+.u1-p.out { opacity: .55; text-decoration: line-through; }
+.u1-p.sel { background: var(--mark); border-color: var(--ink); }
+.u1-secret { width: 100%; min-height: 220px; display: grid; place-items: center; padding: 18px; box-sizing: border-box; border: 4px solid #6b4a2b; border-radius: 14px; background: #2f5a47; color: #fff; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.u1-secret b { display: block; font: 400 2.1rem/1.1 var(--font-display); overflow-wrap: anywhere; }
+.u1-secret small { display: block; margin-top: 8px; font-size: .95rem; }
+.u1-w { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; text-align: center; }
+.u1-w > div { padding: 12px 8px; border-radius: 12px; background: #2f5a47; color: #fff; min-width: 0; }
+.u1-w > div.r { background: #7a2f3a; }
+.u1-w b { display: block; font: 400 1.2rem/1.2 var(--font-display); overflow-wrap: anywhere; }

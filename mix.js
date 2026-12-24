@@ -51,7 +51,7 @@
 
   let home = null;
   function el(html) { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstElementChild; }
-  function loadCss() { if (document.getElementById('mix-css')) return; const l = document.createElement('link'); l.id = 'mix-css'; l.rel = 'stylesheet'; l.href = 'mix.css?v=3'; document.head.appendChild(l); }
+  function loadCss() { if (document.getElementById('mix-css')) return; const l = document.createElement('link'); l.id = 'mix-css'; l.rel = 'stylesheet'; l.href = 'mix.css?v=4'; document.head.appendChild(l); }
 
   function ensure() {
     loadCss();

@@ -107,7 +107,7 @@
     let ready;
     const d = U();
     root.innerHTML = '';
-    const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'live-gift.css?v=1';
+    const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'live-gift.css?v=2';
     ready = new Promise(res => { link.onload = res; link.onerror = res; setTimeout(res, 3500); }); root.appendChild(link);
     const wrap = document.createElement('div'); wrap.className = 'ov'; wrap.setAttribute('style', PAL[g.tier] || PAL.wood);
     wrap.innerHTML = `<div class="stage" id="stage"><button class="x" id="x" type="button">${d.close}</button>${g.test ? `<span class="prev">${d.prev}</span>` : ''}` +

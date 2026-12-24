@@ -13,8 +13,8 @@
     fr: {
       qpBtn: 'Jouer maintenant', qpSub: 'Contre le robot, sans attendre.',
       qpTitle: 'Une partie tout de suite', qpPick: 'Choisis ton jeu', qpLevel: 'Niveau du robot',
-      lv: { easy: 'Facile', medium: 'Moyen', hard: 'Difficile' },
-      unoNote: 'Uno : 3 robots s’assoient, tu lances la partie depuis le salon.', close: 'Fermer',
+      lv: { easy: 'Facile', medium: 'Moyen', hard: 'Difficile', extreme: 'Extrême' },
+      unoNote: 'Extrême : pour Puissance 4, les dames et les échecs. Uno : 3 robots s’assoient, tu lances la partie depuis le salon.', close: 'Fermer',
       hhT: { before: 'Happy hour ce soir', live: 'Happy hour en cours', after: 'Happy hour terminée' },
       hhS: { before: 'XP x2 de 20 h à 21 h (heure du Bénin). Début dans', live: 'XP x2 encore', after: 'Rendez-vous demain à 20 h. Dans' },
       hhPlay: 'Jouer', hhNotify: 'Me prévenir', hhXp: 'Happy hour : XP x2 sur cette partie !',
@@ -23,8 +23,8 @@
     en: {
       qpBtn: 'Play now', qpSub: 'Against the robot, no waiting.',
       qpTitle: 'A game right now', qpPick: 'Pick your game', qpLevel: 'Robot level',
-      lv: { easy: 'Easy', medium: 'Medium', hard: 'Hard' },
-      unoNote: 'Uno: 3 robots sit down, you start the game from the lobby.', close: 'Close',
+      lv: { easy: 'Easy', medium: 'Medium', hard: 'Hard', extreme: 'Extreme' },
+      unoNote: 'Extreme: for Connect 4, checkers and chess. Uno: 3 robots sit down, you start the game from the lobby.', close: 'Close',
       hhT: { before: 'Happy hour tonight', live: 'Happy hour is on', after: 'Happy hour is over' },
       hhS: { before: 'Double XP from 8 to 9 pm (Benin time). Starts in', live: 'Double XP for', after: 'See you tomorrow at 8 pm. In' },
       hhPlay: 'Play', hhNotify: 'Notify me', hhXp: 'Happy hour: double XP on this game!',
@@ -50,7 +50,7 @@
     uno: SV('<rect x="5" y="8" width="13" height="19" rx="2.5" transform="rotate(-10 11 17)"/><rect x="14" y="5" width="13" height="19" rx="2.5" transform="rotate(8 20 14)"/>'),
   };
   const GAMES = ['connect4', 'tictactoe', 'checkers', 'chess', 'uno'];
-  const DIFFS = ['easy', 'medium', 'hard'];
+  const DIFFS = ['easy', 'medium', 'hard', 'extreme'];
   const diff = () => { const d = ls.get('libero_qp_diff'); return DIFFS.includes(d) ? d : 'medium'; };
 
   /* ── Lancer une partie contre le robot ─────────────────────────────────────── */
@@ -256,7 +256,7 @@
   });
 
   window._qp = {
-    open: openSheet,
+    open: openSheet, launch,
     retexte() {
       drawHome(); waitText();
       const ov = $id('qp-ov'); if (ov && !ov.hidden) { ov.innerHTML = sheetHtml(); ov.querySelector('.qp-g')?.focus(); }

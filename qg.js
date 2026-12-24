@@ -438,7 +438,7 @@
     if (wrap) return;
     host = document.getElementById('screen-qg'); if (!host) return;
     root = host.attachShadow({ mode: 'open' });
-    const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'qg.css?v=1'; root.appendChild(link);
+    const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'qg.css?v=2'; root.appendChild(link);
     wrap = document.createElement('div'); wrap.className = 'root'; root.appendChild(wrap);
     syncTheme();
     try { new MutationObserver(syncTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] }); } catch {}
