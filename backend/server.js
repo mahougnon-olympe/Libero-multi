@@ -2131,9 +2131,6 @@ function dbSaveRank1Streak() {
 // restauration, elle aurait revide les Libs de tous les joueurs au demarrage suivant.)
 
 // ── Libs : constantes ──────────────────────────────────────────────────────
-const DECAY_GRACE_MS  = 48 * 3_600_000;
-const DECAY_PERIOD_MS = 24 * 3_600_000;
-const DECAY_AMOUNT    = 10;
 const LIBS_REWARDS    = [10, 5, 3];
 const SERVER_ANNOUNCEMENT = {
   id:    'libero-thanks-2026-06',
@@ -2521,17 +2518,6 @@ function getShopRotation() {
   return { featured, daily, resetAt };
 }
 
-function applyDecay(entry) {
-  if (!entry.lastActive) return entry;
-  const elapsed = Date.now() - entry.lastActive;
-  if (elapsed <= DECAY_GRACE_MS) return entry;
-  const periods = Math.floor((elapsed - DECAY_GRACE_MS) / DECAY_PERIOD_MS);
-  if (periods <= 0) return entry;
-  entry.balance    = Math.max(0, entry.balance - periods * DECAY_AMOUNT);
-  entry.lastActive = entry.lastActive + periods * DECAY_PERIOD_MS;
-  return entry;
-}
-
 function getRefundCardsInfo(entry) {
   const now = Date.now();
   if (!entry.refundCardsUsedAt) entry.refundCardsUsedAt = [];
@@ -2621,9 +2607,6 @@ function getLibsEntry(id) {
   if (!entry.lifetime || typeof entry.lifetime !== 'object') entry.lifetime = {};
   if (!Array.isArray(entry.permClaimed)) entry.permClaimed = [];
   if (!Array.isArray(entry.history)) entry.history = [];
-  const prevBal = entry.balance;
-  applyDecay(entry);
-  if (entry.balance !== prevBal) dbUpsertLibs(id, entry);
   return entry;
 }
 
@@ -6373,7 +6356,7 @@ FAITS SUR LE SITE (vérifiés ; pour une question sur le site, réponds UNIQUEME
 - Culture générale : quiz de 15 thèmes (dont Bénin), en solo ou en salon jusqu'à 100 joueurs, 10 à 40 questions, difficulté mixte à extrême.
 - Le Mot : un mot mystère de 5 lettres à trouver en 6 essais, un nouveau chaque jour.
 - Arcade (tuile de l'accueil) : Libero Run, un jeu de course, et Snake (le serpent mange des pommes, ou la nourriture du skin équipé ; il ne rapporte PAS de Libs, mais compte pour les défis et le tournoi), jouables tous les jours. Évents : le calendrier des week-ends (Double XP, quiz en direct, Le Mot Marathon, coupes, défis…), on touche un évent pour ses règles ; tournoi le samedi (heure du Bénin) : victoire +10 pts, bonne réponse au quiz +2, Lib mangé au Snake +1 ; le meilleur gagne 2000 Libs et le titre « Champion de la semaine ».
-- Libs : la monnaie du site, maximum 19 999. On en gagne : en gagnant des parties et des mises, roue de la fortune une fois par jour (5 à 250 Libs), défis du jour, série de jours (bonus de 5 Libs le 1er jour jusqu'à 35 Libs à partir du 7e), « Premiers pas », parrainage (100 Libs), distribution toutes les 5 heures selon le classement général (1er 10, 2e 5, 3e 3, 4e à 10e 2, les autres 1), tournoi, ventes de ton modèle de portrait. Inactif plus de 48 heures : on perd 10 Libs par jour. La recharge de Libs avec de l'argent est FERMÉE pour l'instant : on ne peut pas acheter de Libs. Pass VIP : +20 % de Libs pendant 30 jours.
+- Libs : la monnaie du site, maximum 19 999. On en gagne : en gagnant des parties et des mises, roue de la fortune une fois par jour (5 à 250 Libs), défis du jour, série de jours (bonus de 5 Libs le 1er jour jusqu'à 35 Libs à partir du 7e), « Premiers pas », parrainage (100 Libs), distribution toutes les 5 heures selon le classement général (1er 10, 2e 5, 3e 3, 4e à 10e 2, les autres 1), tournoi, ventes de ton modèle de portrait. Une absence ne fait perdre aucune Lib. La recharge de Libs avec de l'argent est FERMÉE pour l'instant : on ne peut pas acheter de Libs. Pass VIP : +20 % de Libs pendant 30 jours.
 - Boutique : couleurs et polices de pseudo, effets, titres, fonds, bulles, modèles de portrait des joueurs, packs, jetons Puissance 4, symboles Morpion, thèmes d'échiquier, skins Snake, particules, bannières de victoire, Boost Indice pour le quiz. Les émotes s'achètent dans la carte Émotes du Profil, pas dans la boutique. On peut y offrir un article à quelqu'un : sur l'article, choisir de l'offrir à un ami, ou par lien ou code.
 - Offrir des Libs (PAS dans la boutique) : Profil, puis « Mes amis », puis le bouton « Offrir » (paquet cadeau) à côté de l'ami ; choisir 25, 50, 100, 250 ou 500 Libs (ou un Pass VIP à 2000 Libs), puis appuyer sur « Confirmer ». 500 Libs offerts maximum par jour. Il faut d'abord être amis (ajout par code ami).
 - Profil : carnet de correspondance (niveau et XP ; le carnet s'embellit jusqu'au niveau 60), portrait à dessiner soi-même, hauts faits (tampons), historique, Mes amis (ajout par code ami, 30 amis maximum), Mon compte (pseudo + mot de passe pour retrouver sa progression sur un autre appareil ; code de récupération si oubli), réglages.

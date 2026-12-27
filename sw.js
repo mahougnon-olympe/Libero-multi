@@ -7,7 +7,7 @@
    - Images, sons, polices : cache a part, garde d'une version a l'autre.
    - Recoit les notifications push (tournoi, defis, annonces). */
 
-const CACHE = 'libero-v261';            // numero de version, a augmenter a chaque deploiement
+const CACHE = 'libero-v262';            // numero de version, a augmenter a chaque deploiement
 const FICHIERS = 'libero-fichiers';     // le code du site, range par empreinte
 const MEDIA = 'libero-media-v1';
 /* <empreintes> genere par scripts/gen-sw.js, ne pas modifier a la main */
@@ -17,7 +17,7 @@ const COQUILLE = {
   'cahier.css': '6a652acb47a52d3b',
   'config.js': 'bd542e724366a8f3',
   'vendor/socket.io.min.js': '7bcff1b4f1442787',
-  'app.js': '9ff6e646b3f2cd45',
+  'app.js': '0e075856f3554b0a',
   'wordle-words.js': '1cc49e1d0f543ae4',
   'libe-faq.js': '7d7e983c42e90453',
   'portrait.js': 'f7a14e2c078719aa',
