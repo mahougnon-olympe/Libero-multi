@@ -1562,7 +1562,7 @@ html:not(.light) .chatbot-log { background: linear-gradient(90deg, transparent 2
 @keyframes lvRing { 0% { box-shadow: 0 0 0 0 var(--mark); } 70% { box-shadow: 0 0 0 12px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
 .lv-nudge { display: inline-block; font: 700 1.05rem var(--font-hand); color: var(--margin); margin-left: 6px; animation: lvNud 2.2s ease-in-out infinite; }
 @keyframes lvNud { 0%, 70%, 100% { transform: none; } 75% { transform: translateX(-3px) rotate(-2deg); } 85% { transform: translateX(3px) rotate(2deg); } }
-@media (prefers-reduced-motion: reduce) { .lu-show *, .lv-nudge, .level-badge.lv-close { animation: none !important; clip-path: none !important; opacity: 1 !important; } }
+@media (prefers-reduced-motion: reduce) { .lu-show *, .lv-nudge, .level-badge.lv-close { animation: none !important; clip-path: none !important; opacity: 1 !important; } .lu-flash, .lu-bolt, .lu-ring, .lu-coin { display: none !important; } }
 
 /* Effets de pseudo restants, sans lueur */
 @keyframes neFelt { to { background-position: 200% 0; } }
