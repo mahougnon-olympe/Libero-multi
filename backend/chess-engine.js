@@ -316,4 +316,14 @@ function quickEval() { return evaluate(); }
 
 function perft(fen, d) { setFen(fen); const go = (d, ply) => { const L = lists[ply], n = gen(L, false); let c = 0; for (let i = 0; i < n; i++) if (make(L[i])) { c += d === 1 ? 1 : go(d - 1, ply + 1); unmake(L[i]); } return c; }; return go(d, 0); }
 
-module.exports = { analyse, perft, MATE, _eval: fen => { setFen(fen); return evaluate(); } };
+// ── Problemes d'echecs (evt-echecs.js) : recherche exacte de mats courts, en coups « e2e4 ». ──
+const nomCoup = m => sqName(FROM(m)) + sqName(TO(m));
+function mateNow(ply) { if (!inCheck()) return false; const L = lists[ply], n = gen(L, false); for (let i = 0; i < n; i++) if (make(L[i])) { unmake(L[i]); return false; } return true; }
+function matesIn1(ply) { const L = lists[ply], n = gen(L, false), out = []; for (let i = 0; i < n; i++) if (make(L[i])) { if (mateNow(ply + 1)) out.push(L[i]); unmake(L[i]); } return out; }
+// Reponses apres lesquelles il n'y a plus de mat en 1 ; null si le camp au trait n'a aucun coup. `first` : s'arreter a la premiere.
+function escapes(ply, first) { const L = lists[ply], n = gen(L, false), out = []; let legal = 0; for (let i = 0; i < n; i++) if (make(L[i])) { legal++; const ok = matesIn1(ply + 1).length; unmake(L[i]); if (!ok) { out.push(L[i]); if (first) return out; } } return legal ? out : null; }
+const mats1 = fen => { setFen(fen); return matesIn1(1).map(nomCoup); };
+const sansMat = fen => { setFen(fen); const r = escapes(1, false); return r && r.map(nomCoup); };
+const clesMat2 = fen => { setFen(fen); const L = lists[1], n = gen(L, false), out = []; for (let i = 0; i < n; i++) if (make(L[i])) { const r = escapes(2, true); unmake(L[i]); if (r && !r.length) out.push(nomCoup(L[i])); } return out; };
+
+module.exports = { mats1, sansMat, clesMat2, analyse, perft, MATE, _eval: fen => { setFen(fen); return evaluate(); } };

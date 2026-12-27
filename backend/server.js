@@ -199,7 +199,8 @@ function canReadChapter(book, entry, num) {
   }
   const pack = bookPackFor(book, num);
   if (!pack) return true;
-  return !!entry && Array.isArray(entry.ownedBooks) && entry.ownedBooks.includes(`${book.id}:${pack.id}`);
+  // Un pack achete, ou un chapitre gagne seul (chasse au tresor : cle « livre:chN »).
+  return !!entry && Array.isArray(entry.ownedBooks) && (entry.ownedBooks.includes(`${book.id}:${pack.id}`) || entry.ownedBooks.includes(`${book.id}:ch${num}`));
 }
 const libs            = new Map();
 const MAX_BALANCE              = 19999;
@@ -380,7 +381,7 @@ async function connectDB() {
   }
 }
 
-const _libsFromDoc = d => ({ name: d.name || '', balance: d.balance || 0, lastActive: d.lastActive || Date.now(), pendingBoostHint: d.pendingBoostHint || 0, usedCodes: d.usedCodes || [], ownedCosmetics: d.ownedCosmetics || [], equippedCosmetic: d.equippedCosmetic || null, equippedFont: d.equippedFont || null, equippedBubble: d.equippedBubble || null, equippedBackground: d.equippedBackground || null, equippedNameEffect: d.equippedNameEffect || null, equippedTitle: d.equippedTitle || null, equippedCursorSnake: d.equippedCursorSnake || null, equippedAvatar: d.equippedAvatar || null, portrait: d.portrait || null, equippedP4Token: d.equippedP4Token || null, equippedTtt: d.equippedTtt || null, equippedChess: d.equippedChess || null, equippedSnakeSkin: d.equippedSnakeSkin || null, equippedClickFx: d.equippedClickFx || null, equippedEmojiPack: d.equippedEmojiPack || null, equippedVictoryBan: d.equippedVictoryBan || null, equippedSoundPack: d.equippedSoundPack || null, equippedUnoSkin: d.equippedUnoSkin || null, equippedFlagFrame: d.equippedFlagFrame || null, equippedPFrame: d.equippedPFrame || null, flagsBest: d.flagsBest || null, equippedEmotes: Array.isArray(d.equippedEmotes) ? d.equippedEmotes : (d.equippedEmote ? [d.equippedEmote] : []), refundCardsUsedAt: d.refundCardsUsedAt || [], ownedBooks: d.ownedBooks || [], honorTitle: d.honorTitle || null, pendingHonorModal: d.pendingHonorModal || null, streak: d.streak || null, challenges: d.challenges || null, lifetime: d.lifetime || {}, permClaimed: d.permClaimed || [], referredBy: d.referredBy || null, referralRewarded: !!d.referralRewarded, referrals: d.referrals || 0, xp: d.xp || 0, hwGift: d.hwGift || null, iq: d.iq ?? null, iqAt: d.iqAt || 0, wheelDay: d.wheelDay || null, friends: Array.isArray(d.friends) ? d.friends : [], friendRequests: Array.isArray(d.friendRequests) ? d.friendRequests : [], pendingGifts: Array.isArray(d.pendingGifts) ? d.pendingGifts : [], giftSentDay: d.giftSentDay || null, vipUntil: d.vipUntil || 0, dailyGiftDay: d.dailyGiftDay || null, advent: d.advent || null, badges: Array.isArray(d.badges) ? d.badges : [], onboardRewards: Array.isArray(d.onboardRewards) ? d.onboardRewards : [], history: Array.isArray(d.history) ? d.history : [], dmBlocked: Array.isArray(d.dmBlocked) ? d.dmBlocked : [], dmPush: d.dmPush !== false, lang: d.lang || null, tttModel: d.tttModel || null, chessModel: d.chessModel || null, pushUnopened: d.pushUnopened || 0, pushDay: d.pushDay || null, pushCount: d.pushCount || 0, pushSent: d.pushSent || {}, pushLastAt: d.pushLastAt || 0, stk: d.stk || null, qg: d.qg || null, firstSeen: d.firstSeen || 0, daysActive: d.daysActive || 0 });
+const _libsFromDoc = d => ({ name: d.name || '', balance: d.balance || 0, lastActive: d.lastActive || Date.now(), pendingBoostHint: d.pendingBoostHint || 0, usedCodes: d.usedCodes || [], ownedCosmetics: d.ownedCosmetics || [], equippedCosmetic: d.equippedCosmetic || null, equippedFont: d.equippedFont || null, equippedBubble: d.equippedBubble || null, equippedBackground: d.equippedBackground || null, equippedNameEffect: d.equippedNameEffect || null, equippedTitle: d.equippedTitle || null, equippedCursorSnake: d.equippedCursorSnake || null, equippedAvatar: d.equippedAvatar || null, portrait: d.portrait || null, equippedP4Token: d.equippedP4Token || null, equippedTtt: d.equippedTtt || null, equippedChess: d.equippedChess || null, equippedLudo: d.equippedLudo || null, equippedSnakeSkin: d.equippedSnakeSkin || null, equippedClickFx: d.equippedClickFx || null, equippedEmojiPack: d.equippedEmojiPack || null, equippedVictoryBan: d.equippedVictoryBan || null, equippedSoundPack: d.equippedSoundPack || null, equippedUnoSkin: d.equippedUnoSkin || null, equippedFlagFrame: d.equippedFlagFrame || null, equippedPFrame: d.equippedPFrame || null, flagsBest: d.flagsBest || null, equippedEmotes: Array.isArray(d.equippedEmotes) ? d.equippedEmotes : (d.equippedEmote ? [d.equippedEmote] : []), refundCardsUsedAt: d.refundCardsUsedAt || [], ownedBooks: d.ownedBooks || [], honorTitle: d.honorTitle || null, pendingHonorModal: d.pendingHonorModal || null, streak: d.streak || null, challenges: d.challenges || null, lifetime: d.lifetime || {}, permClaimed: d.permClaimed || [], referredBy: d.referredBy || null, referralRewarded: !!d.referralRewarded, referrals: d.referrals || 0, xp: d.xp || 0, hwGift: d.hwGift || null, iq: d.iq ?? null, iqAt: d.iqAt || 0, wheelDay: d.wheelDay || null, friends: Array.isArray(d.friends) ? d.friends : [], friendRequests: Array.isArray(d.friendRequests) ? d.friendRequests : [], pendingGifts: Array.isArray(d.pendingGifts) ? d.pendingGifts : [], giftSentDay: d.giftSentDay || null, vipUntil: d.vipUntil || 0, dailyGiftDay: d.dailyGiftDay || null, advent: d.advent || null, badges: Array.isArray(d.badges) ? d.badges : [], onboardRewards: Array.isArray(d.onboardRewards) ? d.onboardRewards : [], history: Array.isArray(d.history) ? d.history : [], dmBlocked: Array.isArray(d.dmBlocked) ? d.dmBlocked : [], dmPush: d.dmPush !== false, lang: d.lang || null, tttModel: d.tttModel || null, chessModel: d.chessModel || null, pushUnopened: d.pushUnopened || 0, pushDay: d.pushDay || null, pushCount: d.pushCount || 0, pushSent: d.pushSent || {}, pushLastAt: d.pushLastAt || 0, stk: d.stk || null, qg: d.qg || null, firstSeen: d.firstSeen || 0, daysActive: d.daysActive || 0 });
 const _accFromDoc = d => ({ pseudo: d.pseudo, salt: d.salt, hash: d.hash, playerId: d.playerId, createdAt: d.createdAt });
 
 async function loadData() {
@@ -501,6 +502,7 @@ async function loadData() {
   bingo.load(configDocs.find(d => d._id === 'bingo_state')?.value);
   weekend.load(configDocs.find(d => d._id === 'wk_state')?.value);
   commonGoal.load(configDocs.find(d => d._id === 'goal_state')?.value);
+  evt.load(id => configDocs.find(d => d._id === id)?.value);
   const nextDistDoc = configDocs.find(d => d._id === 'nextDistributionAt');
   if (nextDistDoc) nextDistributionAt = nextDistDoc.value;
   const cbDoc = configDocs.find(d => d._id === 'chess_book');
@@ -722,7 +724,7 @@ function dbUpsertLibsPurchase(cartId, purchase) {
 }
 
 function dbUpsertLibs(id, entry) {
-  store.put('libs', id, { name: entry.name, balance: entry.balance, lastActive: entry.lastActive, pendingBoostHint: entry.pendingBoostHint, usedCodes: entry.usedCodes || [], ownedCosmetics: entry.ownedCosmetics || [], equippedCosmetic: entry.equippedCosmetic || null, equippedFont: entry.equippedFont || null, equippedBubble: entry.equippedBubble || null, equippedBackground: entry.equippedBackground || null, equippedNameEffect: entry.equippedNameEffect || null, equippedTitle: entry.equippedTitle || null, equippedCursorSnake: entry.equippedCursorSnake || null, equippedAvatar: entry.equippedAvatar || null, portrait: entry.portrait || null, equippedP4Token: entry.equippedP4Token || null, equippedTtt: entry.equippedTtt || null, equippedChess: entry.equippedChess || null, equippedSnakeSkin: entry.equippedSnakeSkin || null, equippedClickFx: entry.equippedClickFx || null, equippedEmojiPack: entry.equippedEmojiPack || null, equippedVictoryBan: entry.equippedVictoryBan || null, equippedSoundPack: entry.equippedSoundPack || null, equippedUnoSkin: entry.equippedUnoSkin || null, equippedFlagFrame: entry.equippedFlagFrame || null, equippedPFrame: entry.equippedPFrame || null, flagsBest: entry.flagsBest || null, equippedEmotes: entry.equippedEmotes || [], refundCardsUsedAt: entry.refundCardsUsedAt || [], ownedBooks: entry.ownedBooks || [], honorTitle: entry.honorTitle || null, pendingHonorModal: entry.pendingHonorModal || null, streak: entry.streak || null, challenges: entry.challenges || null, lifetime: entry.lifetime || {}, permClaimed: entry.permClaimed || [], referredBy: entry.referredBy || null, referralRewarded: !!entry.referralRewarded, referrals: entry.referrals || 0, xp: entry.xp || 0, hwGift: entry.hwGift || null, iq: entry.iq ?? null, iqAt: entry.iqAt || 0, wheelDay: entry.wheelDay || null, friends: entry.friends || [], friendRequests: entry.friendRequests || [], pendingGifts: entry.pendingGifts || [], giftSentDay: entry.giftSentDay || null, vipUntil: entry.vipUntil || 0, dailyGiftDay: entry.dailyGiftDay || null, advent: entry.advent || null, badges: entry.badges || [], onboardRewards: entry.onboardRewards || [], history: Array.isArray(entry.history) ? entry.history.slice(0, 20) : [], dmBlocked: entry.dmBlocked || [], dmPush: entry.dmPush !== false, lang: entry.lang || null, tttModel: entry.tttModel || null, chessModel: entry.chessModel || null, pushUnopened: entry.pushUnopened || 0, pushDay: entry.pushDay || null, pushCount: entry.pushCount || 0, pushSent: entry.pushSent || {}, pushLastAt: entry.pushLastAt || 0, stk: entry.stk || null, qg: entry.qg || null, firstSeen: entry.firstSeen || 0, daysActive: entry.daysActive || 0 });
+  store.put('libs', id, { name: entry.name, balance: entry.balance, lastActive: entry.lastActive, pendingBoostHint: entry.pendingBoostHint, usedCodes: entry.usedCodes || [], ownedCosmetics: entry.ownedCosmetics || [], equippedCosmetic: entry.equippedCosmetic || null, equippedFont: entry.equippedFont || null, equippedBubble: entry.equippedBubble || null, equippedBackground: entry.equippedBackground || null, equippedNameEffect: entry.equippedNameEffect || null, equippedTitle: entry.equippedTitle || null, equippedCursorSnake: entry.equippedCursorSnake || null, equippedAvatar: entry.equippedAvatar || null, portrait: entry.portrait || null, equippedP4Token: entry.equippedP4Token || null, equippedTtt: entry.equippedTtt || null, equippedChess: entry.equippedChess || null, equippedLudo: entry.equippedLudo || null, equippedSnakeSkin: entry.equippedSnakeSkin || null, equippedClickFx: entry.equippedClickFx || null, equippedEmojiPack: entry.equippedEmojiPack || null, equippedVictoryBan: entry.equippedVictoryBan || null, equippedSoundPack: entry.equippedSoundPack || null, equippedUnoSkin: entry.equippedUnoSkin || null, equippedFlagFrame: entry.equippedFlagFrame || null, equippedPFrame: entry.equippedPFrame || null, flagsBest: entry.flagsBest || null, equippedEmotes: entry.equippedEmotes || [], refundCardsUsedAt: entry.refundCardsUsedAt || [], ownedBooks: entry.ownedBooks || [], honorTitle: entry.honorTitle || null, pendingHonorModal: entry.pendingHonorModal || null, streak: entry.streak || null, challenges: entry.challenges || null, lifetime: entry.lifetime || {}, permClaimed: entry.permClaimed || [], referredBy: entry.referredBy || null, referralRewarded: !!entry.referralRewarded, referrals: entry.referrals || 0, xp: entry.xp || 0, hwGift: entry.hwGift || null, iq: entry.iq ?? null, iqAt: entry.iqAt || 0, wheelDay: entry.wheelDay || null, friends: entry.friends || [], friendRequests: entry.friendRequests || [], pendingGifts: entry.pendingGifts || [], giftSentDay: entry.giftSentDay || null, vipUntil: entry.vipUntil || 0, dailyGiftDay: entry.dailyGiftDay || null, advent: entry.advent || null, badges: entry.badges || [], onboardRewards: entry.onboardRewards || [], history: Array.isArray(entry.history) ? entry.history.slice(0, 20) : [], dmBlocked: entry.dmBlocked || [], dmPush: entry.dmPush !== false, lang: entry.lang || null, tttModel: entry.tttModel || null, chessModel: entry.chessModel || null, pushUnopened: entry.pushUnopened || 0, pushDay: entry.pushDay || null, pushCount: entry.pushCount || 0, pushSent: entry.pushSent || {}, pushLastAt: entry.pushLastAt || 0, stk: entry.stk || null, qg: entry.qg || null, firstSeen: entry.firstSeen || 0, daysActive: entry.daysActive || 0 });
 }
 
 // ── FedaPay : achat de Libs avec de l'argent réel ───────────────────────────
@@ -1614,7 +1616,7 @@ function sendPush(target, payload) {
 const AUTO_PUSH_MAX_DAY = 5, AUTO_PUSH_PAUSE_AFTER = 10, AUTO_PUSH_REACT_MS = 3 * 3_600_000;
 // Evenements annonces par rappel : [samedi de debut, titre FR, titre EN].
 // N'AJOUTER UN EVENT ICI QUE QUAND IL EST CODE : on ne notifie jamais quelque chose qui n'existe pas.
-const EV_PUSH = [['2026-10-17', 'Week-end Double XP', 'Double XP weekend']];
+const EV_PUSH = [['2026-10-17', 'Week-end Double XP', 'Double XP weekend'], ['2027-01-02', 'Le tour du Bénin', 'The tour of Benin']];
 const _beninDate = () => new Date(Date.now() + 3_600_000);
 function autoPushTry(pid, entry, kind, fr, en, opts = {}) {
   if (!webpush || !pushSubs.has(pid) || !entry || !entry.name || entry.name === 'Anonyme') return false;
@@ -1834,7 +1836,7 @@ const ucGame = require('./undercover')({
 // ── Evenement ZyX (boutique piratee) : moteur dans hacker.js ──
 function _stripCosmetic(entry, cosmeticId) {
   entry.ownedCosmetics = entry.ownedCosmetics.filter(c => c !== cosmeticId);
-  for (const k of ['equippedCosmetic','equippedFont','equippedBubble','equippedBackground','equippedNameEffect','equippedTitle','equippedCursorSnake','equippedAvatar','equippedP4Token','equippedTtt','equippedChess','equippedSnakeSkin','equippedClickFx','equippedEmojiPack','equippedVictoryBan','equippedSoundPack','equippedUnoSkin','equippedFlagFrame','equippedPFrame']) if (entry[k] === cosmeticId) entry[k] = null;
+  for (const k of ['equippedCosmetic','equippedFont','equippedBubble','equippedBackground','equippedNameEffect','equippedTitle','equippedCursorSnake','equippedAvatar','equippedP4Token','equippedTtt','equippedChess','equippedLudo','equippedSnakeSkin','equippedClickFx','equippedEmojiPack','equippedVictoryBan','equippedSoundPack','equippedUnoSkin','equippedFlagFrame','equippedPFrame']) if (entry[k] === cosmeticId) entry[k] = null;
   entry.equippedEmotes = (entry.equippedEmotes || []).filter(e => e !== cosmeticId);
 }
 const hk = require('./hacker')({
@@ -1944,6 +1946,43 @@ const weekend = require('./weekend')({
   },
 });
 
+// ── Evenements du 2 et 3 janvier 2027 et saison « Le tour du Benin » (moteurs dans evenements.js et evt-*.js) ──
+const evt = require('./evenements')({
+  io, saveConfig, safePlayerId,
+  getEntry: pid => libs.get(pid) || null,
+  emitTo: (pid, ev, d) => _emitToPlayer(pid, ev, d),
+  adminAlert: (t, b) => adminAlert(t, b),
+  logError: (w, e) => logServerError(w, e),
+  ref: pid => _playerRef(pid).slice(0, 8),
+  present: pid => { for (const v of socketPlayerIds.values()) if (v === pid) return true; return false; },
+  histoire: (pid, item) => pushHistory(pid, item),
+  chapitre: (livre, num, lang) => { const c = (bookChapters.get(livre) || new Map()).get(num); return c ? (lang === 'en' && c.contentEn) || c.content : ''; },
+  // Offre un chapitre seul. Renvoie false si le joueur pouvait deja le lire.
+  offreChapitre: (pid, livre, num) => {
+    const e = getLibsEntry(pid), book = LIBERO_BOOKS[livre]; if (!e || !book || canReadChapter(book, e, num)) return false;
+    e.ownedBooks.push(`${livre}:ch${num}`); libs.set(pid, e); dbUpsertLibs(pid, e); return true;
+  },
+  credit: (pid, n) => {
+    const e = getLibsEntry(pid); if (!e) return;
+    e.balance = Math.min(MAX_BALANCE, e.balance + n);
+    libs.set(pid, e); dbUpsertLibs(pid, e);
+    _emitToPlayer(pid, 'libs-update', { balance: e.balance, pendingBoostHint: e.pendingBoostHint, delta: n, nextAt: nextDistributionAt });
+  },
+  grant: (pid, ids) => {
+    const e = getLibsEntry(pid); if (!e) return;
+    for (const id of ids) if (!e.ownedCosmetics.includes(id)) e.ownedCosmetics.push(id);
+    libs.set(pid, e); dbUpsertLibs(pid, e);
+    _emitToPlayer(pid, 'libs-update', { ownedCosmetics: e.ownedCosmetics, ..._equippedPayload(e), nextAt: nextDistributionAt });
+  },
+  // Rappel attendu par le joueur (il s'est inscrit a la Coupe) : envoye tel quel.
+  push: (pids, fr, en) => { if (webpush) for (const pid of pids) { const e = libs.get(pid), m = e && e.lang === 'en' ? en : fr; sendPush(pid, { title: m[0], body: m[1], url: 'https://libero-multi.vercel.app/#coupe', tag: 'libero-coupe' }); } },
+  // Rappel ordinaire : passe par les regles anti-spam.
+  abonnes: () => [...pushSubs.keys()],
+  rappel: (pid, cle, fr, en) => autoPushTry(pid, libs.get(pid), cle, fr, en, { mark: Date.now() }),
+});
+// Fin d'une partie de la tour du robot (le joueur est toujours R).
+function tourFin(room, status, winner) { if (room.tour && status !== 'playing') evt.tour.fin(room.tour.pid, room.code, status === 'draw' ? 'n' : winner === 'R' ? 'g' : 'p'); }
+
 // ── Quiz en direct (tournoi) : moteur dans live-quiz.js ──
 const liveQuiz = require('./live-quiz')({
   io, saveConfig, safePlayerId, sanitizeName,
@@ -2037,6 +2076,7 @@ function pushHistory(id, item, opts) {
   _emitToPlayer(id, 'history-update', { history: entry.history });
   // Toute partie inscrite à l'historique compte pour le défi « jouer N parties ».
   if (!gone) bumpChallenge(id, 'gamesPlayed');
+  if (!gone) evt.partie(id); // saison « Le tour du Benin »
 }
 
 function getCosmeticByName(name) {
@@ -2351,6 +2391,11 @@ const COSMETICS = [
   { id: 'title-live-podium',    type: 'title',  price: 0, honorary: true },
   { id: 'title-live-finalist',  type: 'title',  price: 0, honorary: true },
   { id: 'title-live-semi',      type: 'title',  price: 0, honorary: true },
+  // Recompenses des evenements de janvier 2027 : jamais en boutique
+  { id: 'bg-carnet',        type: 'background', price: 0, honorary: true },
+  { id: 'title-voyageur',   type: 'title',      price: 0, honorary: true },
+  { id: 'title-briseur',    type: 'title',      price: 0, honorary: true },
+  { id: 'ludoboard-pagne',  type: 'ludoboard',  price: 0, honorary: true },
   { id: 'pframe-live-2gold', type: 'pframe', price: 0, honorary: true },
   { id: 'pframe-live-2silver', type: 'pframe', price: 0, honorary: true },
   { id: 'pframe-live-2bronze', type: 'pframe', price: 0, honorary: true },
@@ -2481,6 +2526,7 @@ function _equippedPayload(entry) {
     equippedP4Token:     entry.equippedP4Token     || null,
     equippedTtt:         entry.equippedTtt         || null,
     equippedChess:       entry.equippedChess       || null,
+    equippedLudo:        entry.equippedLudo        || null,
     equippedSnakeSkin:   entry.equippedSnakeSkin   || null,
     equippedClickFx:     entry.equippedClickFx     || null,
     equippedEmojiPack:   entry.equippedEmojiPack   || null,
@@ -2547,7 +2593,7 @@ function getLibsEntry(id) {
   if (!id) return null;
   let entry = libs.get(id);
   if (!entry) {
-    entry = { name: '', balance: 0, lastActive: Date.now(), pendingBoostHint: 0, usedCodes: [], ownedCosmetics: [], equippedCosmetic: null, equippedFont: null, equippedBubble: null, equippedBackground: null, equippedNameEffect: null, equippedTitle: null, equippedCursorSnake: null, equippedAvatar: null, portrait: null, equippedP4Token: null, equippedTtt: null, equippedChess: null, equippedSnakeSkin: null, equippedClickFx: null, equippedEmojiPack: null, equippedVictoryBan: null, equippedSoundPack: null, equippedUnoSkin: null, equippedFlagFrame: null, equippedPFrame: null, flagsBest: null, equippedEmotes: [], refundCardsUsedAt: [], ownedBooks: [], honorTitle: null, pendingHonorModal: null, streak: null, challenges: null, lifetime: {}, permClaimed: [], referredBy: null, referralRewarded: false, referrals: 0, xp: 0, hwGift: null, iq: null, iqAt: 0, wheelDay: null, friends: [], friendRequests: [], pendingGifts: [], giftSentDay: null, vipUntil: 0, dailyGiftDay: null, advent: null, badges: [], onboardRewards: [], history: [], stk: null, qg: null, firstSeen: Date.now(), daysActive: 0 };
+    entry = { name: '', balance: 0, lastActive: Date.now(), pendingBoostHint: 0, usedCodes: [], ownedCosmetics: [], equippedCosmetic: null, equippedFont: null, equippedBubble: null, equippedBackground: null, equippedNameEffect: null, equippedTitle: null, equippedCursorSnake: null, equippedAvatar: null, portrait: null, equippedP4Token: null, equippedTtt: null, equippedChess: null, equippedLudo: null, equippedSnakeSkin: null, equippedClickFx: null, equippedEmojiPack: null, equippedVictoryBan: null, equippedSoundPack: null, equippedUnoSkin: null, equippedFlagFrame: null, equippedPFrame: null, flagsBest: null, equippedEmotes: [], refundCardsUsedAt: [], ownedBooks: [], honorTitle: null, pendingHonorModal: null, streak: null, challenges: null, lifetime: {}, permClaimed: [], referredBy: null, referralRewarded: false, referrals: 0, xp: 0, hwGift: null, iq: null, iqAt: 0, wheelDay: null, friends: [], friendRequests: [], pendingGifts: [], giftSentDay: null, vipUntil: 0, dailyGiftDay: null, advent: null, badges: [], onboardRewards: [], history: [], stk: null, qg: null, firstSeen: Date.now(), daysActive: 0 };
     libs.set(id, entry);
   }
   // Packs de sons retires de la boutique (les sons sont devenus des fichiers) : rembourses.
@@ -2589,6 +2635,7 @@ function getLibsEntry(id) {
   if (!('equippedP4Token'     in entry)) entry.equippedP4Token     = null;
   if (!('equippedTtt'         in entry)) entry.equippedTtt         = null;
   if (!('equippedChess'       in entry)) entry.equippedChess       = null;
+  if (!('equippedLudo'        in entry)) entry.equippedLudo        = null;
   if (!('equippedSnakeSkin'   in entry)) entry.equippedSnakeSkin   = null;
   if (!('equippedClickFx'     in entry)) entry.equippedClickFx     = null;
   if (!('equippedEmojiPack'   in entry)) entry.equippedEmojiPack   = null;
@@ -3353,6 +3400,7 @@ function scheduleBotMove(code) {
         if (!move) { // le bot ne peut plus bouger : le joueur humain gagne
           room.status = 'won'; room.winner = 'R';
           io.to(code).emit('game-update', { gameType: room.gameType, state: room.state, status: 'won', winner: 'R' });
+          evt.partie(room.playerIds?.R); tourFin(room, 'won', 'R');
           const humanName = room.playerNames.R, humanId = room.playerIds?.R || humanName;
           if (humanName) { updateLeaderboard(humanId, humanName, 'win'); updateLastActive(humanId, humanName); io.emit('leaderboard-update', getLeaderboardData()); io.emit('global-leaderboard-update', getGlobalLeaderboardData()); }
           return;
@@ -3385,6 +3433,7 @@ function scheduleBotMove(code) {
       if (chessHooks.over) chessHooks.over(room, status, winner);
     } else if (status !== 'playing') {
       _chessGameOver(room, status, winner);
+      evt.partie(room.playerIds?.R); tourFin(room, status, winner);
       const humanName = room.playerNames.R;
       const humanId   = room.playerIds?.R || humanName;
       if (humanName) {
@@ -3601,6 +3650,7 @@ io.on('connection', (socket) => {
   hk.attach(socket, allowAction);
   bingo.attach(socket, allowAction);
   weekend.attach(socket);
+  evt.attach(socket, allowAction);
   commonGoal.attach(socket);
   ucGame.attach(socket);
   let roomCode      = null;
@@ -3625,12 +3675,12 @@ io.on('connection', (socket) => {
   socket.on('announcement-dismissed', () => {});
 
   // ── Créer une room ──────────────────────────────────────────────────────
-  socket.on('create-room', ({ gameType = 'connect4', name = '', vsBot = false, botDifficulty = 'medium', playerId, stake = 0, variant, ludoBots, clock } = {}) => {
+  socket.on('create-room', ({ gameType = 'connect4', name = '', vsBot = false, botDifficulty = 'medium', playerId, stake = 0, variant, ludoBots, clock, tour } = {}) => {
     // Dames : regles internationales (10x10) par defaut, anglaises (8x8) au choix.
     const ckVariant = gameType === 'checkers' ? (variant === 'en' ? 'en' : 'intl') : null;
     if (!VALID_GAMES.has(gameType) || !allowAction('newroom', 20, 60_000)) return;
     const playerName = sanitizeName(name, 'Anonyme');
-    const diff = ['easy', 'medium', 'hard'].includes(botDifficulty) ? botDifficulty : botDifficulty === 'extreme' ? (_isThinkGame(gameType) ? 'extreme' : 'hard') : 'medium';
+    let diff = ['easy', 'medium', 'hard'].includes(botDifficulty) ? botDifficulty : botDifficulty === 'extreme' ? (_isThinkGame(gameType) ? 'extreme' : 'hard') : 'medium';
     // Duel avec mise : montants fixes, jamais contre le bot, solde suffisant exige.
     let duelStake = [25, 50, 100].includes(Number(stake)) && !vsBot ? Number(stake) : 0;
     if (duelStake > 0) {
@@ -3643,9 +3693,17 @@ io.on('connection', (socket) => {
     }
 
     const code = generateCode();
+    // La tour du robot : c'est le serveur qui decide si on peut monter, et contre quel niveau.
+    let tourRoom = null;
+    if (tour && vsBot) {
+      const pid = safePlayerId(playerId), r = evt.tour.commence(pid, gameType, code);
+      if (!r.ok) { socket.emit('evt-tour-refus', { err: r.err, state: { tour: evt.tour.vue(pid) } }); return; }
+      tourRoom = { pid, et: r.et, n: 0 }; diff = r.diff; clock = 0;
+    }
     rooms.set(code, {
       code,
       gameType,
+      tour: tourRoom,
       variant: ckVariant,
       state: createInitialState(gameType, ckVariant),
       players:     { R: socket.id, Y: vsBot ? 'bot' : null },
@@ -3689,7 +3747,7 @@ io.on('connection', (socket) => {
       startLudoGame(rooms.get(code));
     } else if (vsBot) {
       chessGameBegin(rooms.get(code));
-      socket.emit('game-start', { gameType, state: rooms.get(code).state, yourPlayer: 'R', vsBot: true, botDifficulty: diff, code });
+      socket.emit('game-start', { gameType, state: rooms.get(code).state, yourPlayer: 'R', vsBot: true, botDifficulty: diff, code, tour: tourRoom ? tourRoom.et : undefined });
     } else {
       socket.emit('room-created', { code, gameType, stake: duelStake, variant: ckVariant });
       if (gameType === 'ludo') emitLudoLobby(rooms.get(code));
@@ -4016,6 +4074,7 @@ io.on('connection', (socket) => {
       winner:       room.winner,
       roomCode:     room.code,
       vsBot:        room.vsBot || false,
+      tour:         room.tour ? room.tour.et : undefined,
       botDifficulty: room.botDifficulty || null,
       stake:        room.stake || 0,
       seats:        isLudoLobby(room) ? seatList(room) : undefined,
@@ -4128,6 +4187,7 @@ io.on('connection', (socket) => {
   // Fin d'une partie de plateau : mise, classements, historique, defis. (Dans la portee de connexion : _settleStake et _finishLudoLobby y vivent.)
   function boardGameOver(room, status, winner) {
     _chessGameOver(room, status, winner);
+    tourFin(room, status, winner);
     bumpDaily('games');
     if (isLudoLobby(room)) {
       _finishLudoLobby(room, status, winner);
@@ -4263,6 +4323,7 @@ io.on('connection', (socket) => {
     room.state  = newState;
     room.status = status;
     room.winner = winner;
+    if (room.tour) room.tour.n++;
     chessAfterMove(room, myPlayer);
 
     io.to(roomCode).emit('game-update', { gameType: room.gameType, state: newState, status, winner });
@@ -4294,6 +4355,7 @@ io.on('connection', (socket) => {
   socket.on('request-restart', () => {
     const room = rooms.get(roomCode);
     if (!room || (room.status !== 'won' && room.status !== 'draw')) return;
+    if (room.tour) return; // la tour : une partie par defi, on y retourne pour la suivante
 
     if (isLudoLobby(room)) {
       // Revanche a plusieurs : tous les joueurs encore connectes doivent accepter.
@@ -4532,6 +4594,7 @@ io.on('connection', (socket) => {
       room.reconnectTimers[myPlayer] = null;
     }
 
+    if (room.tour && room.status === 'playing') evt.tour.quitte(room.tour.pid, room.code, room.tour.n);
     const other = myPlayer === 'R' ? 'Y' : 'R';
     if (room.status !== 'waiting' && room.players[other]) {
       io.to(room.players[other]).emit('player-disconnected');
@@ -5840,6 +5903,7 @@ io.on('connection', (socket) => {
       else if (cosmType === 'p4token')     entry.equippedP4Token     = cosmeticId;
       else if (cosmType === 'ttt')         entry.equippedTtt         = cosmeticId;
       else if (cosmType === 'chess')       entry.equippedChess       = cosmeticId;
+      else if (cosmType === 'ludoboard')   entry.equippedLudo        = cosmeticId;
       else if (cosmType === 'snakeskin')   entry.equippedSnakeSkin   = cosmeticId;
       else if (cosmType === 'clickfx')     entry.equippedClickFx     = cosmeticId;
       else if (cosmType === 'emojipack')   entry.equippedEmojiPack   = cosmeticId;
@@ -5896,6 +5960,7 @@ io.on('connection', (socket) => {
     if (entry.equippedP4Token     === cosmeticId) entry.equippedP4Token     = null;
     if (entry.equippedTtt         === cosmeticId) entry.equippedTtt         = null;
     if (entry.equippedChess       === cosmeticId) entry.equippedChess       = null;
+    if (entry.equippedLudo        === cosmeticId) entry.equippedLudo        = null;
     if (entry.equippedSnakeSkin   === cosmeticId) entry.equippedSnakeSkin   = null;
     if (entry.equippedClickFx     === cosmeticId) entry.equippedClickFx     = null;
     if (entry.equippedEmojiPack   === cosmeticId) entry.equippedEmojiPack   = null;
@@ -6120,6 +6185,7 @@ io.on('connection', (socket) => {
           room.reconnectTimers[myPlayer] = setTimeout(() => {
             if (room.players[myPlayer] !== null) return;
             _settleStake(room, 'cancel'); // partie annulee : mises remboursees
+            if (room.tour && room.status === 'playing') evt.tour.coupe(room.tour.pid, room.code);
             if (room.players[other]) io.to(room.players[other]).emit('player-disconnected');
             rooms.delete(roomCode);
           }, RECONNECT_MS);
@@ -6754,7 +6820,7 @@ app.get('/admin/player/:ref', (req, res) => {
       color: e.equippedCosmetic || null, font: e.equippedFont || null, bubble: e.equippedBubble || null,
       background: e.equippedBackground || null, nameEffect: e.equippedNameEffect || null, title: e.equippedTitle || null, pframe: e.equippedPFrame || null,
       cursorSnake: e.equippedCursorSnake || null, avatar: e.equippedAvatar || null, p4Token: e.equippedP4Token || null,
-      ttt: e.equippedTtt || null, chess: e.equippedChess || null, snakeSkin: e.equippedSnakeSkin || null,
+      ttt: e.equippedTtt || null, chess: e.equippedChess || null, ludo: e.equippedLudo || null, snakeSkin: e.equippedSnakeSkin || null,
       clickFx: e.equippedClickFx || null, emojiPack: e.equippedEmojiPack || null, victoryBan: e.equippedVictoryBan || null,
       soundPack: e.equippedSoundPack || null, emotes: Array.isArray(e.equippedEmotes) ? e.equippedEmotes : [],
     },
@@ -7602,6 +7668,13 @@ app.post('/admin/weekend', (req, res) => {
   }
   if (action && action !== 'status') adminAudit('weekend', { action: String(action) });
   res.json(weekend.admin(String(action || 'status')));
+});
+// Evenements de janvier 2027 : suivi (status), remise a zero d'un seul evenement ({ action:'reset', quoi:'saison'|'tour'|'coupe'|'echecs'|'chasse' }).
+app.post('/admin/evenements', (req, res) => {
+  if (!isAdmin(req)) return res.status(401).json({ error: 'Clé invalide.' });
+  const { action, quoi } = req.body || {};
+  if (action && action !== 'status') adminAudit('evenements', { action: String(action), quoi: String(quoi || '') });
+  res.json(evt.admin(String(action || 'status'), String(quoi || '')));
 });
 // Objectif commun : suivi (status) et remise a zero. Avec GOAL_TEST=1 (tests locaux seulement) : 'win' injecte une victoire.
 app.post('/admin/goal', (req, res) => {
@@ -8716,6 +8789,7 @@ async function mergeDuplicateNames() {
   hk.start();
   bingo.start();
   weekend.start();
+  evt.start();
   commonGoal.start();
   server.listen(PORT, () => console.log(`Serveur démarré sur le port ${PORT}`));
   // Arret propre (deploiement, redemarrage) : plus de nouvelles connexions, puis on finit d'enregistrer.
@@ -8723,6 +8797,7 @@ async function mergeDuplicateNames() {
   const stop = async sig => {
     if (closing) return; closing = true;
     console.log(`${sig} : arret propre...`);
+    try { evt.flush(); } catch {}
     try { server.close(); io.disconnectSockets(true); } catch {}
     await new Promise(r => setTimeout(r, 300));
     const left = await store.flush();
