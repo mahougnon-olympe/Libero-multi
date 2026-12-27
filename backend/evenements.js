@@ -1,11 +1,13 @@
-// ── Les evenements du 2 et 3 janvier 2027, et la saison « Le tour du Benin » ──────
+// ── Les evenements de janvier 2027 : un par week-end, et la saison « Le tour du Benin » ──────
 // Ce fichier relie les cinq moteurs au serveur : horloge, sauvegarde, messages, rappels, suivi du proprietaire.
-//   evt-saison.js : quatre cartes postales, du 2 au 24 janvier      evt-tour.js   : la tour du robot (samedi et dimanche)
-//   evt-coupe.js  : la Coupe Ludo (samedi 16 h)                     evt-echecs.js : le probleme du dimanche
-//   evt-chasse.js : la chasse au tresor (dimanche)
+//   evt-saison.js : quatre cartes postales, du 2 au 24 janvier      evt-tour.js   : la tour du robot (9 et 10 janvier)
+//   evt-coupe.js  : la Coupe Ludo (samedi 16 janvier, 16 h)         evt-echecs.js : le probleme (dimanche 24 janvier)
+//   evt-chasse.js : la chasse au tresor (dimanche 31 janvier)
+// Changer une date : la constante en haut du moteur, les rappels plus bas, EV_PUSH (server.js), PROG (evenements.js),
+// EV_CAL (app.js) et les dates ecrites dans evt-ecran.js et evt-tournoi.js.
 // Tests en local : EVT_NOW='2027-01-02T15:59:00+01:00' deplace l'horloge, EVT_VITESSE=10 accelere la Coupe.
 const FIN = Date.parse('2027-01-25T00:00:00+01:00');       // fin de la saison (dimanche 24 janvier a minuit)
-const FIN_WE = Date.parse('2027-01-11T00:00:00+01:00');    // les resultats du premier week-end restent affiches une semaine
+const FIN_TOUT = Date.parse('2027-02-08T00:00:00+01:00');  // tout se range une semaine apres le dernier evenement
 const LIEUX = [null, ['Ouidah', 'Ouidah'], ['Abomey', 'Abomey'], ['la Pendjari', 'the Pendjari']];
 
 module.exports = function createEvenements(base) {
@@ -22,11 +24,9 @@ module.exports = function createEvenements(base) {
   const MOD = { saison, tour, echecs, chasse, coupe };
   let ann = {}; // rappels deja envoyes
 
-  const ouvert = () => now() < FIN;
+  const ouvert = () => now() < FIN_TOUT;
   function vue(pid, lang) {
-    const t = now(), out = { now: t, fin: FIN, pseudo: !!nomme(pid), saison: saison.vue(pid) };
-    if (t < FIN_WE) { out.tour = tour.vue(pid); out.echecs = echecs.vue(pid); out.chasse = chasse.vue(pid, lang); out.coupe = coupe.vue(pid); }
-    return out;
+    return { now: now(), fin: FIN_TOUT, pseudo: !!nomme(pid), saison: saison.vue(pid), tour: tour.vue(pid), echecs: echecs.vue(pid), chasse: chasse.vue(pid, lang), coupe: coupe.vue(pid) };
   }
 
   // ── Branchements dans le serveur ──
@@ -70,7 +70,8 @@ module.exports = function createEvenements(base) {
     const t = now(), d = new Date(t + 3_600_000), h = d.getUTCHours(), jour = d.toISOString().slice(0, 10);
     if (h < 10 || h >= 20) return;
     const envoie = (cle, cible, fr, en) => { if (ann[cle]) return; ann[cle] = 1; save('evt_ann', () => ann); for (const pid of base.abonnes()) if (cible(pid)) base.rappel(pid, cle, fr, en); };
-    if (jour === '2027-01-03') envoie('evDim', () => true, ["Problème d'échecs et chasse au trésor", "C'est aujourd'hui, jusqu'à minuit. Une seule tentative pour le mat en 2 !"], ['Chess problem and treasure hunt', 'Today only, until midnight. One single try at the mate in 2!']);
+    if (jour === '2027-01-24') envoie('evEchecs', () => true, ["Le problème d'échecs du dimanche", "C'est aujourd'hui, jusqu'à minuit. Une seule tentative pour le mat en 2 !"], ['The Sunday chess problem', 'Today only, until midnight. One single try at the mate in 2!']);
+    if (jour === '2027-01-31') envoie('evChasse', () => true, ['La chasse au trésor est ouverte', "Cinq mots à trouver dans un chapitre gratuit. C'est aujourd'hui, jusqu'à minuit."], ['The treasure hunt is open', 'Five words to find in a free chapter. Today only, until midnight.']);
     const k = ['2027-01-02', '2027-01-09', '2027-01-16', '2027-01-23'].indexOf(jour);
     if (k > 0) envoie('evCarte' + k, pid => { const j = saison._j(pid); return !!j && !j.p[k]; }, [`Nouvelle carte postale : ${LIEUX[k][0]}`, 'Dix parties, et elle est à toi.'], [`New postcard: ${LIEUX[k][1]}`, 'Ten games and it is yours.']);
   }

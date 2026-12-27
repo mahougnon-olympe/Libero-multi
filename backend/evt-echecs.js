@@ -1,11 +1,11 @@
-// ── Le probleme du dimanche (dimanche 3 janvier 2027, 8 h a minuit) ───────────────
+// ── Le probleme du dimanche (dimanche 24 janvier 2027, 8 h a minuit) ───────────────
 // Echauffement : mat en 1, trois essais, 50 Libs. Le probleme : mat en 2, une seule tentative, 300 Libs et le tampon
 // « Stratege ». Le site joue la defense des Noirs. La solution ne part vers les joueurs qu'a partir du lundi.
 const crypto = require('crypto');
 const { Chess } = require('chess.js');
 const moteur = require('./chess-engine');
 const POOL = require('./evt-echecs-pool');
-const JOUR = '2027-01-03';
+const JOUR = '2027-01-24';
 const ESSAIS = 3, LIBS_UN = 50, LIBS_DEUX = 300;
 
 const coupDe = m => ({ de: m.from, a: m.to, san: m.san });
@@ -35,7 +35,7 @@ function solutionDeux(fen) {
 
 module.exports = function createEchecs(ctx) {
   const { now } = ctx;
-  const T0 = Date.parse(JOUR + 'T08:00:00+01:00'), T1 = Date.parse(JOUR + 'T00:00:00+01:00') + 86_400_000, T2 = T1 + 7 * 86_400_000;
+  const T0 = Date.parse(JOUR + 'T08:00:00+01:00'), T1 = Date.parse(JOUR + 'T00:00:00+01:00') + 86_400_000, T2 = T1 + 14 * 86_400_000; // T2 : la solution reste affichee jusqu'a FIN_TOUT (evenements.js)
   let st = { un: null, deux: null, j: {} }, sol = null;
   const save = () => ctx.save('evt_echecs', () => st);
   const phase = () => { const t = now(); return t < T0 ? 'avant' : t < T1 ? 'live' : 'fini'; };

@@ -2357,18 +2357,22 @@ const EV_CAL = [
   ['2026-12-12', [
     ['c4','sticker','Album d\'autocollants','Sticker album','Chaque partie terminée donne un sachet (6 par jour au plus) : 24 autocollants à collectionner. Les doubles s\'échangent entre amis.','Every finished game gives a pack (6 a day at most): 24 stickers to collect. Duplicates can be swapped with friends.','Album complet : un fond d\'écran exclusif à personnaliser','Full album: an exclusive wallpaper you can customize']]],
   ['2027-01-02', [
-    ['c5','sun','Le tour du Bénin','The tour of Benin','Quatre week-ends, quatre cartes postales. Chaque partie finie, même perdue, fait avancer ton voyage.','Four weekends, four postcards. Every finished game, even a lost one, moves your trip forward.','Jusqu\'à 680 Libs, le fond « Carnet de voyage » et le titre « Grand voyageur »','Up to 680 Libs, the "Travel notebook" wallpaper and the "Great traveller" title'],
-    ['c3','robot','La tour du robot','The robot tower','Bats le robot étage par étage. Trois vies, une montée par jour, et il devient plus fort en montant.','Beat the robot floor by floor. Three lives, one climb a day, and it gets stronger on the way up.','10 Libs par étage et le titre « Briseur de robot » au dixième','10 Libs per floor and the "Bot breaker" title on the tenth'],
-    ['c2','dices','Coupe Ludo','Ludo Cup','Tournoi en direct : tables de 4, le vainqueur passe au tour suivant. Inscription gratuite.','Live tournament: tables of 4, the winner goes to the next round. Free entry.','2000 Libs et un plateau exclusif','2000 Libs and an exclusive board','Samedi, 16 h','Saturday, 4 pm'],
-    ['c3','crown','Problème d\'échecs','Chess puzzle','Une position à résoudre (mat en 2), une seule tentative.','A position to solve (mate in 2), one attempt only.','300 Libs et un tampon « Stratège »','300 Libs and a "Strategist" stamp','Dimanche','Sunday'],
-    ['c2','book','Chasse au trésor des romans','Novel treasure hunt','Cinq indices dans un chapitre gratuit mènent à un mot secret.','Five clues in a free chapter lead to a secret word.','Le chapitre 2 et 100 Libs','Chapter 2 and 100 Libs','Dimanche','Sunday']]],
+    ['c5','sun','Le tour du Bénin','The tour of Benin','Quatre week-ends, quatre cartes postales. Chaque partie finie, même perdue, fait avancer ton voyage.','Four weekends, four postcards. Every finished game, even a lost one, moves your trip forward.','Jusqu\'à 680 Libs, le fond « Carnet de voyage » et le titre « Grand voyageur »','Up to 680 Libs, the "Travel notebook" wallpaper and the "Great traveller" title']]],
   ['2027-01-09', [
-    ['c5','run','Libero Run en duel','Libero Run duel','Lancement : deux coureurs sur la même piste, le premier qui tombe perd.','Launch: two runners on the same track, the first to fall loses.','500 Libs au 1er du classement des duels','500 Libs for the top of the duel leaderboard']]],
+    ['c3','robot','La tour du robot','The robot tower','Bats le robot étage par étage. Trois vies, une montée par jour, et il devient plus fort en montant.','Beat the robot floor by floor. Three lives, one climb a day, and it gets stronger on the way up.','10 Libs par étage et le titre « Briseur de robot » au dixième','10 Libs per floor and the "Bot breaker" title on the tenth']]],
   ['2027-01-16', [
-    ['c2','flag','Le Grand Quiz Bénin','The Great Benin Quiz','Pour la fête du 10 janvier : seul le thème Bénin rapporte des points d\'event.','For the 10 January holiday: only the Benin theme earns event points.','1000 Libs au 1er et le titre « Fierté du Bénin »','1000 Libs for 1st and the "Pride of Benin" title']]],
+    ['c2','dices','Coupe Ludo','Ludo Cup','Tournoi en direct : tables de 4, le vainqueur passe au tour suivant. Inscription gratuite.','Live tournament: tables of 4, the winner goes to the next round. Free entry.','2000 Libs et un plateau exclusif','2000 Libs and an exclusive board','Samedi, 16 h','Saturday, 4 pm']]],
   ['2027-01-23', [
-    ['c5','awale','Lancement de l\'Awalé','Awale launch','Le jeu de graines d\'Afrique de l\'Ouest arrive sur Libero, avec un tournoi d\'ouverture.','The West African seed game arrives on Libero, with an opening tournament.','1000 Libs au champion','1000 Libs for the champion']]],
+    ['c3','crown','Problème d\'échecs','Chess puzzle','Une position à résoudre (mat en 2), une seule tentative.','A position to solve (mate in 2), one attempt only.','300 Libs et un tampon « Stratège »','300 Libs and a "Strategist" stamp','Dimanche','Sunday']]],
   ['2027-01-30', [
+    ['c2','book','Chasse au trésor des romans','Novel treasure hunt','Cinq indices dans un chapitre gratuit mènent à un mot secret.','Five clues in a free chapter lead to a secret word.','Le chapitre 2 et 100 Libs','Chapter 2 and 100 Libs','Dimanche','Sunday']]],
+  ['2027-02-06', [
+    ['c5','run','Libero Run en duel','Libero Run duel','Lancement : deux coureurs sur la même piste, le premier qui tombe perd.','Launch: two runners on the same track, the first to fall loses.','500 Libs au 1er du classement des duels','500 Libs for the top of the duel leaderboard']]],
+  ['2027-02-13', [
+    ['c2','flag','Le Grand Quiz Bénin','The Great Benin Quiz','Un quiz tout entier sur le Bénin : seul ce thème rapporte des points d\'event.','A quiz all about Benin: only this theme earns event points.','1000 Libs au 1er et le titre « Fierté du Bénin »','1000 Libs for 1st and the "Pride of Benin" title']]],
+  ['2027-02-20', [
+    ['c5','awale','Lancement de l\'Awalé','Awale launch','Le jeu de graines d\'Afrique de l\'Ouest arrive sur Libero, avec un tournoi d\'ouverture.','The West African seed game arrives on Libero, with an opening tournament.','1000 Libs au champion','1000 Libs for the champion']]],
+  ['2027-02-27', [
     ['c5','worm','Snake à plusieurs','Multiplayer Snake','Lancement : plusieurs serpents dans la même arène, le dernier en vie gagne la manche.','Launch: several snakes in the same arena, the last one alive wins the round.','Bonus de survie en Libs','Survival bonus in Libs']]],
 ];
 const _EV_DAY = 86_400_000;

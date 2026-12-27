@@ -1,4 +1,4 @@
-/* Evenements du 2 et 3 janvier 2027 et saison « Le tour du Benin » : la partie toujours chargee (legere).
+/* Evenements de janvier 2027 (un par week-end) et saison « Le tour du Benin » : la partie toujours chargee (legere).
    - Etat recu du serveur (evt-state, evt-event, evt-coupe) et garde dans window._evt.S ; rien n'est calcule ici.
    - Bandeau d'accueil (#evt-home), avis en haut de l'ecran, appel de la Coupe Ludo visible partout sur le site.
    - Parties de la tour du robot : reperees dans l'ecran de jeu (pas de « Rejouer », retour a la tour).
@@ -9,10 +9,12 @@
   if (typeof socket === 'undefined') return;
   const VU = 'libero_evt_vu', VUE = 'libero_evt_vue';
   const OUV = Date.parse('2027-01-02T00:00:00+01:00'), JOUR = 86_400_000;
+  // Samedi de chaque week-end montre par le programme (memes cles que EV_CAL dans app.js).
+  const PROG = ['2027-01-02', '2027-01-09', '2027-01-16', '2027-01-23', '2027-01-30'];
   // Espaces insecables du francais : jamais de « : » ou de « ! » seul au debut d'une ligne.
   const typo = v => (typeof v === 'string' ? v.replace(/ ([:;!?»])/g, '\u00a0$1').replace(/« /g, '«\u00a0') : Array.isArray(v) ? v.map(typo) : v);
   const T = (fr, en) => ((typeof currentLang !== 'undefined' && currentLang === 'en') ? en : typo(fr));
-  const LIEUX = ['Ganvié', 'Ouidah', 'Abomey', 'Pendjari'];
+  const LIEUX = ['Ganvié', 'Ouidah', 'Abomey', 'Pendjari'], DE = ['de Ganvié', 'de Ouidah', 'd\'Abomey', 'de la Pendjari'];
   const lire = (st, k) => { try { return JSON.parse(st.getItem(k)); } catch { return null; } };
   const ecrire = (st, k, v) => { try { st.setItem(k, JSON.stringify(v)); } catch {} };
 
@@ -42,7 +44,7 @@
   // ── Chargement des ecrans, a la demande ──
   let p = null;
   const script = src => new Promise((ok, ko) => { const s = document.createElement('script'); s.src = src; s.async = false; s.onload = ok; s.onerror = ko; document.head.appendChild(s); });
-  M.charge = () => p || (p = script('evt-dessins.js?v=1').then(() => Promise.all([script('evt-ecran.js?v=1'), script('evt-tournoi.js?v=1')])).then(() => M.mod, () => { p = null; return null; }));
+  M.charge = () => p || (p = script('evt-dessins.js?v=2').then(() => Promise.all([script('evt-ecran.js?v=2'), script('evt-tournoi.js?v=2')])).then(() => M.mod, () => { p = null; return null; }));
   function attente(h, relance) {
     if (h.shadowRoot) return;
     h.innerHTML = `<p style="padding:28px 16px;text-align:center;color:var(--muted)">${T('Ouverture du carnet...', 'Opening the notebook...')}</p>`;
@@ -59,7 +61,7 @@
   }
   M.programme = programme;
   // Les week-ends deja montres par le programme ne sont pas repetes dans le calendrier.
-  M.cache = iso => iso === '2027-01-02' && !!M.S;
+  M.cache = iso => PROG.includes(iso) && !!M.S;
 
   // ── Bandeau d'accueil ──
   function accueil() {
@@ -67,11 +69,14 @@
     const S = M.S, t = M.now(); let x = null;
     if (S && t < S.fin) {
       const c = S.coupe, s = S.saison;
-      if (t < OUV) x = [T('Samedi, « Le tour du Bénin » commence : quatre cartes postales, une Coupe Ludo et trois défis.', '"The tour of Benin" starts on Saturday: four postcards, a Ludo Cup and three challenges.'), T('Le programme', 'The programme'), ''];
+      if (t < OUV) x = [T('Samedi, « Le tour du Bénin » commence. Puis un nouvel événement chaque week-end de janvier.', '"The tour of Benin" starts on Saturday. Then a new event every weekend in January.'), T('Le programme', 'The programme'), ''];
       else if (c && ['appel', 'tirage', 'jeu', 'pause'].includes(c.et)) x = [c.ma ? T('La Coupe Ludo est en direct, ta table t\'attend.', 'The Ludo Cup is live, your table is waiting.') : T('La Coupe Ludo est en direct.', 'The Ludo Cup is live.'), T('J\'y vais', 'Go'), 'coupe'];
-      else if (c && c.et === 'ins' && t < c.depart) x = [c.ins ? T('Coupe Ludo aujourd\'hui à 16 h (heure du Bénin). Ta place est réservée.', 'Ludo Cup today at 4 pm (Benin time). Your seat is booked.') : T(`Coupe Ludo aujourd'hui à 16 h, heure du Bénin. ${c.n} inscrit${c.n > 1 ? 's' : ''}, l'entrée est gratuite.`, `Ludo Cup today at 4 pm, Benin time. ${c.n} signed up, free entry.`), c.ins ? T('Voir', 'View') : T('Je m\'inscris', 'Sign up'), 'coupe'];
-      else if (S.echecs && S.echecs.phase === 'live' && !(S.echecs.deux.res && S.chasse?.fini)) x = [S.echecs.deux.res ? T('Chasse au trésor : cinq mots à trouver avant minuit.', 'Treasure hunt: five words to find before midnight.') : T('Jusqu\'à minuit : un problème d\'échecs et une chasse au trésor.', 'Until midnight: a chess problem and a treasure hunt.'), T('J\'y vais', 'Go'), S.echecs.deux.res ? 'chasse' : 'echecs'];
-      else if (s && s.cible != null) { const n = s.p[s.cible]; x = [T(`Carte postale de ${LIEUX[s.cible]} : ${n} partie${n > 1 ? 's' : ''} sur ${s.but}. Tous les jeux comptent.`, `${LIEUX[s.cible]} postcard: ${n} of ${s.but} games. Every game counts.`), T('Ma carte', 'My card'), 'saison']; }
+      else if (S.tour && S.tour.phase === 'live' && (S.tour.peut || !S.tour.m?.fin)) x = [T('La tour du robot est ouverte jusqu\'à dimanche minuit. Jusqu\'à quel étage iras-tu ?', 'The robot tower is open until midnight on Sunday. How high will you climb?'), T('J\'y vais', 'Go'), 'tour'];
+      else if (c && c.et === 'ins' && !c.ins && t >= c.depart - 2 * JOUR && t < c.depart - 16 * 3_600_000) x = [T(`Coupe Ludo samedi à 16 h, heure du Bénin. ${c.n} inscrit${c.n > 1 ? 's' : ''}, l'entrée est gratuite.`, `Ludo Cup on Saturday at 4 pm, Benin time. ${c.n} signed up, free entry.`), T('Je m\'inscris', 'Sign up'), 'coupe'];
+      else if (c && c.et === 'ins' && t >= c.depart - 16 * 3_600_000 && t < c.depart) x = [c.ins ? T('Coupe Ludo aujourd\'hui à 16 h (heure du Bénin). Ta place est réservée.', 'Ludo Cup today at 4 pm (Benin time). Your seat is booked.') : T(`Coupe Ludo aujourd'hui à 16 h, heure du Bénin. ${c.n} inscrit${c.n > 1 ? 's' : ''}, l'entrée est gratuite.`, `Ludo Cup today at 4 pm, Benin time. ${c.n} signed up, free entry.`), c.ins ? T('Voir', 'View') : T('Je m\'inscris', 'Sign up'), 'coupe'];
+      else if (S.echecs && S.echecs.phase === 'live' && !S.echecs.deux.res) x = [T('Le problème d\'échecs du dimanche : un mat en 2, une seule tentative, avant minuit.', 'The Sunday chess problem: a mate in 2, one attempt only, before midnight.'), T('J\'y vais', 'Go'), 'echecs'];
+      else if (S.chasse && S.chasse.phase === 'live' && !S.chasse.fini) x = [T('Chasse au trésor : cinq mots à trouver avant minuit.', 'Treasure hunt: five words to find before midnight.'), T('J\'y vais', 'Go'), 'chasse'];
+      else if (s && s.cible != null) { const n = s.p[s.cible]; x = [T(`Carte postale ${DE[s.cible]} : ${n} partie${n > 1 ? 's' : ''} sur ${s.but}. Tous les jeux comptent.`, `${LIEUX[s.cible]} postcard: ${n} of ${s.but} games. Every game counts.`), T('Ma carte', 'My card'), 'saison']; }
     }
     el.hidden = !x; if (!x) return;
     el.innerHTML = `<span class="hk-home-t">${_escHtml(x[0])}</span><button type="button" class="hk-home-go">${_escHtml(x[1])}</button>`;
@@ -119,7 +124,7 @@
       if (pris) return;
       const but = M.S?.saison?.but || 10, lieu = LIEUX[ev.carte], suite = [3, 6, 10].find(k => k > ev.n);
       if (ev.tout) { avis(T('Tour du Bénin terminé !', 'Tour of Benin complete!'), T('Titre, fond d\'écran et 200 Libs. Viens voir ton carnet.', 'Title, wallpaper and 200 Libs. Come and see your notebook.'), 'saison'); M.son('level-up'); }
-      else if (ev.gagnee) { avis(T(`Carte postale de ${lieu} gagnée`, `${lieu} postcard won`), T('60 Libs, et une carte à retourner.', '60 Libs, and a card to flip.'), 'saison'); M.son('stamp'); }
+      else if (ev.gagnee) { avis(T(`Carte postale ${DE[ev.carte]} gagnée`, `${lieu} postcard won`), T('60 Libs, et une carte à retourner.', '60 Libs, and a card to flip.'), 'saison'); M.son('stamp'); }
       else { avis(`${lieu} : ${T(`${ev.n} sur ${but}`, `${ev.n} of ${but}`)}`, ev.libs ? T(`Palier atteint : +${ev.libs} Libs`, `Step reached: +${ev.libs} Libs`) : suite === 10 ? T(`Encore ${suite - ev.n} pour la carte postale`, `${suite - ev.n} more for the postcard`) : T(`Encore ${suite - ev.n} pour ${suite === 3 ? 20 : 40} Libs`, `${suite - ev.n} more for ${suite === 3 ? 20 : 40} Libs`), 'saison'); if (ev.libs) M.son('coin'); }
     } else if (ev.type === 'annulee') avis(T('Coupe Ludo annulée', 'Ludo Cup cancelled'), T(`Pas assez de joueurs présents. ${ev.libs} Libs pour toi.`, `Not enough players showed up. ${ev.libs} Libs for you.`), 'coupe');
     else if (ici) return;
@@ -169,5 +174,5 @@
   addEventListener('hashchange', lien);
   if (LIENS[location.hash]) lien();
   else if (actif('evt')) M.enter();
-  M.JOUR = JOUR; M.OUV = OUV; M.LIEUX = LIEUX;
+  M.JOUR = JOUR; M.OUV = OUV; M.LIEUX = LIEUX; M.DE = DE;
 })();

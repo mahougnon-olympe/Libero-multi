@@ -1,8 +1,8 @@
-// ── La tour du robot (samedi 2 et dimanche 3 janvier 2027) ─────────────────────────
+// ── La tour du robot (samedi 9 et dimanche 10 janvier 2027) ─────────────────────────
 // Une victoire fait monter d'un etage, une defaite coute une vie, un nul fait rejouer. 3 vies, une montee par jour,
 // reprise possible a tout moment. Etages 1-2 Facile, 3-5 Moyen, 6-8 Difficile, 9 et plus Extreme.
 // Les parties sont de vraies parties contre le robot (salles de server.js) : ce module ne fait qu'autoriser et compter.
-const JOURS = ['2027-01-02', '2027-01-03'];
+const JOURS = ['2027-01-09', '2027-01-10'];
 const JEUX = ['connect4', 'checkers', 'chess'];
 const VIES = 3, PAR_ETAGE = 10, MI = 6, MI_LIBS = 50, HAUT = 10, HAUT_LIBS = 200, TITRE = 'title-briseur';
 const COUPURES = 2; // coupures de connexion sans perte de vie, par montee

@@ -1,4 +1,4 @@
-// ── La Coupe Ludo (samedi 2 janvier 2027, 16 h au Benin) ──────────────────────────
+// ── La Coupe Ludo (samedi 16 janvier 2027, 16 h au Benin) ──────────────────────────
 // Tournoi en direct : inscription gratuite, appel, tirage au sort, tables de 4, le premier passe au tour suivant.
 // Format court : 2 pions par joueur, l'un deja sorti, 12 minutes au plus par table ; a la fin du temps, le plus avance gagne.
 // Des robots remplissent les places vides mais ne peuvent pas se qualifier : c'est alors le meilleur humain qui passe.
@@ -8,7 +8,7 @@
 // Etapes : ins (inscriptions) -> appel -> tirage -> jeu -> pause -> jeu ... -> fini (ou annulee si moins de 2 presents).
 const crypto = require('crypto');
 const ludo = require('./game-ludo');
-const DEPART = '2027-01-02T16:00:00+01:00';
+const DEPART = '2027-01-16T16:00:00+01:00';
 const MAX = 64, MIN = 2, FIN_PION = 57;
 const COUL = ['R', 'G', 'Y', 'B'], ORDRE_SIEGES = ['R', 'Y', 'G', 'B'];
 const PRIX = [2000, 500, 250, 100], PLATEAU = 'ludoboard-pagne', LOT_ANNULE = 100;

@@ -7,17 +7,17 @@
    - Images, sons, polices : cache a part, garde d'une version a l'autre.
    - Recoit les notifications push (tournoi, defis, annonces). */
 
-const CACHE = 'libero-v263';            // numero de version, a augmenter a chaque deploiement
+const CACHE = 'libero-v264';            // numero de version, a augmenter a chaque deploiement
 const FICHIERS = 'libero-fichiers';     // le code du site, range par empreinte
 const MEDIA = 'libero-media-v1';
 /* <empreintes> genere par scripts/gen-sw.js, ne pas modifier a la main */
 const COQUILLE = {
-  'index.html': 'f6b2cd56f014dec8',
+  'index.html': '39cb4aecdd8e87d5',
   'style.css': '7e5c6e47b9fbdfc6',
   'cahier.css': 'e43dcfb67b2b8b61',
   'config.js': 'bd542e724366a8f3',
   'vendor/socket.io.min.js': '7bcff1b4f1442787',
-  'app.js': 'e25ab6f1a2bb3cef',
+  'app.js': 'c686976802c26731',
   'wordle-words.js': '1cc49e1d0f543ae4',
   'libe-faq.js': '7d7e983c42e90453',
   'portrait.js': 'f7a14e2c078719aa',
@@ -28,7 +28,7 @@ const COQUILLE = {
   'stickers.css': '11cba9b74286700b',
   'quickplay.css': '3e276cf6fc98a4bf',
   'weekend.js': '410063cf8fc75348',
-  'evenements.js': '6ddf851ef995b67d',
+  'evenements.js': '845116d87a38c3b3',
   'advent.js': '2d979343540dd668',
   'stickers-art.js': '122763712e66a6fa',
   'stickers.js': '63aeedab803e48e7',
@@ -48,8 +48,8 @@ const MODULES = {
   'chat.js': '012753bbd1fbfe36',
   'evenements.css': '85a59a5ae0046b88',
   'evt-dessins.js': '3271973bc97b8038',
-  'evt-ecran.js': 'cf0d21244a6e004c',
-  'evt-tournoi.js': 'e872ca41471f1f67',
+  'evt-ecran.js': '891568fdec8eca63',
+  'evt-tournoi.js': '37e9c34edb4bb730',
   'flags.css': 'f6bae9ba4e5345ae',
   'flags.js': 'a308fd77e1c7afca',
   'hacker.css': '22541fa785bb3bd5',

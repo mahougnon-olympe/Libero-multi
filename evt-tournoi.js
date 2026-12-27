@@ -1,4 +1,4 @@
-/* Coupe Ludo du samedi 2 janvier 2027 : inscription, appel, tirage, table en direct, spectateurs, podium.
+/* Coupe Ludo du samedi 16 janvier 2027 : inscription, appel, tirage, table en direct, spectateurs, podium.
    Charge avec evt-ecran.js (moteur d'effets et rendu : window._evtK). Le serveur (backend/evt-coupe.js) decide de tout :
    ici on anime ce qu'il envoie (evt-ct), un evenement a la fois, et on redemande la table au moindre trou.
    Table regardee : sessionStorage, donc un F5 ramene au meme endroit. */
@@ -34,8 +34,8 @@ function ticket() {
   const c = S(), ap = c.et === 'appel', n = c.n;
   if (c.et === 'annulee') return `${K.ti(T('Coupe Ludo', 'Ludo Cup'))}<div class="attend">${D.mini.coupe}</div>${K.dit('', T('La Coupe n\'a pas eu lieu', 'The Cup did not take place'), T('Il n\'y avait pas assez de joueurs présents. Ceux qui étaient là ont reçu 100 Libs.', 'Not enough players showed up. Those who did received 100 Libs.'))}`;
   const r = tours(Math.max(2, n)), vide = r[0] * 4 - n;
-  return `${K.ti(T('Coupe Ludo', 'Ludo Cup'), ap ? T('L\'appel', 'Roll call') : T('Samedi 2', 'Saturday 2'))}
-  <div class="ticket ${c.ins ? 'pris' : ''}"><div class="tk"><span>${T('Départ samedi 2 janvier', 'Starts Saturday 2 January')}</span><b>${T('16 h', '4 pm')}</b><span>${c.ins ? T('Ta place est réservée', 'Your seat is booked') : T('Heure du Bénin, entrée gratuite', 'Benin time, free entry')}</span></div><div class="souche"><span>${n}</span><small>${T(`inscrit${n > 1 ? 's' : ''}`, 'signed up')}</small></div>${c.ins ? `<em class="ins">${T('INSCRIT', 'SIGNED UP')}</em>` : ''}</div>
+  return `${K.ti(T('Coupe Ludo', 'Ludo Cup'), ap ? T('L\'appel', 'Roll call') : T('Samedi 16', 'Saturday 16'))}
+  <div class="ticket ${c.ins ? 'pris' : ''}"><div class="tk"><span>${T('Départ samedi 16 janvier', 'Starts Saturday 16 January')}</span><b>${T('16 h', '4 pm')}</b><span>${c.ins ? T('Ta place est réservée', 'Your seat is booked') : T('Heure du Bénin, entrée gratuite', 'Benin time, free entry')}</span></div><div class="souche"><span>${n}</span><small>${T(`inscrit${n > 1 ? 's' : ''}`, 'signed up')}</small></div>${c.ins ? `<em class="ins">${T('INSCRIT', 'SIGNED UP')}</em>` : ''}</div>
   ${ap ? `${K.dit(c.ins ? 'ok' : '', c.ins ? T('Reste ici, l\'appel est en cours', 'Stay here, roll call in progress') : T('L\'appel est en cours', 'Roll call in progress'), T(`${c.pres ?? 0} présent${c.pres > 1 ? 's' : ''} sur ${n}. ${c.ins ? 'Garde cette page ouverte.' : 'Il est encore temps de t\'inscrire.'}`, `${c.pres ?? 0} of ${n} here. ${c.ins ? 'Keep this page open.' : 'You can still sign up.'}`))}${cpt(T('Tirage au sort dans', 'Draw in'), c.au)}` : K.rebours(c.depart)}
   ${!M.S.pseudo ? K.pseudoV() : c.ins ? `<button class="btn" data-a="ins" data-v="0">${T('Annuler mon inscription', 'Cancel my entry')}</button>` : n >= c.max ? K.dit('', T('La Coupe est complète', 'The Cup is full'), T('Les tables se regardent en direct dès 16 h.', 'You can watch the tables live from 4 pm.')) : `<button class="btn p" data-a="ins" data-v="1">${T('Je m\'inscris', 'Sign me up')}</button>`}
   ${Z.m ? `<p class="dit non" role="status">${Z.m}</p>` : ''}

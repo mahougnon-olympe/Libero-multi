@@ -1614,9 +1614,12 @@ function sendPush(target, payload) {
 // jamais a un joueur qui est sur le site, et on s'arrete apres 10 rappels d'affilee sans reaction
 // (une reaction = revenir sur le site dans les 3 h qui suivent un rappel).
 const AUTO_PUSH_MAX_DAY = 5, AUTO_PUSH_PAUSE_AFTER = 10, AUTO_PUSH_REACT_MS = 3 * 3_600_000;
-// Evenements annonces par rappel : [samedi de debut, titre FR, titre EN].
+// Evenements annonces par rappel : [samedi de debut, titre FR, titre EN, rappel du samedi matin].
+// Rappel du samedi : absent = « commence ! », [titre FR, texte FR, titre EN, texte EN] = ce texte, 0 = aucun (evenement du dimanche).
 // N'AJOUTER UN EVENT ICI QUE QUAND IL EST CODE : on ne notifie jamais quelque chose qui n'existe pas.
-const EV_PUSH = [['2026-10-17', 'Week-end Double XP', 'Double XP weekend'], ['2027-01-02', 'Le tour du Bénin', 'The tour of Benin']];
+const EV_PUSH = [['2026-10-17', 'Week-end Double XP', 'Double XP weekend'], ['2027-01-02', 'Le tour du Bénin', 'The tour of Benin'],
+  ['2027-01-09', 'La tour du robot', 'The robot tower'], ['2027-01-16', 'Coupe Ludo', 'Ludo Cup', ["Coupe Ludo : c'est aujourd'hui", "À 16 h, heure du Bénin. L'inscription est gratuite, dans l'onglet Évents.", 'Ludo Cup: it is today', 'At 4 pm, Benin time. Free entry, in the Events tab.']],
+  ['2027-01-23', "Problème d'échecs", 'Chess problem', 0], ['2027-01-30', 'Chasse au trésor', 'Treasure hunt', 0]];
 const _beninDate = () => new Date(Date.now() + 3_600_000);
 function autoPushTry(pid, entry, kind, fr, en, opts = {}) {
   if (!webpush || !pushSubs.has(pid) || !entry || !entry.name || entry.name === 'Anonyme') return false;
@@ -1674,8 +1677,9 @@ function _autoPushTick() {
       if (evTomorrow && h >= 18 && sent.evFri !== evTomorrow[0]) {
         if (autoPushTry(pid, entry, 'evFri', [`Ce week-end : ${evTomorrow[1]}`, "C'est dans l'onglet Évents."], [`This weekend: ${evTomorrow[2]}`, "It's in the Events tab."], { mark: evTomorrow[0] })) continue;
       }
-      if (evToday && sent.evSat !== evToday[0]) {
-        if (autoPushTry(pid, entry, 'evSat', [`${evToday[1]} commence !`, "C'est maintenant, dans l'onglet Évents."], [`${evToday[2]} starts now!`, "It's on now, in the Events tab."], { mark: evToday[0] })) continue;
+      if (evToday && evToday[3] !== 0 && sent.evSat !== evToday[0]) {
+        const m = evToday[3] || [`${evToday[1]} commence !`, "C'est maintenant, dans l'onglet Évents.", `${evToday[2]} starts now!`, "It's on now, in the Events tab."];
+        if (autoPushTry(pid, entry, 'evSat', [m[0], m[1]], [m[2], m[3]], { mark: evToday[0] })) continue;
       }
       // 4a. Relance : un mot apres 3 jours d'absence, une seule fois par absence (marque = date d'envoi, comparee au dernier passage)
       if (h >= 10 && h < 20 && away >= 3 * 86_400_000 && away < 7 * 86_400_000 && (typeof sent.back3 === 'number' ? sent.back3 : 0) < (entry.lastActive || 0)) {

@@ -1,10 +1,10 @@
-// ── Chasse au tresor (dimanche 3 janvier 2027, 8 h a minuit) ──────────────────────
+// ── Chasse au tresor (dimanche 31 janvier 2027, 8 h a minuit) ──────────────────────
 // Cinq indices, cinq mots a toucher dans le chapitre 1 de « L'Affaire endormie » (gratuit). Chaque mot donne sa premiere
 // lettre ; les cinq lettres forment un mot secret. Recompense : le chapitre 2 et 100 Libs.
 // Le depot est public : les reponses n'y sont que sous forme d'empreintes. Au demarrage, le serveur retrouve les mots
 // en comparant l'empreinte de chaque mot du chapitre.
 const crypto = require('crypto');
-const JOUR = '2027-01-03';
+const JOUR = '2027-01-31';
 const LIVRE = 'affaire-endormie', CHAPITRE = 1, CADEAU = 2;
 const LIBS = 100, LIBS_DEJA = 200; // 200 si le joueur possedait deja le chapitre 2
 const COUP_DE_POUCE = 3;           // apres trois erreurs, on donne la premiere lettre

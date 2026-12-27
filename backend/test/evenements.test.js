@@ -1,4 +1,4 @@
-// Evenements du 2 et 3 janvier 2027 : saison, tour du robot, echecs, chasse au tresor, Coupe Ludo.
+// Evenements de janvier 2027 : saison, tour du robot, echecs, chasse au tresor, Coupe Ludo.
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
@@ -45,7 +45,7 @@ test('saison : dix parties donnent la carte et 120 Libs, les quatre cartes le ca
 });
 
 test('tour : niveaux, vies, nul, une montee par jour, etages payes une fois', () => {
-  const { c, ctx } = faux('2027-01-02T10:00:00+01:00');
+  const { c, ctx } = faux('2027-01-09T10:00:00+01:00');
   const t = Tour(ctx), jeux = ['connect4', 'chess'];
   const joue = (r, i = 0) => { const s = t.commence('a', jeux[i % 2], 'S' + c.t); assert.ok(s.ok, s.err); const f = t.fin('a', 'S' + c.t, r); c.t += MIN; return { ...s, ...f }; };
   assert.deepEqual([1, 2, 3, 5, 6, 8, 9, 15].map(Tour.niveau), ['easy', 'easy', 'medium', 'medium', 'hard', 'hard', 'extreme', 'extreme']);
@@ -78,7 +78,7 @@ test('echecs : chaque position du tirage a une seule solution', () => {
 });
 
 test('echecs : echauffement, tentative unique, solution cachee jusqu\'au lundi', () => {
-  const { c, ctx } = faux('2027-01-03T07:59:00+01:00');
+  const { c, ctx } = faux('2027-01-24T07:59:00+01:00');
   const e = Echecs(ctx); assert.equal(e.joue('a', { mode: 'un' }).err, 'ferme'); assert.equal(e.vue('a').un, undefined);
   c.t += 2 * MIN;
   const v = e.vue('a'), un = Echecs.solutionUn(v.un.f), deux = Echecs.solutionDeux(v.deux.f);
@@ -98,7 +98,7 @@ test('echecs : echauffement, tentative unique, solution cachee jusqu\'au lundi',
 
 test('chasse : les indices existent dans le chapitre, les lettres forment le mot, une seule recompense', () => {
   for (const lang of ['fr', 'en']) {
-    const { c, ctx } = faux('2027-01-03T12:00:00+01:00'), ch = Chasse(ctx), mots = ch.mots(lang);
+    const { c, ctx } = faux('2027-01-31T12:00:00+01:00'), ch = Chasse(ctx), mots = ch.mots(lang);
     assert.ok(mots.every(Boolean), lang);
     for (let i = 0; i < 3; i++) assert.equal(ch.touche('a', { mot: 'zzz', lang }).bon, false);
     assert.equal(ch.vue('a', lang).aide, mots[0][0].toUpperCase());
@@ -112,7 +112,7 @@ test('chasse : les indices existent dans le chapitre, les lettres forment le mot
     c.chap.add('b'); mots.forEach(m => ch.touche('b', { mot: m, lang })); ch.verifie('b', { mot: bons[0], lang }); assert.equal(c.libs.b, 200, 'chapitre deja achete : 200 Libs');
   }
   // Rien en clair dans le depot.
-  const src = fs.readFileSync(path.join(__dirname, '..', 'evt-chasse.js'), 'utf8').toLowerCase(), { ctx } = faux('2027-01-03T12:00:00+01:00');
+  const src = fs.readFileSync(path.join(__dirname, '..', 'evt-chasse.js'), 'utf8').toLowerCase(), { ctx } = faux('2027-01-31T12:00:00+01:00');
   for (const lang of ['fr', 'en']) for (const m of Chasse(ctx).mots(lang)) assert.ok(!new RegExp(`['"]${m}['"]`).test(src));
 });
 
@@ -122,7 +122,7 @@ test('coupe : nombre de tables selon les inscrits', () => {
 
 // Un tournoi complet, 400 fois plus vite.
 async function tournoi(n, absents = []) {
-  const { c, ctx } = faux('2027-01-02T15:59:00+01:00', { vitesse: 400 }), t0 = Date.now(), base = c.t;
+  const { c, ctx } = faux('2027-01-16T15:59:00+01:00', { vitesse: 400 }), t0 = Date.now(), base = c.t;
   let saut = 0; ctx.now = () => base + saut + (Date.now() - t0);
   const k = Coupe(ctx), pids = Array.from({ length: n }, (_, i) => 'p' + i);
   for (const p of pids) assert.ok(k.inscrit(p, true).ok);
