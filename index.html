@@ -138,7 +138,7 @@
   <link rel="stylesheet" href="cahier.css" media="print"
         onload="this.media='all'; if (window.__cssPret) window.__cssPret();" />
   <noscript><link rel="stylesheet" href="cahier.css" /></noscript>
-  <link rel="stylesheet" href="weekend.css?v=5" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="weekend.css?v=6" media="print" onload="this.media='all'" />
   <link rel="stylesheet" href="stickers.css?v=2" media="print" onload="this.media='all'" />
   <link rel="stylesheet" href="quickplay.css?v=1" />
   <link rel="stylesheet" href="jeux-plus.css?v=1" media="print" onload="this.media='all'" />
@@ -284,6 +284,7 @@
     <div id="hk-home" class="hk-home" hidden></div>
     <div id="bingo-home" class="hk-home bingo-home" hidden></div>
     <div id="wk-home" class="hk-home bingo-home" hidden></div>
+    <div id="evt-home" class="hk-home bingo-home" hidden></div>
     <button id="advent-home" class="advent-home" type="button" hidden></button>
 
     <div class="landing-grid">
@@ -797,6 +798,8 @@
       <p class="subtitle" id="events-screen-sub">Le calendrier des week-ends</p>
     </div>
     <section id="wk-box" hidden aria-label="Week-end"></section>
+    <!-- Programme des evenements de janvier 2027 : shadow DOM rempli par evenements.js et evt-ecran.js -->
+    <section id="evt-box" hidden style="width:100%;align-self:stretch"></section>
     <div class="evcal" id="evcal"></div>
   </div>
 
@@ -811,6 +814,9 @@
 
   <!-- ── Écran QG d'entraînement : rendu dans un shadow DOM par qg.js (banque de questions : qg-data.js, style : qg.css) ── -->
   <div id="screen-qg" class="screen" style="padding:0;gap:0;justify-content:flex-start;align-items:stretch"></div>
+
+  <!-- ── Écran d'un événement (saison, tour du robot, Coupe Ludo, échecs, chasse) : shadow DOM (evenements.js, evt-*.js, evenements.css) ── -->
+  <div id="screen-evt" class="screen" style="padding:0;gap:0;justify-content:flex-start;align-items:stretch"></div>
 
   <!-- ── Écran Snake (jeu permanent, dans l'Arcade) ── -->
   <div id="screen-snake" class="screen">
@@ -2196,6 +2202,7 @@
   <script src="snake-modes.js?v=1"></script>
   <script src="app.js" fetchpriority="high" onload="window.__appPret&&window.__appPret()" onerror="window.__appEchec&&window.__appEchec()"></script>
   <script src="weekend.js?v=1" defer></script>
+  <script src="evenements.js?v=1" defer></script>
   <script src="advent.js?v=4" defer></script>
   <script src="stickers-art.js?v=1" defer></script>
   <script src="stickers.js?v=1" defer></script>

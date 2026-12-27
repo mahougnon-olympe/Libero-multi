@@ -121,6 +121,7 @@ let myPortrait           = null; // portrait dessine (window.LiberoPortrait), nu
 let equippedP4Token      = null;
 let equippedTtt          = null;
 let equippedChess        = null;
+let equippedLudo         = null;   // plateau de Ludo (lot de la Coupe)
 let equippedSnakeSkin    = null;
 let equippedClickFx      = null;
 let equippedEmojiPack    = null;
@@ -680,7 +681,7 @@ const DICT = {
     peLockedHint:'Les éléments marqués d\'un prix sont à débloquer (40 Libs chacun).', peNeedName:'Choisis d\'abord un pseudo.',
     peNoMoney:'Pas assez de Libs pour ces éléments.', peErr:'Impossible d\'enregistrer, réessaie.',
     lockerEquip:'Équiper', lockerUnequip:'Déséquiper',
-    lockerCats:{ colors:'Couleurs de pseudo', nameeffects:'Effets de pseudo', titles:'Titres', bgs:"Fonds d'écran", bubbles:'Bulles de chat', fonts:'Polices', cursorsnakes:'Curseur', snakeskins:'Skins Snake', avatars:'Avatars', p4tokens:'Jetons Puissance 4', ttt:'Symboles Morpion', chess:"Thèmes d'échiquier", clickfx:'Particules de clic', emojipacks:"Packs d'émojis", victorybans:'Bannières de victoire', unoskins:'Skins Uno', flagframes:'Cadres de drapeau', pframes:'Cadres de portrait', soundpacks:'Packs de sons', emotes:'Emotes', honorary:'Titre honorifique' },
+    lockerCats:{ colors:'Couleurs de pseudo', nameeffects:'Effets de pseudo', titles:'Titres', bgs:"Fonds d'écran", bubbles:'Bulles de chat', fonts:'Polices', cursorsnakes:'Curseur', snakeskins:'Skins Snake', avatars:'Avatars', p4tokens:'Jetons Puissance 4', ttt:'Symboles Morpion', chess:"Thèmes d'échiquier", ludoboard:'Plateaux de Ludo', clickfx:'Particules de clic', emojipacks:"Packs d'émojis", victorybans:'Bannières de victoire', unoskins:'Skins Uno', flagframes:'Cadres de drapeau', pframes:'Cadres de portrait', soundpacks:'Packs de sons', emotes:'Emotes', honorary:'Titre honorifique' },
     lockerCardSub:'Tes cosmétiques et leurs aperçus',
     historyCardSub:'Ton historique de jeu',
     recovery:{
@@ -1065,11 +1066,11 @@ const DICT = {
     tplSold:(n, b, g) => `${b} a acheté ton modèle « ${n} » : +${g} Libs`, tplLive:n => `Ton modèle « ${n} » est en vente !`, tplRefused:n => `Ton modèle « ${n} » a été refusé.`,
     shopBubbleNames:{'bubble-citrouille':'Citrouille', 'bubble-ardoise':'Ardoise', 'bubble-ocean':'Océan', 'bubble-menthe':'Menthe', 'bubble-corail':'Corail', 'bubble-ambre':'Ambre', 'bubble-lavande':'Lavande', 'bubble-rubis':'Rubis', 'bubble-emeraude':'Émeraude', 'bubble-indigo':'Indigo', 'bubble-magenta':'Papier buvard', 'bubble-cyan':'Papier millimétré', 'bubble-crepuscule':'Crépuscule', 'bubble-aurore':'Aurore', 'bubble-sunset':'Coucher de soleil', 'bubble-tropical':'Tropical', 'bubble-arcade':'Papier kraft', 'bubble-galaxie':'Galaxie', 'bubble-verre':'Papier calque', 'bubble-or':'Or liquide', 'bubble-holographique':'Encre violette', 'bubble-cameleon':'Carte à jouer', 'bubble-live-gold':'Or Royal', 'bubble-live-silver':'Argent Poli', 'bubble-live-bronze':'Bronze Forgé' },
     shopBgTitle:'🖼 Fonds d\'écran',
-    shopBgNames:{'bg-nuitbrume':'Nuit de brume','bg-nuit':'Nuit Calme','bg-ardoise':'Ardoise Profonde','bg-brume':'Brume Violette','bg-aurore-deg':'Dégradé Aurore','bg-crepuscule':'Crépuscule au pastel','bg-cyber':'Papier millimétré','bg-circuit':'Plan de circuit au crayon','bg-hexagones':'Hexagones','bg-etoile':'Ciel Étoilé','bg-particules':'Particules Flottantes','bg-pluie':'Pluie à l\'encre','bg-vagues':'Vagues Lumineuses','bg-synthwave':'Coucher de soleil aux craies grasses','bg-nebuleuse':'Nébuleuse','bg-aurores':'Aurores Mouvantes','bg-galaxie':'Galaxie Vivante','bg-tempete':'Orage au fusain','bg-hologramme':'Papier calque','bg-wax':'Motifs Pagne','bg-marche-nuit':'Marché de Nuit','bg-terrain':'Terrain de Foot','bg-matrice':'Carnet de code','bg-harmattan':'Harmattan à l\'aquarelle','bg-orage':'Ciel d\'Orage','bg-lagune':'Coucher sur la Lagune'},
+    shopBgNames:{'bg-nuitbrume':'Nuit de brume','bg-nuit':'Nuit Calme','bg-ardoise':'Ardoise Profonde','bg-brume':'Brume Violette','bg-aurore-deg':'Dégradé Aurore','bg-crepuscule':'Crépuscule au pastel','bg-cyber':'Papier millimétré','bg-circuit':'Plan de circuit au crayon','bg-hexagones':'Hexagones','bg-etoile':'Ciel Étoilé','bg-particules':'Particules Flottantes','bg-pluie':'Pluie à l\'encre','bg-vagues':'Vagues Lumineuses','bg-synthwave':'Coucher de soleil aux craies grasses','bg-nebuleuse':'Nébuleuse','bg-aurores':'Aurores Mouvantes','bg-galaxie':'Galaxie Vivante','bg-tempete':'Orage au fusain','bg-hologramme':'Papier calque','bg-wax':'Motifs Pagne','bg-marche-nuit':'Marché de Nuit','bg-terrain':'Terrain de Foot','bg-matrice':'Carnet de code','bg-harmattan':'Harmattan à l\'aquarelle','bg-orage':'Ciel d\'Orage','bg-lagune':'Coucher sur la Lagune','bg-carnet':'Carnet de voyage'},
     shopNameEffectsTitle:'✨ Effets de pseudo',
     shopNameEffectNames:{'nameeffect-lueur':'Lueur de lune','nameeffect-blink':'Craie qui scintille','nameeffect-pulse':'Coup de surligneur','nameeffect-gradient':'Feutres qui défilent','nameeffect-sparks':'Étoiles de craie','nameeffect-glitch':'Coup de gomme','nameeffect-rainbow':'Crayons de couleur','nameeffect-flammes':'Encre rouge','nameeffect-glace':'Craie bleue','nameeffect-or':'Feuille d\'or'},
     shopTitlesTitle:'🏷️ Titres',
-    shopTitleNames:{'title-zangbeto':'Chasseur de Zangbeto','title-tactician':'Tacticien','title-strategist':'Le Stratège','title-quizmaster':'Quiz Master','title-snakeking':'Roi du Snake','title-unbeaten':'Invaincu','title-champion':'Champion','title-legend':'Légende Vivante','title-sage':'Le Sage','title-wordking':'Roi du Mot','title-unstoppable':'L\'Increvable','title-generous':'Le Généreux','title-brain':'Cerveau','title-globetrotter':'Vagabond','title-live-champion':'Champion Libero','title-live-champion2':'Libéro d\'Or','title-live-vice2':'Libéro d\'Argent','title-live-podium2':'Libéro de Bronze','title-live-remontada':'Le Rebond','title-live-eclair':'Sang-froid','title-live-vice':'Vice-champion','title-live-podium':'Podium','title-live-finalist':'Finaliste','title-live-semi':'Demi-finaliste','title-live-complet':'Inusable'},
+    shopTitleNames:{'title-zangbeto':'Chasseur de Zangbeto','title-tactician':'Tacticien','title-strategist':'Le Stratège','title-quizmaster':'Quiz Master','title-snakeking':'Roi du Snake','title-unbeaten':'Invaincu','title-champion':'Champion','title-legend':'Légende Vivante','title-sage':'Le Sage','title-wordking':'Roi du Mot','title-unstoppable':'L\'Increvable','title-generous':'Le Généreux','title-brain':'Cerveau','title-globetrotter':'Vagabond','title-live-champion':'Champion Libero','title-live-champion2':'Libéro d\'Or','title-live-vice2':'Libéro d\'Argent','title-live-podium2':'Libéro de Bronze','title-live-remontada':'Le Rebond','title-live-eclair':'Sang-froid','title-live-vice':'Vice-champion','title-live-podium':'Podium','title-live-finalist':'Finaliste','title-live-semi':'Demi-finaliste','title-live-complet':'Inusable','title-voyageur':'Grand voyageur','title-briseur':'Briseur de robot'},
     honorTitleNames:{'honor-rank1-global':'N°1 Global','honor-weekly-champ':'Champion de la semaine','honor-creator':'Créateur'},
     honorModalTitle:'Titre honorifique !',
     honorModalMsg:(titleName) => `Felicitations ! Tu es N°1 au classement global. En recompense, tu recois le titre <strong>${titleName}</strong>. Il s'affichera a cote de ton pseudo tant que tu restes premier.`,
@@ -1089,6 +1090,7 @@ const DICT = {
     shopTttNames:{'ttt-neon':'Feutres de couleur','ttt-sunmoon':'Soleil et lune au pastel','ttt-heartstar':'Cœur et étoile au stylo bille','ttt-catdog':'Chat et chien au crayon','ttt-skulllightning':'Crâne et éclair au feutre noir'},
     shopChessTitle:'♟️ Thèmes d\'échiquier',
     shopChessNames:{'chess-cyber':'Papier quadrillé','chess-frost':'Bois clair d\'iroko','chess-neon':'Ardoise à la craie','chess-marble':'Damier en carton pliant'},
+    shopLudoBoardNames:{'ludoboard-pagne':'Plateau de pagne'},
     shopClickFxTitle:'💥 Particules de clic',
     shopClickFxNames:{'clickfx-bubbles':'Bulles au crayon','clickfx-confetti':'Confettis de papier','clickfx-neon':'Coups de surligneur','clickfx-stars':'Étoiles à la craie','clickfx-firework':'Feu d\'artifice aux crayons'},
     shopEmojiPacksTitle:'🌈 Packs d\'émojis',
@@ -1504,7 +1506,7 @@ const DICT = {
     peLockedHint:'Items with a price must be unlocked (40 Libs each).', peNeedName:'Pick a username first.',
     peNoMoney:'Not enough Libs for these items.', peErr:'Could not save, try again.',
     lockerEquip:'Equip', lockerUnequip:'Unequip',
-    lockerCats:{ colors:'Name colors', nameeffects:'Name effects', titles:'Titles', bgs:'Backgrounds', bubbles:'Chat bubbles', fonts:'Fonts', cursorsnakes:'Cursor', snakeskins:'Snake skins', avatars:'Avatars', p4tokens:'Connect 4 tokens', ttt:'Tic-Tac-Toe symbols', chess:'Chessboard themes', clickfx:'Click particles', emojipacks:'Emoji packs', victorybans:'Victory banners', unoskins:'Uno skins', flagframes:'Flag frames', pframes:'Portrait frames', soundpacks:'Sound packs', emotes:'Emotes', honorary:'Honorary title' },
+    lockerCats:{ colors:'Name colors', nameeffects:'Name effects', titles:'Titles', bgs:'Backgrounds', bubbles:'Chat bubbles', fonts:'Fonts', cursorsnakes:'Cursor', snakeskins:'Snake skins', avatars:'Avatars', p4tokens:'Connect 4 tokens', ttt:'Tic-Tac-Toe symbols', chess:'Chessboard themes', ludoboard:'Ludo boards', clickfx:'Click particles', emojipacks:'Emoji packs', victorybans:'Victory banners', unoskins:'Uno skins', flagframes:'Flag frames', pframes:'Portrait frames', soundpacks:'Sound packs', emotes:'Emotes', honorary:'Honorary title' },
     lockerCardSub:'Your cosmetics and their previews',
     historyCardSub:'Your game history',
     recovery:{
@@ -1889,11 +1891,11 @@ const DICT = {
     tplSold:(n, b, g) => `${b} bought your template "${n}": +${g} Libs`, tplLive:n => `Your template "${n}" is on sale!`, tplRefused:n => `Your template "${n}" was refused.`,
     shopBubbleNames:{'bubble-citrouille':'Pumpkin', 'bubble-ardoise':'Slate', 'bubble-ocean':'Ocean', 'bubble-menthe':'Mint', 'bubble-corail':'Coral', 'bubble-ambre':'Amber', 'bubble-lavande':'Lavender', 'bubble-rubis':'Ruby', 'bubble-emeraude':'Emerald', 'bubble-indigo':'Indigo', 'bubble-magenta':'Blotting paper', 'bubble-cyan':'Graph paper', 'bubble-crepuscule':'Dusk', 'bubble-aurore':'Aurora', 'bubble-sunset':'Sunset', 'bubble-tropical':'Tropical', 'bubble-arcade':'Kraft paper', 'bubble-galaxie':'Galaxy', 'bubble-verre':'Tracing paper', 'bubble-or':'Liquid gold', 'bubble-holographique':'Violet ink', 'bubble-cameleon':'Playing card', 'bubble-live-gold':'Royal Gold', 'bubble-live-silver':'Polished Silver', 'bubble-live-bronze':'Forged Bronze' },
     shopBgTitle:'🖼 Wallpapers',
-    shopBgNames:{'bg-nuitbrume':'Misty Night','bg-nuit':'Calm Night','bg-ardoise':'Deep Slate','bg-brume':'Violet Mist','bg-aurore-deg':'Aurora Gradient','bg-crepuscule':'Pastel dusk','bg-cyber':'Graph paper','bg-circuit':'Pencil circuit plan','bg-hexagones':'Hexagons','bg-etoile':'Starry Sky','bg-particules':'Floating Particles','bg-pluie':'Ink rain','bg-vagues':'Light Waves','bg-synthwave':'Oil pastel sunset','bg-nebuleuse':'Nebula','bg-aurores':'Moving Auroras','bg-galaxie':'Living Galaxy','bg-tempete':'Charcoal storm','bg-hologramme':'Tracing paper','bg-wax':'Wax Patterns','bg-marche-nuit':'Night Market','bg-terrain':'Football Pitch','bg-matrice':'Code notebook','bg-harmattan':'Watercolour harmattan','bg-orage':'Thunder Sky','bg-lagune':'Lagoon Sunset'},
+    shopBgNames:{'bg-nuitbrume':'Misty Night','bg-nuit':'Calm Night','bg-ardoise':'Deep Slate','bg-brume':'Violet Mist','bg-aurore-deg':'Aurora Gradient','bg-crepuscule':'Pastel dusk','bg-cyber':'Graph paper','bg-circuit':'Pencil circuit plan','bg-hexagones':'Hexagons','bg-etoile':'Starry Sky','bg-particules':'Floating Particles','bg-pluie':'Ink rain','bg-vagues':'Light Waves','bg-synthwave':'Oil pastel sunset','bg-nebuleuse':'Nebula','bg-aurores':'Moving Auroras','bg-galaxie':'Living Galaxy','bg-tempete':'Charcoal storm','bg-hologramme':'Tracing paper','bg-wax':'Wax Patterns','bg-marche-nuit':'Night Market','bg-terrain':'Football Pitch','bg-matrice':'Code notebook','bg-harmattan':'Watercolour harmattan','bg-orage':'Thunder Sky','bg-lagune':'Lagoon Sunset','bg-carnet':'Travel notebook'},
     shopNameEffectsTitle:'✨ Name Effects',
     shopNameEffectNames:{'nameeffect-lueur':'Moonlight glow','nameeffect-blink':'Twinkling chalk','nameeffect-pulse':'Highlighter stroke','nameeffect-gradient':'Scrolling felt pens','nameeffect-sparks':'Chalk stars','nameeffect-glitch':'Eraser swipe','nameeffect-rainbow':'Coloured pencils','nameeffect-flammes':'Red ink','nameeffect-glace':'Blue chalk','nameeffect-or':'Gold leaf'},
     shopTitlesTitle:'🏷️ Titles',
-    shopTitleNames:{'title-zangbeto':'Zangbeto Hunter','title-tactician':'Tactician','title-strategist':'The Strategist','title-quizmaster':'Quiz Master','title-snakeking':'Snake King','title-unbeaten':'Undefeated','title-champion':'Champion','title-legend':'Living Legend','title-sage':'The Wise','title-wordking':'Word King','title-unstoppable':'Unstoppable','title-generous':'The Generous','title-brain':'Big Brain','title-globetrotter':'Globetrotter','title-live-champion':'Libero Champion','title-live-champion2':'Golden Libero','title-live-vice2':'Silver Libero','title-live-podium2':'Bronze Libero','title-live-remontada':'The Comeback','title-live-eclair':'Cool Head','title-live-vice':'Runner-up','title-live-podium':'Podium','title-live-finalist':'Finalist','title-live-semi':'Semifinalist','title-live-complet':'Ironman'},
+    shopTitleNames:{'title-zangbeto':'Zangbeto Hunter','title-tactician':'Tactician','title-strategist':'The Strategist','title-quizmaster':'Quiz Master','title-snakeking':'Snake King','title-unbeaten':'Undefeated','title-champion':'Champion','title-legend':'Living Legend','title-sage':'The Wise','title-wordking':'Word King','title-unstoppable':'Unstoppable','title-generous':'The Generous','title-brain':'Big Brain','title-globetrotter':'Globetrotter','title-live-champion':'Libero Champion','title-live-champion2':'Golden Libero','title-live-vice2':'Silver Libero','title-live-podium2':'Bronze Libero','title-live-remontada':'The Comeback','title-live-eclair':'Cool Head','title-live-vice':'Runner-up','title-live-podium':'Podium','title-live-finalist':'Finalist','title-live-semi':'Semifinalist','title-live-complet':'Ironman','title-voyageur':'Great traveller','title-briseur':'Bot breaker'},
     honorTitleNames:{'honor-rank1-global':'#1 Global','honor-weekly-champ':'Champion of the week','honor-creator':'Creator'},
     shopHonoraryBadge:'🏆 Honorary',
     shopHonoraryOwned:'Earned',
@@ -1913,6 +1915,7 @@ const DICT = {
     shopTttNames:{'ttt-neon':'Felt pens','ttt-sunmoon':'Pastel sun and moon','ttt-heartstar':'Ballpoint heart and star','ttt-catdog':'Pencil cat and dog','ttt-skulllightning':'Black marker skull and bolt'},
     shopChessTitle:'♟️ Chess Themes',
     shopChessNames:{'chess-cyber':'Squared paper','chess-frost':'Light iroko wood','chess-neon':'Chalk slate','chess-marble':'Folding cardboard board'},
+    shopLudoBoardNames:{'ludoboard-pagne':'Wax print board'},
     shopClickFxTitle:'💥 Click Particles',
     shopClickFxNames:{'clickfx-bubbles':'Pencil bubbles','clickfx-confetti':'Paper confetti','clickfx-neon':'Highlighter strokes','clickfx-stars':'Chalk stars','clickfx-firework':'Coloured pencil fireworks'},
     shopEmojiPacksTitle:'🌈 Emoji Packs',
@@ -2354,18 +2357,19 @@ const EV_CAL = [
   ['2026-12-12', [
     ['c4','sticker','Album d\'autocollants','Sticker album','Chaque partie terminée donne un sachet (6 par jour au plus) : 24 autocollants à collectionner. Les doubles s\'échangent entre amis.','Every finished game gives a pack (6 a day at most): 24 stickers to collect. Duplicates can be swapped with friends.','Album complet : un fond d\'écran exclusif à personnaliser','Full album: an exclusive wallpaper you can customize']]],
   ['2027-01-02', [
-    ['c5','sun','Saison « Vacances »','"Holidays" season','Quatre week-ends reliés, un passe de saison avec des paliers de récompenses.','Four linked weekends, a season pass with reward tiers.','Cosmétiques de saison','Season cosmetics'],
-    ['c3','robot','Revanche du robot','The bot strikes back','Le robot difficile défie tout le monde : le classement compte qui lui résiste le plus longtemps.','The hard bot challenges everyone: the leaderboard counts who holds out the longest.','Titre « Briseur de robot »','"Bot breaker" title'],
-    ['c2','dices','Coupe Ludo','Ludo Cup','Tournoi à élimination : salons de 4, le vainqueur passe au tour suivant.','Knockout tournament: rooms of 4, the winner goes to the next round.','2000 Libs et un plateau exclusif','2000 Libs and an exclusive board','Samedi après-midi','Saturday afternoon'],
+    ['c5','sun','Le tour du Bénin','The tour of Benin','Quatre week-ends, quatre cartes postales. Chaque partie finie, même perdue, fait avancer ton voyage.','Four weekends, four postcards. Every finished game, even a lost one, moves your trip forward.','Jusqu\'à 680 Libs, le fond « Carnet de voyage » et le titre « Grand voyageur »','Up to 680 Libs, the "Travel notebook" wallpaper and the "Great traveller" title'],
+    ['c3','robot','La tour du robot','The robot tower','Bats le robot étage par étage. Trois vies, une montée par jour, et il devient plus fort en montant.','Beat the robot floor by floor. Three lives, one climb a day, and it gets stronger on the way up.','10 Libs par étage et le titre « Briseur de robot » au dixième','10 Libs per floor and the "Bot breaker" title on the tenth'],
+    ['c2','dices','Coupe Ludo','Ludo Cup','Tournoi en direct : tables de 4, le vainqueur passe au tour suivant. Inscription gratuite.','Live tournament: tables of 4, the winner goes to the next round. Free entry.','2000 Libs et un plateau exclusif','2000 Libs and an exclusive board','Samedi, 16 h','Saturday, 4 pm'],
     ['c3','crown','Problème d\'échecs','Chess puzzle','Une position à résoudre (mat en 2), une seule tentative.','A position to solve (mate in 2), one attempt only.','300 Libs et un tampon « Stratège »','300 Libs and a "Strategist" stamp','Dimanche','Sunday'],
-    ['c2','book','Chasse au trésor des romans','Novel treasure hunt','Des indices cachés dans les chapitres gratuits mènent à un mot secret.','Clues hidden in the free chapters lead to a secret word.','Un chapitre payant offert et des Libs','A paid chapter for free and Libs','Dimanche','Sunday'],
-    ['c5','worm','Snake à plusieurs','Multiplayer Snake','Lancement : plusieurs serpents dans la même arène, le dernier en vie gagne la manche.','Launch: several snakes in the same arena, the last one alive wins the round.','Bonus de survie en Libs','Survival bonus in Libs']]],
+    ['c2','book','Chasse au trésor des romans','Novel treasure hunt','Cinq indices dans un chapitre gratuit mènent à un mot secret.','Five clues in a free chapter lead to a secret word.','Le chapitre 2 et 100 Libs','Chapter 2 and 100 Libs','Dimanche','Sunday']]],
   ['2027-01-09', [
     ['c5','run','Libero Run en duel','Libero Run duel','Lancement : deux coureurs sur la même piste, le premier qui tombe perd.','Launch: two runners on the same track, the first to fall loses.','500 Libs au 1er du classement des duels','500 Libs for the top of the duel leaderboard']]],
   ['2027-01-16', [
     ['c2','flag','Le Grand Quiz Bénin','The Great Benin Quiz','Pour la fête du 10 janvier : seul le thème Bénin rapporte des points d\'event.','For the 10 January holiday: only the Benin theme earns event points.','1000 Libs au 1er et le titre « Fierté du Bénin »','1000 Libs for 1st and the "Pride of Benin" title']]],
   ['2027-01-23', [
     ['c5','awale','Lancement de l\'Awalé','Awale launch','Le jeu de graines d\'Afrique de l\'Ouest arrive sur Libero, avec un tournoi d\'ouverture.','The West African seed game arrives on Libero, with an opening tournament.','1000 Libs au champion','1000 Libs for the champion']]],
+  ['2027-01-30', [
+    ['c5','worm','Snake à plusieurs','Multiplayer Snake','Lancement : plusieurs serpents dans la même arène, le dernier en vie gagne la manche.','Launch: several snakes in the same arena, the last one alive wins the round.','Bonus de survie en Libs','Survival bonus in Libs']]],
 ];
 const _EV_DAY = 86_400_000;
 function _evStart(iso) { return Date.parse(iso + 'T00:00:00+01:00'); }
@@ -2420,7 +2424,7 @@ window._evCal = (() => {
   function render() {
     const box = document.getElementById('evcal'); if (!box) return;
     const d = t(), L = _evL(), now = Date.now();
-    const weeks = EV_CAL.filter(w => _evStart(w[0]) + 2 * _EV_DAY > now);
+    const weeks = EV_CAL.filter(w => _evStart(w[0]) + 2 * _EV_DAY > now && !window._evt?.cache(w[0])); // le programme (#evt-box) montre deja ce week-end-la
     let html = _liveCtaHtml() + `<div class="evcal-ribbon"><span data-ic="trophy"></span><span>${d.evTournament}</span></div>`;
     if (!weeks.length) html += `<p class="evcal-empty">${d.evEmpty}</p>`;
     weeks.forEach(w => {
@@ -2484,7 +2488,7 @@ window._arcade = (() => {
 })();
 
 function applyLang() {
-  try { window._hkApply?.(); window._bingoApply?.(); window._qrApply?.(); window._wkApply?.(); } catch {}
+  try { window._hkApply?.(); window._bingoApply?.(); window._qrApply?.(); window._wkApply?.(); window._evtApply?.(); } catch {}
   const d = t();
   document.querySelectorAll('[data-sp-label]').forEach(el => { const v = d[el.dataset.spLabel]; if (v) el.textContent = v; });
   document.documentElement.lang = currentLang;
@@ -3056,9 +3060,10 @@ function showScreen(name) {
   if (!wasRestoring && name === 'home') window._whoReset?.['home-who']?.();
   if (!wasRestoring && name === 'trivia-home') window._whoReset?.['trivia-who']?.();
   if (name !== 'trivia-game') { try { window._sound?.quizLoop.stop(); } catch {} } // la musique du site revient
-  if (name === 'events') window._evCal?.render();
+  if (name === 'events') { window._evCal?.render(); window._evt?.programme(); }
   if (name === 'advent') window._advent?.enter();
   if (name === 'qg') window._qg?.enter();
+  if (name === 'evt') window._evt?.enter();
   try {
     const trk = (name === 'arcade' || name === 'snake') ? 'arcade' : name === 'luffy' ? 'run' : (name === 'game' || name === 'waiting') ? 'game' : 'main';
     window._sound?.music.track(trk);
@@ -4031,7 +4036,7 @@ function goToHome() {
   $('overlay-promotion').classList.add('hidden');
   clearChat();
   clearError();
-  showScreen('home');
+  showScreen(window._evt?.finJeu() || 'home'); // une partie de la tour du robot ramene a la tour
 }
 
 // ── Fin de partie ─────────────────────────────────────────────────────────────
@@ -4823,23 +4828,33 @@ function luTriangle(pl) {
   const pts = a[pl].split(' ').map(q => { const z = q.split(','); return (z[0] * LU_U).toFixed(1) + ',' + (z[1] * LU_U).toFixed(1); }).join(' ');
   return `<polygon points="${pts}" fill="${LUDO_COL[pl]}" stroke="#22252b" stroke-width="1.4"/>`;
 }
-// Decor fixe du plateau (les couleurs absentes sont estompees).
-function luBoardStatic(roles) {
-  let s = '';
+// Plateau de pagne (lot de la Coupe Ludo) : memes cases, motifs de tissu, cadre a triangles. Le dessin deborde un peu : LU_WAX_VB.
+const LU_WAX_VB = '-14 -14 388 388';
+let luWaxN = 0;
+function luWaxFond(u) {
+  const mot = { R: '#7d1424', G: '#125232', Y: '#8f3d0c', B: '#12316b' };
+  return '<defs>' + LUDO_ALL.map(p => `<pattern id="${u}${p}" width="36" height="36" patternUnits="userSpaceOnUse"><rect width="36" height="36" fill="${mot[p]}"/><circle cx="18" cy="18" r="15" fill="${LUDO_COL[p]}"/><circle cx="18" cy="18" r="10" fill="#fff1d2"/><circle cx="18" cy="18" r="6.2" fill="${mot[p]}"/><path d="M0 0L5 5M36 0L31 5M0 36L5 31M36 36L31 31" stroke="#f7c948" stroke-width="3" stroke-linecap="round"/></pattern>`).join('') +
+    `<pattern id="${u}c" x="-14" y="-14" width="24.25" height="24.25" patternUnits="userSpaceOnUse"><rect width="24.25" height="24.25" fill="#12316b"/><path d="M0 24.25L12.1 0L24.25 24.25Z" fill="#f7c948"/><path d="M6 24.25L12.1 12L18 24.25Z" fill="#c2313f"/></pattern></defs><rect x="-14" y="-14" width="388" height="388" rx="6" fill="url(#${u}c)"/><rect width="360" height="360" fill="#f3dcae"/>`;
+}
+// Decor fixe du plateau (les couleurs absentes sont estompees). pagne : le plateau exclusif de la Coupe.
+function luBoardStatic(roles, pagne) {
+  const u = pagne ? 'lw' + (++luWaxN) : '';
+  let s = pagne ? luWaxFond(u) : '';
   LUDO_ALL.forEach(p => {
     const z = LUDO_ZONE[p], on = roles.includes(p);
-    s += `<g opacity="${on ? 1 : .28}"><rect x="${z[1] * LU_U + 2}" y="${z[0] * LU_U + 2}" width="${6 * LU_U - 4}" height="${6 * LU_U - 4}" rx="12" fill="${LUDO_COL[p]}" fill-opacity=".2" stroke="${LUDO_COL[p]}" stroke-width="3"/>`;
+    s += `<g opacity="${on ? 1 : .28}"><rect x="${z[1] * LU_U + 2}" y="${z[0] * LU_U + 2}" width="${6 * LU_U - 4}" height="${6 * LU_U - 4}" rx="12" fill="${pagne ? `url(#${u}${p})` : LUDO_COL[p]}" fill-opacity="${pagne ? 1 : .2}" stroke="${LUDO_COL[p]}" stroke-width="3"/>`;
+    if (pagne) { const c = luZoneCenter(p); s += `<rect x="${c[0] - 48}" y="${c[1] - 48}" width="96" height="96" rx="16" fill="#fff1d2" stroke="#7a3d1c" stroke-width="2"/>`; }
     for (let i = 0; i < 4; i++) { const b = luBaseSpot(p, i); s += `<circle cx="${b[0]}" cy="${b[1]}" r="11" fill="${LUDO_COL[p]}" fill-opacity=".25"/>`; }
     s += '</g>';
   });
   const cell = (r, c, kind, pl, safe) => {
-    const x = c * LU_U, y = r * LU_U, fill = kind === 'track' ? '#fff' : LUDO_COL[pl];
+    const x = c * LU_U, y = r * LU_U, fill = kind === 'track' ? (pagne ? '#fff1d2' : '#fff') : LUDO_COL[pl];
     let extra = '';
     if (kind === 'start') {
       const cx = (c + .5) * LU_U, cy = (r + .5) * LU_U, rot = { R: 0, G: 90, Y: 180, B: 270 }[pl];
       extra = `<path d="M${cx - 5} ${cy + 4} l5 -9 l5 9 z" fill="#fff" transform="rotate(${rot} ${cx} ${cy})"/>`;
     }
-    return `<rect x="${x + 1}" y="${y + 1}" width="${LU_U - 2}" height="${LU_U - 2}" rx="6" fill="${fill}" fill-opacity="${kind === 'home' ? .85 : 1}" stroke="#22252b" stroke-opacity=".55" stroke-width="1.2"/>${extra}${safe && kind !== 'start' ? luStar((c + .5) * LU_U, (r + .5) * LU_U, 7, '#22252b') : ''}`;
+    return `<rect x="${x + 1}" y="${y + 1}" width="${LU_U - 2}" height="${LU_U - 2}" rx="6" fill="${fill}" fill-opacity="${kind === 'home' ? .85 : 1}" stroke="${pagne ? '#7a3d1c' : '#22252b'}" stroke-opacity=".55" stroke-width="1.2"/>${extra}${safe && kind !== 'start' ? luStar((c + .5) * LU_U, (r + .5) * LU_U, 7, pagne ? '#a5452f' : '#22252b') : ''}`;
   };
   LUDO_TRACK.forEach((t, abs) => {
     const pl = LUDO_ALL.find(p => LUDO_START[p] === abs);
@@ -4847,6 +4862,7 @@ function luBoardStatic(roles) {
   });
   LUDO_ALL.forEach(p => LUDO_HOME[p].forEach(h => { s += cell(h[0], h[1], 'home', p, false); }));
   LUDO_ALL.forEach(p => { s += luTriangle(p); });
+  if (pagne) s += `<circle cx="180" cy="180" r="12" fill="#fff1d2" stroke="#7a3d1c" stroke-width="2"/>${luStar(180, 180, 9, '#c2313f')}`;
   return s;
 }
 // Un pion : disque de la couleur du camp, portrait du joueur (ou point blanc pour le robot).
@@ -4882,7 +4898,7 @@ function buildLudo(container, state) {
   wrap.className = 'ldo-wrap';
   wrap.innerHTML =
     (top.length ? `<div class="ldo-tray" data-n="${top.length}">${top.map(luSeatHtml).join('')}</div>` : '') +
-    `<svg id="ldo-board" class="ldo-board" viewBox="0 0 360 360" role="img"><g id="ldo-st">${luBoardStatic(roles)}</g><g id="ldo-pv"></g><g id="ldo-pw"></g><g id="ldo-fx"></g></svg>` +
+    `<svg id="ldo-board" class="ldo-board" viewBox="${equippedLudo ? LU_WAX_VB : '0 0 360 360'}" role="img"><g id="ldo-st">${luBoardStatic(roles, !!equippedLudo)}</g><g id="ldo-pv"></g><g id="ldo-pw"></g><g id="ldo-fx"></g></svg>` +
     (bottom.length ? `<div class="ldo-tray" data-n="${bottom.length}">${bottom.map(luSeatHtml).join('')}</div>` : '') +
     `<div class="ldo-bar"><button id="ludo-roll" class="btn btn-primary"></button><span id="ludo-msg" class="ldo-msg"></span></div>` +
     `<label class="ldo-auto"><input type="checkbox" id="ldo-auto"><span id="ldo-auto-t"></span></label><div id="ldo-end" class="ldo-end hidden"></div>`;
@@ -6656,7 +6672,7 @@ $('btn-menu').addEventListener('click', goToHome);
 $('btn-quit').addEventListener('click', async () => {
   const q = t().quit, playing = gameActive;
   const ok = await _slateConfirm(playing
-    ? { title: q.abandonTitle, text: q.abandonAsk, ok: q.abandon, cancel: q.stay }
+    ? { title: q.abandonTitle, text: window._evt?.txtQuitte() || q.abandonAsk, ok: q.abandon, cancel: q.stay }
     : { title: q.menuTitle, text: q.menuAsk, ok: q.menuLeave });
   if (ok) goToHome();
 });
@@ -7241,7 +7257,7 @@ function _quandCalmeAccueil(cle, fn) {
 }
 
 // ── Libs : handlers socket ────────────────────────────────────────────────────
-socket.on('libs-update', ({ name: serverName, refCode, referrals, xp, level, iq, iqUnlocked, iqQuizDone, wheelDone, vipUntil, balance, pendingBoostHint, delta, nextAt, ownedCosmetics: newOwned, equippedCosmetic: newEquipped, equippedFont: newFont, equippedBubble: newBubble, equippedBackground: newBg, equippedNameEffect: newNameEffect, equippedTitle: newTitle, equippedCursorSnake: newCursorSnake, equippedAvatar: newAvatar, equippedP4Token: newP4Token, equippedTtt: newTtt, equippedChess: newChess, equippedSnakeSkin: newSnakeSkin, equippedClickFx: newClickFx, equippedEmojiPack: newEmojiPack, equippedVictoryBan: newVictoryBan, equippedSoundPack: newSoundPack, equippedUnoSkin: newUnoSkin, equippedFlagFrame: newFlagFrame, equippedPFrame: newPFrame, hwGift: newHwGift, equippedEmotes: newEmotes, refundCards: newRefundCards, refundCardsNextRefill: newRefillAt, honorTitle: newHonorTitle, pendingHonorModal: newHonorModal, badges: newBadges, onboard: newOnboard, hasAccount: newHasAccount, portrait: newPortrait, pushOn, pushPaused } = {}) => {
+socket.on('libs-update', ({ name: serverName, refCode, referrals, xp, level, iq, iqUnlocked, iqQuizDone, wheelDone, vipUntil, balance, pendingBoostHint, delta, nextAt, ownedCosmetics: newOwned, equippedCosmetic: newEquipped, equippedFont: newFont, equippedBubble: newBubble, equippedBackground: newBg, equippedNameEffect: newNameEffect, equippedTitle: newTitle, equippedCursorSnake: newCursorSnake, equippedAvatar: newAvatar, equippedP4Token: newP4Token, equippedTtt: newTtt, equippedChess: newChess, equippedLudo: newLudo, equippedSnakeSkin: newSnakeSkin, equippedClickFx: newClickFx, equippedEmojiPack: newEmojiPack, equippedVictoryBan: newVictoryBan, equippedSoundPack: newSoundPack, equippedUnoSkin: newUnoSkin, equippedFlagFrame: newFlagFrame, equippedPFrame: newPFrame, hwGift: newHwGift, equippedEmotes: newEmotes, refundCards: newRefundCards, refundCardsNextRefill: newRefillAt, honorTitle: newHonorTitle, pendingHonorModal: newHonorModal, badges: newBadges, onboard: newOnboard, hasAccount: newHasAccount, portrait: newPortrait, pushOn, pushPaused } = {}) => {
   if (pushOn !== undefined) { window._pushOn = !!pushOn; window._pushPaused = !!pushPaused; window._refreshPushBtn?.(); }
   if (newHwGift !== undefined) { window._hwGift = newHwGift; window._hwGiftCheck?.(); }
   if (newOwned !== undefined) setTimeout(() => window._pupitre?.paint(), 0);
@@ -7291,6 +7307,7 @@ socket.on('libs-update', ({ name: serverName, refCode, referrals, xp, level, iq,
     if (newP4Token     !== undefined) equippedP4Token     = newP4Token;
     if (newTtt         !== undefined) equippedTtt         = newTtt;
     if (newChess       !== undefined) { equippedChess = newChess; _applyChessTheme(newChess); }
+    if (newLudo        !== undefined) equippedLudo = newLudo;
     if (newSnakeSkin   !== undefined) equippedSnakeSkin   = newSnakeSkin;
     if (newClickFx     !== undefined) equippedClickFx     = newClickFx;
     if (newEmojiPack   !== undefined) { equippedEmojiPack = newEmojiPack; localStorage.setItem('libero_equipped_emojipack', newEmojiPack || ''); }
@@ -7367,7 +7384,7 @@ socket.on('buy-cosmetic-result', ({ ok, cosmeticId, error } = {}) => {
   }
 });
 
-socket.on('equip-cosmetic-result', ({ ok, equippedCosmetic: newCosmetic, equippedFont: newFont, equippedBubble: newBubble, equippedBackground: newBg, equippedNameEffect: newNameEffect, equippedTitle: newTitle, equippedCursorSnake: newCursorSnake, equippedAvatar: newAvatar, equippedP4Token: newP4Token, equippedTtt: newTtt, equippedChess: newChess, equippedSnakeSkin: newSnakeSkin, equippedClickFx: newClickFx, equippedEmojiPack: newEmojiPack, equippedVictoryBan: newVictoryBan, equippedSoundPack: newSoundPack, equippedUnoSkin: newUnoSkin, equippedFlagFrame: newFlagFrame, equippedPFrame: newPFrame, equippedEmotes: newEmotes } = {}) => {
+socket.on('equip-cosmetic-result', ({ ok, equippedCosmetic: newCosmetic, equippedFont: newFont, equippedBubble: newBubble, equippedBackground: newBg, equippedNameEffect: newNameEffect, equippedTitle: newTitle, equippedCursorSnake: newCursorSnake, equippedAvatar: newAvatar, equippedP4Token: newP4Token, equippedTtt: newTtt, equippedChess: newChess, equippedLudo: newLudo, equippedSnakeSkin: newSnakeSkin, equippedClickFx: newClickFx, equippedEmojiPack: newEmojiPack, equippedVictoryBan: newVictoryBan, equippedSoundPack: newSoundPack, equippedUnoSkin: newUnoSkin, equippedFlagFrame: newFlagFrame, equippedPFrame: newPFrame, equippedEmotes: newEmotes } = {}) => {
   if (ok) {
     if (newCosmetic !== undefined) equippedCosmetic = newCosmetic;
     if (newFont     !== undefined) equippedFont     = newFont;
@@ -7384,6 +7401,7 @@ socket.on('equip-cosmetic-result', ({ ok, equippedCosmetic: newCosmetic, equippe
     if (newP4Token     !== undefined) equippedP4Token     = newP4Token;
     if (newTtt         !== undefined) equippedTtt         = newTtt;
     if (newChess       !== undefined) { equippedChess = newChess; _applyChessTheme(newChess); }
+    if (newLudo        !== undefined) equippedLudo = newLudo;
     if (newSnakeSkin   !== undefined) equippedSnakeSkin   = newSnakeSkin;
     if (newClickFx     !== undefined) equippedClickFx     = newClickFx;
     if (newEmojiPack   !== undefined) { equippedEmojiPack = newEmojiPack; localStorage.setItem('libero_equipped_emojipack', newEmojiPack || ''); }
@@ -8143,7 +8161,7 @@ function _renderShopItems() {
     const owned   = honorary ? (honorTitle === id) : ownedCosmetics.includes(id);
     const isEquipped = !honorary && [equippedCosmetic, equippedFont, equippedBubble, equippedBackground,
       equippedNameEffect, equippedTitle, equippedCursorSnake, equippedAvatar,
-      equippedP4Token, equippedTtt, equippedChess, equippedSnakeSkin,
+      equippedP4Token, equippedTtt, equippedChess, equippedLudo, equippedSnakeSkin,
       equippedClickFx, equippedEmojiPack, equippedVictoryBan, equippedSoundPack, equippedUnoSkin, equippedFlagFrame, equippedPFrame, ...equippedEmotes,
     ].includes(id);
     const safeName = (name || id).replace(/"/g, '&quot;');
@@ -8738,7 +8756,7 @@ function _openShopDetail(item) {
   const owned      = honorary ? (honorTitle === id) : ownedCosmetics.includes(id);
   const isEquipped = !honorary && [equippedCosmetic, equippedFont, equippedBubble, equippedBackground,
     equippedNameEffect, equippedTitle, equippedCursorSnake, equippedAvatar,
-    equippedP4Token, equippedTtt, equippedChess, equippedSnakeSkin,
+    equippedP4Token, equippedTtt, equippedChess, equippedLudo, equippedSnakeSkin,
     equippedClickFx, equippedEmojiPack, equippedVictoryBan, equippedSoundPack, equippedUnoSkin, equippedFlagFrame, ...equippedEmotes,
   ].includes(id);
   const lblFree    = fr ? 'Gratuit' : 'Free';
@@ -9220,7 +9238,7 @@ function _realPrev(type, id, fallbackHtml) {
     const c = _SOUND_HUE[id];
     return `<div class="wave-prev"><svg viewBox="0 0 120 38" preserveAspectRatio="none" aria-hidden="true"><path d="${_WAVE_PATHS[_SOUND_WAVE[id]]}" fill="none" stroke="${c}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg></div>`;
   }
-  if (!REAL_PREVIEW_TYPES.has(type) || !id) return fallbackHtml;
+  if (!REAL_PREVIEW_TYPES.has(type) || !id || id === 'bg-carnet') return fallbackHtml; // le carnet est entierement en CSS
   // Les fonds ont deux apercus : l'ardoise (theme sombre) et le cahier (theme clair).
   const suf = (type === 'background' && document.documentElement.classList.contains('light')) ? '-light' : '';
   return `<span class="real-prev real-prev-${type}"><img src="assets/preview/${id}${suf}.webp?v=${PREVIEW_VER}" alt="" loading="lazy" decoding="async" draggable="false" onerror="this.parentNode.classList.add('is-missing')"><span class="real-prev-fb">${fallbackHtml}</span></span>`;
@@ -9242,6 +9260,7 @@ function _cosmeticPreviewHtmlBase(type, id, itemName) {
     case 'p4token':     return `<div class="shop-emoji-preview">🔴🟡</div>`;
     case 'ttt':         return `<div class="shop-emoji-preview">${_LOCKER_EMOJI.ttt[id] || '✖️⭕'}</div>`;
     case 'chess':       return `<div class="shop-emoji-preview">♟️♜</div>`;
+    case 'ludoboard':   return `<div class="shop-emoji-preview"><svg viewBox="${LU_WAX_VB}" width="84" height="84" aria-hidden="true">${luBoardStatic(LUDO_ALL, true)}</svg></div>`;
     case 'clickfx':     return `<div class="shop-emoji-preview">${_LOCKER_EMOJI.clickfx[id] || '✨'}</div>`;
     case 'emojipack':   return `<div class="shop-emoji-preview">${_LOCKER_EMOJI.emojipack[id] || '🎉'}</div>`;
     case 'victoryban':  return `<div class="shop-emoji-preview">🏆</div>`;
@@ -9261,7 +9280,7 @@ function _cosmeticNameById(id) {
   const d = t();
   const maps = ['shopBgNames', 'shopEmoteNames', 'shopCosmeticNames', 'shopNameEffectNames',
     'shopTitleNames', 'shopCursorSnakeNames', 'shopSnakeSkinNames', 'shopAvatarNames',
-    'shopBubbleNames', 'shopChessNames', 'shopClickFxNames', 'shopEmojiPackNames',
+    'shopBubbleNames', 'shopChessNames', 'shopLudoBoardNames', 'shopClickFxNames', 'shopEmojiPackNames',
     'shopSoundPackNames', 'shopUnoSkinNames', 'shopFlagFrameNames', 'shopPFrameNames', 'shopTttNames', 'shopVictoryBanNames', 'shopBundleNames'];
   for (const m of maps) { const mp = d[m]; if (mp && mp[id]) return mp[id]; }
   return id;
@@ -11885,6 +11904,7 @@ socket.on('comment-star', ({ pseudo, message, likes }) => {
       clearTimeout(autoTimer);
       hideBubble();
     }
+    if (window._lireDirect) return;
     // Montre la première étape non faite pour ce nouvel écran
     const step = STEPS.find(s => s.screen === screenName && !isDone(s.id));
     // L'ecran a pu changer entre-temps (partie reprise apres un F5) : la bulle ne se montre que sur le sien.
@@ -13087,7 +13107,15 @@ const ReadFeed = (() => {
   document.addEventListener('input', e => { if (e.target === input()) { query = e.target.value.toLowerCase(); render(); } });
   document.addEventListener('click', e => { if (e.target === overlay()) closeSheet(); });
 
-  return { load, retexte, setReaders };
+  // Ouvre directement un chapitre (chapitre gagne a la chasse au tresor).
+  async function chapitre(bookId, num) {
+    window._lireDirect = 1; showScreen('read'); window._lireDirect = 0; // pas de bulle d'aide par-dessus le chapitre
+    await load(); await reloadExclusive(bookId);
+    const bk = exclusiveBooks.find(b => b.id === bookId); if (!bk) return;
+    render(); openReader(bk, num);
+  }
+
+  return { load, retexte, setReaders, chapitre };
 })();
 window._readFeed = ReadFeed;
 
@@ -13248,7 +13276,7 @@ const BGManager = (() => {
     'bg-synthwave':'synthwave',
     // Nouveaux fonds (collections rotation).
     'bg-terrain':'aurora','bg-matrice':'aurora',
-    'bg-wax':'sunset','bg-marche-nuit':'sunset','bg-harmattan':'sunset','bg-lagune':'sunset',
+    'bg-wax':'sunset','bg-marche-nuit':'sunset','bg-harmattan':'sunset','bg-lagune':'sunset','bg-carnet':'sunset',
   };
 
   function stop() {
@@ -13901,6 +13929,7 @@ const ProfileHub = (() => {
       { type:'p4token',     icon:'<span data-ic="token"></span>', label:d.lockerCats.p4tokens,     names:d.shopP4TokenNames,     equipped:[equippedP4Token] },
       { type:'ttt',         icon:'<span data-ic="hash"></span>', label:d.lockerCats.ttt,          names:d.shopTttNames,         equipped:[equippedTtt] },
       { type:'chess',       icon:'<span data-ic="castle"></span>', label:d.lockerCats.chess,        names:d.shopChessNames,       equipped:[equippedChess] },
+      { type:'ludoboard',   icon:'<span data-ic="dices"></span>', label:d.lockerCats.ludoboard,    names:d.shopLudoBoardNames,   equipped:[equippedLudo] },
       { type:'clickfx',     icon:'<span data-ic="click"></span>', label:d.lockerCats.clickfx,      names:d.shopClickFxNames,     equipped:[equippedClickFx] },
       { type:'emojipack',   icon:'<span data-ic="smile"></span>', label:d.lockerCats.emojipacks,   names:d.shopEmojiPackNames,   equipped:[equippedEmojiPack] },
       { type:'victoryban',  icon:'<span data-ic="flag"></span>', label:d.lockerCats.victorybans,  names:d.shopVictoryBanNames,  equipped:[equippedVictoryBan] },

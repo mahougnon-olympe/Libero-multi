@@ -75,3 +75,13 @@ html:not(.light) #wk-box { --wk-ok: #8fe3a8; }
   #wk-box *, #wk-box *::before, #wk-box *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 @container wk (max-width: 430px) { .wk-slot.done .g { display: none; } }
+
+/* Evenements de janvier 2027 (evenements.js) : appel de la Coupe Ludo, visible partout ; partie de la tour du robot. */
+#evt-alerte { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 3950; width: min(94vw, 460px); box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; padding: 10px 10px 10px 14px; border: 3px solid #22252b; border-radius: 12px; background: #f7c948; color: #22252b; box-shadow: 0 5px 0 rgba(0,0,0,.4); font: 600 .9rem/1.3 var(--font-body); animation: evt-alerte .45s cubic-bezier(.16,1,.3,1); }
+#evt-alerte b { display: block; font: 400 1rem/1.2 var(--font-display); }
+#evt-alerte .go { min-height: 44px; padding: 6px 16px; border: 2px solid #22252b; border-radius: 8px; background: #173a8a; color: #fff; font: 700 .95rem var(--font-body); cursor: pointer; }
+#evt-alerte .x { width: 44px; height: 44px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; display: grid; place-items: center; }
+#evt-alerte .x svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
+@keyframes evt-alerte { from { transform: translate(-50%, 140%); } }
+@media (prefers-reduced-motion: reduce) { #evt-alerte { animation: none; } }
+#screen-game.evt-tour #btn-restart { display: none; }

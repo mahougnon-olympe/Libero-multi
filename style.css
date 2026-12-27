@@ -67,6 +67,7 @@ html.restoring[data-restore="trivia-waiting"] #screen-trivia-waiting,
 html.restoring[data-restore="events"]        #screen-events,
 html.restoring[data-restore="advent"]        #screen-advent,
 html.restoring[data-restore="qg"]            #screen-qg,
+html.restoring[data-restore="evt"]           #screen-evt,
 html.restoring[data-restore="snake"]         #screen-snake,
 html.restoring[data-restore="arcade"]        #screen-arcade,
 html.restoring[data-restore="luffy"]         #screen-luffy,
@@ -3079,6 +3080,7 @@ html.light body.bg-theme-space    { --board:#2563eb;--board2:#1d4ed8;--border:rg
 html.light body.bg-theme-synthwave{ --board:#db2777;--board2:#be185d;--border:rgba(219,39,119,.25);--glow:rgba(219,39,119,.2); }
 html.light body.bg-theme-void      { --board:#475569;--board2:#334155;--border:rgba(71,85,105,.25);--glow:rgba(71,85,105,.18); }
 html.light body.bg-theme-sunset    { --board:#e67e22;--board2:#d35400;--border:rgba(230,126,34,.25);--glow:rgba(230,126,34,.2); }
+#bg-layer.bg-carnet,     .shop-bg-preview.bg-carnet     { background-color:#2a2118;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Cg fill='none' stroke='%23f7c948' stroke-width='3' stroke-linecap='round' opacity='.2'%3E%3Cpath d='M-20 96C60 40 110 150 180 96S300 40 380 96' stroke-dasharray='2 13'/%3E%3Cpath d='M-20 276C50 330 120 220 190 276S310 330 380 276' stroke-dasharray='2 13'/%3E%3C/g%3E%3Cg fill='none' stroke='%23e9d9b6' stroke-width='2.4' opacity='.2'%3E%3Cg transform='rotate%28-14 84 186%29'%3E%3Ccircle cx='84' cy='186' r='34'/%3E%3Ccircle cx='84' cy='186' r='25'/%3E%3Cpath d='M66 186h36M112 172q11-7 22 0t22 0M114 186q11-7 21 0t21 0M112 200q11-7 22 0t22 0'/%3E%3C/g%3E%3Cg transform='rotate%289 286 200%29'%3E%3Crect x='256' y='164' width='60' height='72' rx='3' stroke-dasharray='6 4'/%3E%3Cpath d='M264 226l16-26 12 16 8-12 10 22zM300 180a7 7 0 1 0 .1 0'/%3E%3C/g%3E%3Cg transform='rotate%28-6 200 34%29'%3E%3Cpath d='M168 22h64v26h-64zM168 22l32 16 32-16'/%3E%3C/g%3E%3Cpath d='M30 330l9-22 9 22-9-6zM330 326a10 10 0 1 0 .1 0M330 316v-9'/%3E%3C/g%3E%3C/svg%3E"),linear-gradient(90deg,transparent 0 46px,rgba(214,90,90,.28) 46px 48px,transparent 48px),repeating-linear-gradient(0deg,transparent 0 31px,rgba(233,217,182,.07) 31px 32px); }
 
 /* Static CSS backgrounds · version nuit */
 #bg-layer.bg-nuit,     .shop-bg-preview.bg-nuit     { background:#06060e; }
@@ -3142,6 +3144,7 @@ html.light #bg-layer.bg-matrice,    html.light .shop-bg-preview.bg-matrice    { 
 html.light #bg-layer.bg-harmattan,  html.light .shop-bg-preview.bg-harmattan  { background:radial-gradient(ellipse at 45% 40%,rgba(214,158,74,.4) 0%,rgba(255,236,200,.9) 70%),linear-gradient(180deg,#ffecc7,#ffe0b2); }
 html.light #bg-layer.bg-orage,      html.light .shop-bg-preview.bg-orage      { background:linear-gradient(180deg,#cfd8dc 0%,#b0bec5 52%,#cfd8dc 100%); }
 html.light #bg-layer.bg-lagune,     html.light .shop-bg-preview.bg-lagune     { background:linear-gradient(180deg,#e1bee7 0%,#f8bbd0 34%,#ffcc80 70%,#ffe0b2 100%); }
+html.light #bg-layer.bg-carnet,     html.light .shop-bg-preview.bg-carnet     { background-color:#f8efdb;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Cg fill='none' stroke='%23c2313f' stroke-width='3' stroke-linecap='round' opacity='.24'%3E%3Cpath d='M-20 96C60 40 110 150 180 96S300 40 380 96' stroke-dasharray='2 13'/%3E%3Cpath d='M-20 276C50 330 120 220 190 276S310 330 380 276' stroke-dasharray='2 13'/%3E%3C/g%3E%3Cg fill='none' stroke='%237a5a34' stroke-width='2.4' opacity='.24'%3E%3Cg transform='rotate%28-14 84 186%29'%3E%3Ccircle cx='84' cy='186' r='34'/%3E%3Ccircle cx='84' cy='186' r='25'/%3E%3Cpath d='M66 186h36M112 172q11-7 22 0t22 0M114 186q11-7 21 0t21 0M112 200q11-7 22 0t22 0'/%3E%3C/g%3E%3Cg transform='rotate%289 286 200%29'%3E%3Crect x='256' y='164' width='60' height='72' rx='3' stroke-dasharray='6 4'/%3E%3Cpath d='M264 226l16-26 12 16 8-12 10 22zM300 180a7 7 0 1 0 .1 0'/%3E%3C/g%3E%3Cg transform='rotate%28-6 200 34%29'%3E%3Cpath d='M168 22h64v26h-64zM168 22l32 16 32-16'/%3E%3C/g%3E%3Cpath d='M30 330l9-22 9 22-9-6zM330 326a10 10 0 1 0 .1 0M330 316v-9'/%3E%3C/g%3E%3C/svg%3E"),linear-gradient(90deg,transparent 0 46px,rgba(210,58,79,.4) 46px 48px,transparent 48px),repeating-linear-gradient(0deg,transparent 0 31px,rgba(122,90,52,.14) 31px 32px); }
 
 /* Shop bg preview card */
 .shop-bg-preview { width:100%;height:56px;border-radius:8px;margin-bottom:2px; }

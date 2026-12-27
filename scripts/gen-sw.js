@@ -5,7 +5,7 @@ const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const ROOT = path.join(__dirname, '..'), SW = path.join(ROOT, 'sw.js');
 // Indispensable pour ouvrir le site et jouer.
 const COQUILLE = ['index.html', 'style.css', 'cahier.css', 'config.js', 'vendor/socket.io.min.js', 'app.js', 'wordle-words.js', 'libe-faq.js', 'portrait.js',
-  'onb-quick.js', 'flags-data.js', 'snake-modes.js', 'weekend.css', 'stickers.css', 'quickplay.css', 'weekend.js', 'advent.js', 'stickers-art.js', 'stickers.js',
+  'onb-quick.js', 'flags-data.js', 'snake-modes.js', 'weekend.css', 'stickers.css', 'quickplay.css', 'weekend.js', 'evenements.js', 'advent.js', 'stickers-art.js', 'stickers.js',
   'quickplay.js', 'regles.js', 'jeux-plus.css', 'qg.js', 'icons3d.js', 'manifest.json', 'assets/icon-192.png', 'assets/logo-full.svg', 'assets/logo-icon.svg'];
 // Charge a la demande ; garde en reserve plus tard, quand la connexion est au repos.
 const IGNORE = new Set(['sw.js']);
