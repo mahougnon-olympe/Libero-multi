@@ -1049,6 +1049,7 @@ tr.clickable:hover td, .player-chip:hover { background:var(--card2); border-colo
       return m + ' min';
     }
 
+    var PLAYERS_TOTAL = 0;
     var LAST_PLAYERS = []; // pour retrouver la ref d'un compte actuel par pseudo
 
     function renderResets(list) {
@@ -1122,7 +1123,8 @@ tr.clickable:hover td, .player-chip:hover { background:var(--card2); border-colo
         if (PLAYERS_SORT === 'name') return (a.name || '').localeCompare(b.name || '');
         return ((b.games || 0) + (b.quizzes || 0)) - ((a.games || 0) + (a.quizzes || 0));
       });
-      $('players-pill').textContent = arr.length + (q ? ' / ' + (LAST_PLAYERS || []).length : '');
+      var total = (LAST_PLAYERS || []).length;
+      $('players-pill').textContent = arr.length + (q ? ' / ' + total : (PLAYERS_TOTAL > total ? ' affichés sur ' + PLAYERS_TOTAL : ''));
       if (!arr.length) { $('players-list').innerHTML = '<p class="empty">Aucun joueur.</p>'; return; }
       $('players-list').innerHTML = arr.map(function (p) {
         return '<button type="button" class="player-chip" data-ref="' + esc(p.ref) + '">'
@@ -1386,7 +1388,7 @@ tr.clickable:hover td, .player-chip:hover { background:var(--card2); border-colo
     }
 
     function render(d) {
-      LAST_PLAYERS = d.players || [];
+      LAST_PLAYERS = d.players || []; PLAYERS_TOTAL = (d.totals && d.totals.players) || 0;
       renderKpis(d);
       renderPeriods(d.periods);
       renderFunnel(d.funnel);

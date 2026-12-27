@@ -6601,8 +6601,13 @@ function _aggregatePlayers() {
   for (const [pid, v] of libs)              { const p = get(pid); setName(p, v.name); p.libs = v.balance || 0; p.lastActive = v.lastActive || 0; }
   return [...map.entries()]
     .map(([pid, p]) => ({ ...p, name: p.name || 'Anonyme', games: p.wins + p.losses + p.draws, lastActive: p.lastActive || 0, ref: _playerRef(pid) }))
-    .sort((a, b) => (b.games + b.quizzes) - (a.games + a.quizzes))
-    .slice(0, 300);
+    .filter(p => p.name !== 'Anonyme' || p.games || p.quizzes || p.snakeHs || p.luffyHs)
+    .sort((a, b) => (b.games + b.quizzes) - (a.games + a.quizzes));
+}
+// Tableau de bord : on n'envoie que les 300 plus gros joueurs et les 300 derniers venus ; les totaux, eux, portent sur tout le monde.
+function _playersForAdmin(all) {
+  const keep = new Set([...all.slice(0, 300), ...all.slice().sort((a, b) => b.lastActive - a.lastActive).slice(0, 300)]);
+  return all.filter(p => keep.has(p));
 }
 
 // Detail complet d'un joueur (clé admin requise) : stats + streak + cosmétiques
@@ -6896,7 +6901,7 @@ app.get('/admin/stats', async (req, res) => {
         out.forEach(p => { stages[p.stage]++; });
         return { inactive7: out.slice(0, 100), inactive7Total: out.length, inactive7Stages: stages };
       })(),
-      players,
+      players: _playersForAdmin(players),
       comments: commentsPayload,
       purchases: recentPurchases,
       botLogs: botLogsOut,
