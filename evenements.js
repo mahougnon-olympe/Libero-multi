@@ -44,7 +44,7 @@
   // ── Chargement des ecrans, a la demande ──
   let p = null;
   const script = src => new Promise((ok, ko) => { const s = document.createElement('script'); s.src = src; s.async = false; s.onload = ok; s.onerror = ko; document.head.appendChild(s); });
-  M.charge = () => p || (p = script('evt-dessins.js?v=2').then(() => Promise.all([script('evt-ecran.js?v=2'), script('evt-tournoi.js?v=2')])).then(() => M.mod, () => { p = null; return null; }));
+  M.charge = () => p || (p = script('evt-dessins.js?v=3').then(() => Promise.all([script('evt-ecran.js?v=3'), script('evt-tournoi.js?v=3')])).then(() => M.mod, () => { p = null; return null; }));
   function attente(h, relance) {
     if (h.shadowRoot) return;
     h.innerHTML = `<p style="padding:28px 16px;text-align:center;color:var(--muted)">${T('Ouverture du carnet...', 'Opening the notebook...')}</p>`;

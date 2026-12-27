@@ -33,7 +33,8 @@ const TROUPE={saison:`<svg viewBox="-2 -4 64 50">${zem}</svg>`,
  echecs:`<img src="assets/pieces/celtic/bK.svg" alt="">`,
  chasse:`<svg viewBox="0 0 72 50"><g class="t-a1"><path d="M36 12Q22 2 4 8V38Q22 32 36 42Z" fill="#fbf6e8" stroke="#22252b" stroke-width="2.6" stroke-linejoin="round"/><path d="M11 16Q20 13 29 17M11 24Q20 21 29 25" fill="none" stroke="#8a7a5c" stroke-width="2.2"/></g><g class="t-a2"><path d="M36 12Q50 2 68 8V38Q50 32 36 42Z" fill="#fffdf4" stroke="#22252b" stroke-width="2.6" stroke-linejoin="round"/><path d="M43 17Q52 13 61 16M43 25Q52 21 61 24" fill="none" stroke="#8a7a5c" stroke-width="2.2"/></g></svg>`};
 const cadeau=o=>`<g class="cad ${o?'o':''}"><rect x="-8" y="-5" width="16" height="12" rx="1.5" fill="#f7c948" stroke="#22252b" stroke-width="1.8"/><path d="M0 -5V7" stroke="#d23a4f" stroke-width="3"/><g class="couv"><rect x="-9.5" y="-10" width="19" height="6" rx="1.5" fill="#f7c948" stroke="#22252b" stroke-width="1.8"/><path d="M0 -10Q-8 -18 -6 -10ZM0 -10Q8 -18 6 -10Z" fill="#d23a4f" stroke="#22252b" stroke-width="1.2"/></g></g>`;
-const piece$=`<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.6" fill="#f7c948" stroke="#8a5a10" stroke-width="1.8"/><path d="M8 5.5V14H13" fill="none" stroke="#8a5a10" stroke-width="2.2"/></svg>`;
+// Le symbole des Libs est l'eclair du site (.bolt de cahier.css), jamais une piece.
+const eclair=`<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 1 3 9h4l-1 6 6.5-8.5h-4z" fill="var(--accent)"/></svg>`;
 const cadenas=`<svg class="cadenas" viewBox="0 0 60 74" aria-hidden="true"><path class="anse" d="M16 34V20Q16 6 30 6Q44 6 44 20V34" fill="none" stroke="#5b6b78" stroke-width="7"/><rect x="7" y="32" width="46" height="36" rx="6" fill="#f7c948" stroke="#22252b" stroke-width="3"/><circle cx="30" cy="47" r="5" fill="#22252b"/><path d="M30 48V58" stroke="#22252b" stroke-width="5"/></svg>`;
 // Une table de quatre places : couleurs du Ludo du site (vert en haut a gauche, jaune, bleu, rouge). Rond vide = robot.
 const LC={R:'#e2485d',G:'#1f9d5c',Y:'#e8a900',B:'#2f6fe0'};
@@ -56,5 +57,5 @@ const DEF=[[0,0],[0,-90],[-90,0],[90,0],[0,90],[0,180]];
 const de3=n=>`<div class="de3"><div class="cube" style="transform:rotateX(${DEF[n-1][0]}deg) rotateY(${DEF[n-1][1]}deg)">${[1,2,3,4,5,6].map(k=>`<i class="f${k}">${'<u></u>'.repeat(k)}</i>`).join('')}</div></div>`;
 
 const sac='<svg viewBox="0 0 84 96"><path d="M20 26Q-4 60 14 86Q42 100 70 86Q88 60 64 26Z" fill="#c2313f" stroke="#22252b" stroke-width="3"/><path d="M18 20Q42 34 66 20L62 8Q54 16 48 6Q42 16 36 6Q30 16 22 8Z" fill="#c2313f" stroke="#22252b" stroke-width="3"/><path d="M17 25Q42 37 67 25" fill="none" stroke="#f7c948" stroke-width="5"/></svg>';
-window._evtD={LIEU,post,svg,I,RC,robot,grimpeur,zem,TROUPE,cadeau,piece$,cadenas,LC,table,pionS,mini,LG,pt,zpos,dechire,routeSvg,DEF,de3,sac};
+window._evtD={LIEU,post,svg,I,RC,robot,grimpeur,zem,TROUPE,cadeau,eclair,cadenas,LC,table,pionS,mini,LG,pt,zpos,dechire,routeSvg,DEF,de3,sac};
 })();

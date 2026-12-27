@@ -1207,7 +1207,7 @@ const DICT = {
     liveHome:{ q:'Quart de finale', s:'Demi-finale', f:'Finale', title:'Quiz en direct', opensIn:'La salle ouvre dans', startsIn:'Début dans', live:'La session est en cours', soon:'Prochaine étape bientôt', enter:'Entrer dans le salon', watch:'Voir le tournoi', day:'j' },
     pfpNotif:'Crée ton portrait', pfpNotifHint:'Les autres te voient encore comme une silhouette. Dessine-le et gagne 50 Libs.', pfpRemTitle:'Ton portrait t\'attend', pfpRemText:'Dessine ton visage en une minute et gagne 50 Libs.', pfpRemGo:'Créer mon portrait', pfpRemLater:'Plus tard', giftNotif:"Tes cadeaux du tournoi t'attendent", giftNotifEnv:"Ton enveloppe du tournoi t'attend encore", giftNotifHint:'Touche pour ouvrir ton coffre-fort',
     livePill:'EN DIRECT', liveOpenPill:'SALLE OUVERTE', liveCtaT:'Quiz en direct', liveCtaOpen:'La salle est ouverte, rejoins-nous', liveCtaNext:'Le tournoi du week-end, en trois sessions', 
-    evMonths:['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'], evThisWeekend:x=>`Ce week-end : ${x}`, evNext:x=>`Prochain : ${x}`, evNews:x=>`<strong>Ce week-end</strong> : ${x}`, evNewsNext:(x,n)=>`<strong>Prochain évent</strong> : ${x}, dans ${n} jour${n>1?'s':''}`, evCalendarSub:'Le calendrier des week-ends', evTournament:'Tous les samedis : <b>tournoi</b>, 2000 Libs au champion.', evEmpty:'Les prochains évents arrivent bientôt.', evLive:'En cours', evReward:'Récompense', evNote:'Touche un évent pour voir ses règles. Les dates peuvent encore bouger.',
+    evMonths:['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'], evThisWeekend:x=>`Ce week-end : ${x}`, evNext:x=>`Prochain : ${x}`, evNews:x=>`<strong>Ce week-end</strong> : ${x}`, evNewsNext:(x,n)=>`<strong>Prochain évent</strong> : ${x}, dans ${n} jour${n>1?'s':''}`, evCalendarSub:'Le calendrier des week-ends', evTournament:'Tous les samedis : <b>tournoi</b>, 2000 Libs au champion.', evEmpty:'Les prochains évents arrivent bientôt.', evLive:'En cours', evReward:'Récompense', evNote:'Touche un évent pour voir ce qu\'on y gagne. Les dates peuvent encore bouger.',
     arcadeTitle:'Arcade', arcadeSub:'Des jeux rapides, tous les jours', arcadeRunDesc:'Aide Libero à courir le plus loin possible ! Saute les obstacles, baisse-toi sous ceux qui volent.', arcadeSnakeDesc:'Mange des pommes pour faire grandir ton serpent, sans mordre ta queue.', arcadeTabRun:'Libero Run', arcadeTabSnake:'Snake', arcadeLbTitle:'Classements', snakeUnit:'pommes', shareCard:{ quiz:'Quiz', pts:'pts', solo:'Quiz solo', brand:'Joue avec moi sur', rankOf:(r,n)=>`${r}${r===1?'er':'e'} sur ${n}` }, podium:{ title:'Résultats', sub:'Quiz à plusieurs', banner:'CHAMPION DU QUIZ', skip:'Passer', done:'Voir les résultats', you:'toi', msgWin:'Tu es le meilleur de la partie !', msgClose:n=>`Plus que ${n} point${n>1?'s':''} pour la couronne. Revanche ?`, msgOut:r=>`Tu finis ${r}e. Le podium t'attend la prochaine fois !` }, soundpackRefund:n=>`Les packs de sons ont quitté la boutique : ${n} Libs te sont rendus.`, inArcade:'Dans l\'Arcade',
     eventsDescLocked:'Week-end prochain',
     eventsLockedCard: days => `📅 Dans ${days} j`,
@@ -2032,7 +2032,7 @@ const DICT = {
     liveHome:{ q:'Quarterfinal', s:'Semifinal', f:'Final', title:'Live quiz', opensIn:'The room opens in', startsIn:'Starts in', live:'The session is under way', soon:'Next step soon', enter:'Enter the room', watch:'See the tournament', day:'d' },
     pfpNotif:'Create your portrait', pfpNotifHint:'Others still see you as a silhouette. Draw it and get 50 Libs.', pfpRemTitle:'Your portrait is waiting', pfpRemText:'Draw your face in a minute and get 50 Libs.', pfpRemGo:'Create my portrait', pfpRemLater:'Later', giftNotif:'Your tournament gifts are waiting', giftNotifEnv:'Your tournament envelope is still waiting', giftNotifHint:'Tap to open your vault',
     livePill:'LIVE', liveOpenPill:'ROOM OPEN', liveCtaT:'Live quiz', liveCtaOpen:'The room is open, join us', liveCtaNext:'The weekend tournament, in three sessions', 
-    evMonths:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], evThisWeekend:x=>`This weekend: ${x}`, evNext:x=>`Next: ${x}`, evNews:x=>`<strong>This weekend</strong>: ${x}`, evNewsNext:(x,n)=>`<strong>Next event</strong>: ${x}, in ${n} day${n>1?'s':''}`, evCalendarSub:'The weekend calendar', evTournament:'Every Saturday: <b>tournament</b>, 2000 Libs for the champion.', evEmpty:'The next events are coming soon.', evLive:'Live', evReward:'Reward', evNote:'Tap an event to see its rules. Dates may still change.',
+    evMonths:['January','February','March','April','May','June','July','August','September','October','November','December'], evThisWeekend:x=>`This weekend: ${x}`, evNext:x=>`Next: ${x}`, evNews:x=>`<strong>This weekend</strong>: ${x}`, evNewsNext:(x,n)=>`<strong>Next event</strong>: ${x}, in ${n} day${n>1?'s':''}`, evCalendarSub:'The weekend calendar', evTournament:'Every Saturday: <b>tournament</b>, 2000 Libs for the champion.', evEmpty:'The next events are coming soon.', evLive:'Live', evReward:'Reward', evNote:'Tap an event to see what you can win. Dates may still change.',
     arcadeTitle:'Arcade', arcadeSub:'Quick games, every day', arcadeRunDesc:'Help Libero run as far as possible! Jump over obstacles, duck under the flying ones.', arcadeSnakeDesc:'Eat apples to make your snake grow, without biting your own tail.', arcadeTabRun:'Libero Run', arcadeTabSnake:'Snake', arcadeLbTitle:'Leaderboards', snakeUnit:'apples', shareCard:{ quiz:'Quiz', pts:'pts', solo:'Solo quiz', brand:'Play with me on', rankOf:(r,n)=>`${r}${r===1?'st':r===2?'nd':r===3?'rd':'th'} of ${n}` }, podium:{ title:'Results', sub:'Multiplayer quiz', banner:'QUIZ CHAMPION', skip:'Skip', done:'See the results', you:'you', msgWin:'You are the best of the game!', msgClose:n=>`Only ${n} point${n>1?'s':''} away from the crown. Rematch?`, msgOut:r=>`You finished ${r}th. The podium awaits you next time!` }, soundpackRefund:n=>`Sound packs have left the shop: ${n} Libs have been refunded to you.`, inArcade:'In the Arcade',
     eventsDescLocked:'Next weekend',
     eventsLockedCard: days => `📅 In ${days}d`,
@@ -2389,12 +2389,11 @@ function _evNow() {
   return { cur, next };
 }
 const _evL = () => (currentLang === 'en' ? 1 : 0);
+// Le titre d'un week-end, comme dans le programme : « 6 et 7 février », « 31 octobre et 1er novembre ».
 function _evDates(iso) {
-  const a = new Date(_evStart(iso) + 3_600_000), b = new Date(a.getTime() + _EV_DAY);
-  const m = d => t().evMonths[d.getUTCMonth()];
-  return a.getUTCMonth() === b.getUTCMonth()
-    ? { big: `${a.getUTCDate()}-${b.getUTCDate()}`, small: m(a) }
-    : { big: `${a.getUTCDate()} ${m(a)}`, small: `${b.getUTCDate()} ${m(b)}` };
+  const a = new Date(_evStart(iso) + 3_600_000), b = new Date(a.getTime() + _EV_DAY), L = _evL();
+  const j = d => (!L && d.getUTCDate() === 1 ? '1er' : d.getUTCDate()), m = d => t().evMonths[d.getUTCMonth()];
+  return `${j(a)}${a.getUTCMonth() === b.getUTCMonth() ? '' : ' ' + m(a)} ${L ? 'and' : 'et'} ${j(b)} ${m(b)}`;
 }
 
 function _updateEventCountdown() {
@@ -2429,13 +2428,12 @@ window._evCal = (() => {
     const box = document.getElementById('evcal'); if (!box) return;
     const d = t(), L = _evL(), now = Date.now();
     const weeks = EV_CAL.filter(w => _evStart(w[0]) + 2 * _EV_DAY > now && !window._evt?.cache(w[0])); // le programme (#evt-box) montre deja ce week-end-la
-    let html = _liveCtaHtml() + `<div class="evcal-ribbon"><span data-ic="trophy"></span><span>${d.evTournament}</span></div>`;
+    let html = _liveCtaHtml();
     if (!weeks.length) html += `<p class="evcal-empty">${d.evEmpty}</p>`;
     weeks.forEach(w => {
       const live = now >= _evStart(w[0]);
-      const dt = _evDates(w[0]);
       html += `<div class="evcal-wk${live ? ' live' : ''}">${live ? `<span class="evcal-stamp">${d.evLive}</span>` : ''}
-        <div class="evcal-date">${dt.big}<small>${dt.small}</small></div><div class="evcal-evs">` +
+        <h3 class="evcal-date">${_evDates(w[0])}</h3><div class="evcal-evs">` +
         w[1].map((e, k) => {
           const id = w[0] + ':' + k, on = open === id;
           return `<button type="button" class="evcal-ev ${e[0]}${on ? ' open' : ''}" data-id="${id}" aria-expanded="${on}">
@@ -2443,7 +2441,7 @@ window._evCal = (() => {
             <span class="evcal-more">${e[4 + L]}<em>${d.evReward} : ${e[6 + L]}</em></span></span></button>`;
         }).join('') + '</div></div>';
     });
-    html += `<p class="evcal-note">${d.evNote}</p>`;
+    html += `<div class="evcal-ribbon"><span data-ic="trophy"></span><span>${d.evTournament}</span></div><p class="evcal-note">${d.evNote}</p>`;
     box.innerHTML = html;
     try { window.paintUiIcons?.(box); } catch {} // au demarrage (F5), les icones ne sont pas encore pretes : elles seront peintes ensuite
   }
@@ -3770,7 +3768,7 @@ function _bingoLoad() {
   if (window.LiberoBingo) { window.LiberoBingo.init(socket); if (window._bingo) window.LiberoBingo.setState(window._bingo); return Promise.resolve(window.LiberoBingo); }
   if (_bingoLoadP) return _bingoLoadP;
   _bingoLoadP = new Promise(res => {
-    const sc = document.createElement('script'); sc.src = 'bingo.js?v=3';
+    const sc = document.createElement('script'); sc.src = 'bingo.js?v=4';
     sc.onload = () => { try { window.LiberoBingo.init(socket); if (window._bingo) window.LiberoBingo.setState(window._bingo); } catch {} res(window.LiberoBingo); };
     sc.onerror = () => { _bingoLoadP = null; res(null); };
     document.head.appendChild(sc);
@@ -14173,7 +14171,7 @@ window._profileSections = ProfileSections;
     <circle cx="54" cy="58" r="4" fill="${K}"/><circle cx="55.5" cy="56.5" r="1.3" fill="#fff"/>
     <path d="M46 84q6 4 10 0" fill="none" stroke="#d2607e" stroke-width="2.5" stroke-linecap="round"/>
     <rect x="76" y="32" width="30" height="7" rx="3.5" fill="#5a1a2a" stroke="${K}" stroke-width="2.5"/>
-    <g style="animation:coin 2.6s ease-in infinite"><ellipse cx="91" cy="14" rx="11" ry="11" fill="url(#pgC)" stroke="${K}" stroke-width="2.5"/><ellipse cx="91" cy="14" rx="7" ry="7" fill="none" stroke="#a3780a" stroke-width="1.4"/><text x="91" y="18.5" text-anchor="middle" font-family="Archivo Black" font-size="11" fill="#7a5508">L</text></g>
+    <g style="animation:coin 2.6s ease-in infinite"><ellipse cx="91" cy="14" rx="11" ry="11" fill="url(#pgC)" stroke="${K}" stroke-width="2.5"/><ellipse cx="91" cy="14" rx="7" ry="7" fill="none" stroke="#a3780a" stroke-width="1.4"/><path d="M9.5 1 3 9h4l-1 6 6.5-8.5h-4z" transform="translate(84 7) scale(.88)" fill="#7a5508"/></g>
     <g transform="translate(118 96)"><ellipse cx="0" cy="8" rx="13" ry="4.5" fill="#a3780a" stroke="${K}" stroke-width="2"/><ellipse cx="0" cy="4" rx="13" ry="4.5" fill="#d9a520" stroke="${K}" stroke-width="2"/><ellipse cx="0" cy="0" rx="13" ry="4.5" fill="url(#pgC)" stroke="${K}" stroke-width="2"/></g></svg>`,
   pouch:`<svg viewBox="0 0 170 130" aria-hidden="true"><defs>${G('trB','#5f86d6','#2c4f9e')}${G('trZ','#f6d36b','#c99a1c','1','0')}</defs>
     <ellipse cx="86" cy="118" rx="70" ry="7" fill="rgba(0,0,0,.22)"/>
@@ -14286,7 +14284,7 @@ window._profileSections = ProfileSections;
     floppy:S('0 0 120 90',`<path d="M34 14h44l12 12v50H34z" fill="#173a8a" stroke="${K}" stroke-width="2.5"/><rect x="44" y="14" width="28" height="18" fill="#b9bec6" stroke="${K}" stroke-width="2"/><rect x="42" y="46" width="40" height="26" fill="#fffdf3" stroke="${K}" stroke-width="2"/><path d="M48 54h28M48 62h20" stroke="#7fa7df" stroke-width="2"/>`),
     gear:S('0 0 120 90',`<g transform="translate(60 45)"><g style="transform-origin:0 0;animation:spin 10s linear infinite"><path d="${[...Array(8)].map((_,i)=>{const a=i*.785,b=a+.3,c=a+.48,d=a+.785;return `${i?'L':'M'}${(26*Math.cos(a)).toFixed(1)} ${(26*Math.sin(a)).toFixed(1)}L${(34*Math.cos(b)).toFixed(1)} ${(34*Math.sin(b)).toFixed(1)}L${(34*Math.cos(c)).toFixed(1)} ${(34*Math.sin(c)).toFixed(1)}L${(26*Math.cos(d)).toFixed(1)} ${(26*Math.sin(d)).toFixed(1)}`}).join('')}z" fill="#9aa3ad" stroke="${K}" stroke-width="2.5" stroke-linejoin="round"/><circle r="10" fill="var(--card)" stroke="${K}" stroke-width="2.5"/></g></g>`),
     eraser:S('0 0 120 90',`<g transform="rotate(-14 60 45)"><rect x="28" y="30" width="64" height="30" rx="4" fill="#ffb7c5" stroke="${K}" stroke-width="2.5"/><rect x="28" y="30" width="26" height="30" fill="#3d64b8" stroke="${K}" stroke-width="2.5"/></g><path d="M20 76q14-4 28 0" stroke="${K}" stroke-width="1.6" fill="none" stroke-dasharray="2 4"/>`),
-    piggy:S('0 0 140 104',`<ellipse cx="68" cy="58" rx="44" ry="32" fill="#ffb7c5" stroke="${K}" stroke-width="3"/><path d="M28 50q-14-4-14 8t14 6" fill="#ffb7c5" stroke="${K}" stroke-width="3"/><circle cx="20" cy="58" r="2" fill="${K}"/><path d="M56 30l-6-14 16 8" fill="#ffb7c5" stroke="${K}" stroke-width="3" stroke-linejoin="round"/><circle cx="40" cy="48" r="3" fill="${K}"/><rect x="56" y="26" width="26" height="6" rx="3" fill="${K}"/><path d="M42 86v10M90 86v10M52 88v8M80 88v8" stroke="${K}" stroke-width="7" stroke-linecap="round"/><circle cx="70" cy="14" r="9" fill="#ffe169" stroke="${K}" stroke-width="2.5"/><text x="70" y="18" text-anchor="middle" font-family="Archivo Black" font-size="10" fill="${K}">L</text>`),
+    piggy:S('0 0 140 104',`<ellipse cx="68" cy="58" rx="44" ry="32" fill="#ffb7c5" stroke="${K}" stroke-width="3"/><path d="M28 50q-14-4-14 8t14 6" fill="#ffb7c5" stroke="${K}" stroke-width="3"/><circle cx="20" cy="58" r="2" fill="${K}"/><path d="M56 30l-6-14 16 8" fill="#ffb7c5" stroke="${K}" stroke-width="3" stroke-linejoin="round"/><circle cx="40" cy="48" r="3" fill="${K}"/><rect x="56" y="26" width="26" height="6" rx="3" fill="${K}"/><path d="M42 86v10M90 86v10M52 88v8M80 88v8" stroke="${K}" stroke-width="7" stroke-linecap="round"/><circle cx="70" cy="14" r="9" fill="#ffe169" stroke="${K}" stroke-width="2.5"/><path d="M9.5 1 3 9h4l-1 6 6.5-8.5h-4z" transform="translate(63.6 7.6) scale(.8)" fill="${K}"/>`),
     pouch:S('0 0 140 104',`<path d="M14 40q0-14 14-14h84q14 0 14 14v34q0 14-14 14H28q-14 0-14-14z" fill="#3d64b8" stroke="${K}" stroke-width="3"/><path d="M14 44h112" stroke="#e0a800" stroke-width="5"/><path d="M14 44h112" stroke="${K}" stroke-width="1.4" stroke-dasharray="4 3"/><rect x="104" y="36" width="14" height="18" rx="3" fill="#b9bec6" stroke="${K}" stroke-width="2.5"/><path d="M36 26l-6-18 10 2 2 16M52 26l2-20 8 0-2 20M70 26l8-16 7 4-7 12" fill="#ffd54a" stroke="${K}" stroke-width="2.4" stroke-linejoin="round"/>`),
     bigagenda:S('0 0 140 104',`<rect x="30" y="8" width="80" height="90" rx="6" fill="#2f8a55" stroke="${K}" stroke-width="3"/><rect x="38" y="16" width="64" height="74" fill="#fffdf3" stroke="${K}" stroke-width="2"/><path d="M46 32h48M46 44h40M46 56h44M46 68h28" stroke="#7fa7df" stroke-width="2.4"/><path d="M47 32l3 3 6-6M47 44l3 3 6-6" stroke="#d23a4f" stroke-width="2.4" fill="none"/><rect x="88" y="2" width="10" height="26" fill="#d23a4f" stroke="${K}" stroke-width="2"/>`)
   };

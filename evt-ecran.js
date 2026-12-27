@@ -3,11 +3,11 @@
    - Une vue = V[nom] : s() dessine la scene, x() la colonne d'aide. ENTREE[nom] joue l'arrivee. A = les actions des boutons (data-a).
    - Une seule scene animee a la fois (seq) ; changer d'ecran l'arrete net. Les animations se taisent si l'appareil demande moins de mouvement,
      et les secousses et flashs suivent le reglage « Effets lumineux » du site.
-   - Les gains sont deja credites par le serveur : ici, les pieces ne font que voler jusqu'au compteur. */
+   - Les gains sont deja credites par le serveur : ici, les eclairs ne font que voler jusqu'au compteur. */
 (function () {
 'use strict';
 const M = window._evt, D = window._evtD, T = M.T, EH = _escHtml;
-const { I, RC, robot, grimpeur, TROUPE, mini, post, dechire, routeSvg, zpos, LG, cadenas, piece$ } = D;
+const { I, RC, robot, grimpeur, TROUPE, mini, post, dechire, routeSvg, zpos, LG, cadenas, eclair } = D;
 const EO = 'cubic-bezier(.16,1,.3,1)', CHUTE = 'cubic-bezier(.5,0,.85,.45)';
 const mq = matchMedia('(prefers-reduced-motion: reduce)');
 let calme = mq.matches, W = null, hote = null, vue = 'prog';
@@ -29,7 +29,7 @@ async function seq(f) {
 const cache = () => { if (document.hidden) return true; const e = document.elementFromPoint(innerWidth / 2, innerHeight / 2); return !!e && e !== document.body && e !== document.documentElement && !hote.contains(e) && !e.closest('.screen'); };
 const libre = async d => { while (cache()) await d(250); };
 /* Particules : une toile posee sur la page, retiree quand il n'y a plus rien a dessiner. */
-const P = []; let raf = 0;
+const P = [], ECLAIR = new Path2D('M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z'); let raf = 0;
 const pos = el => { const p = W.getBoundingClientRect(), r = el.getBoundingClientRect(); return { x: r.left - p.left + r.width / 2, y: r.top - p.top + r.height / 2, l: r.left - p.left, t: r.top - p.top, w: r.width, h: r.height }; };
 const COUL = ['#d23a4f', '#f7c948', '#2b5fb8', '#2f8a4e', '#fffdf4', '#e5823a'], al = (a, b) => a + Math.random() * (b - a);
 function gicle(type, x, y, n, o = {}) {
@@ -48,7 +48,7 @@ function go() {
     cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, cv.width, cv.height); cx.translate(o.left, o.top);
     for (let i = P.length - 1; i >= 0; i--) {
       const p = P[i]; p.t += dt; if (p.t < 0) continue; const k = p.t / p.d; if (k >= 1) { P.splice(i, 1); if (p.k === 'lib') arrive(); continue; }
-      if (p.k === 'lib') { const e = k * k * (3 - 2 * k), x = (1 - e) * (1 - e) * p.x0 + 2 * (1 - e) * e * p.mx + e * e * p.tx, y = (1 - e) * (1 - e) * p.y0 + 2 * (1 - e) * e * p.my + e * e * p.ty; cx.save(); cx.translate(x, y); cx.scale(Math.cos(p.t * 13) * .85 + .15 * Math.sign(Math.cos(p.t * 13)), 1); cx.fillStyle = '#f7c948'; cx.strokeStyle = '#8a5a10'; cx.lineWidth = 1.8; cx.beginPath(); cx.arc(0, 0, 7, 0, 7); cx.fill(); cx.stroke(); cx.restore(); continue; }
+      if (p.k === 'lib') { const e = k * k * (3 - 2 * k), x = (1 - e) * (1 - e) * p.x0 + 2 * (1 - e) * e * p.mx + e * e * p.tx, y = (1 - e) * (1 - e) * p.y0 + 2 * (1 - e) * e * p.my + e * e * p.ty; cx.save(); cx.translate(x, y); cx.rotate(Math.sin(p.t * 11) * .45); cx.translate(-12, -12); cx.fillStyle = '#ffd84a'; cx.strokeStyle = '#1d2433'; cx.lineWidth = 1.8; cx.lineJoin = 'round'; cx.fill(ECLAIR); cx.stroke(ECLAIR); cx.restore(); continue; }
       p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt; cx.save(); cx.translate(p.x, p.y); cx.globalAlpha = k > .7 ? (1 - k) / .3 : 1; cx.fillStyle = p.c;
       if (p.k === 'conf') { cx.rotate(p.r); cx.scale(1, Math.cos(p.r * 1.7)); cx.fillRect(-p.s / 2, -p.s / 3, p.s, p.s * .66); }
       else if (p.k === 'fum') { cx.globalAlpha *= .5; cx.beginPath(); cx.arc(0, 0, p.s * (1 + k * 2), 0, 7); cx.fill(); }
@@ -335,7 +335,7 @@ function ouvre(haut) {
   stop(); if (vue !== 'prog' && !M.S[vue]) vue = M.S.saison && vue === 'saison' ? 'saison' : 'prog';
   PREP[vue]?.();
   if (vue === 'prog') W.innerHTML = '<div class="in"></div>';
-  else W.innerHTML = `<div class="hd"><button class="ret" data-a="retour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>${T('Événements', 'Events')}</button><span class="libs">${piece$}<b id="libs">${nb(aff)}</b> Libs</span></div><div class="deux"><section class="in"></section><aside class="aide">${V[vue].x()}</aside></div>`;
+  else W.innerHTML = `<div class="hd"><button class="ret" data-a="retour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>${T('Événements', 'Events')}</button><span class="libs">${eclair}<b id="libs">${nb(aff)}</b> Libs</span></div><div class="deux"><section class="in"></section><aside class="aide">${V[vue].x()}</aside></div>`;
   rendre(); if (!haut) return;
   if (vue !== 'prog') { scrollTo(0, 0); an($('.in'), [{ transform: 'perspective(1100px) rotateY(52deg)', opacity: .15 }, { transform: 'none', opacity: 1 }], 480, { easing: EO }); }
   ENTREE[vue]?.();

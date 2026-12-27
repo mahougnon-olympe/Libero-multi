@@ -2894,30 +2894,31 @@ html:not(.light) .chatbot-msg-bot .libe-lead { color: #b8bec9; }
 .arcade-tab:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 #screen-arcade .luffy-suggest-link { margin: 12px auto 0; display: block; }
 
-/* ══ Évents : le calendrier des week-ends (cahier de textes) ══ */
-.evcal { width: 100%; max-width: 560px; margin: 0 auto; }
-.evcal-ribbon { display: flex; gap: 8px; align-items: center; border: 1.5px dashed var(--text); border-radius: 10px; padding: 8px 12px; background: var(--card); font-size: .85rem; margin-bottom: 8px; }
+/* ══ Évents : la suite du calendrier. Meme liste que le programme (evenements.css, .jour et .ev) : date en rouge, carte dessous. ══ */
+.evcal { width: 100%; max-width: 760px; margin: 0 auto; }
+.evcal-ribbon { display: flex; gap: 8px; align-items: center; border: 1.5px dashed var(--text); border-radius: 10px; padding: 8px 12px; background: var(--card); font-size: .85rem; margin-top: 24px; }
 .evcal-ribbon [data-ic] { width: 22px; height: 22px; flex: none; color: var(--accent); }
-.evcal-wk { display: grid; grid-template-columns: 64px 1fr; gap: 10px; padding: 12px 0; border-bottom: 1.5px dashed var(--border); position: relative; }
-.evcal-date { font: 700 1.45rem/1 var(--font-hand); color: var(--margin, #e0435a); text-align: right; padding-top: 4px; }
-.evcal-date small { display: block; font: 800 .75rem var(--font-body); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
-.evcal-evs { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.evcal-ev { display: flex; gap: 10px; align-items: flex-start; text-align: left; width: 100%; border: 1.5px solid var(--text); border-radius: 10px; background: var(--card); color: var(--text); padding: 9px 11px; cursor: pointer; font: inherit; min-height: 44px; transition: transform .15s, box-shadow .15s; }
+.evcal-wk { position: relative; margin-top: 20px; }
+/* Juste sous le programme : meme ecart entre deux dates que dans le programme (18 px de marge basse + 20 px d'ecart de l'ecran). */
+#evt-box:not([hidden]) + .evcal > .evcal-wk:first-child { margin-top: -18px; }
+.evcal-date { font: 700 25px/1 var(--font-hand); color: var(--red); text-align: left; margin: 0 0 12px; }
+.evcal-evs { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.evcal-ev { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px; align-items: center; text-align: left; width: 100%; border: 1.5px solid var(--text); border-radius: 10px; background: var(--card); color: var(--text); padding: 10px 12px; cursor: pointer; font: inherit; min-height: 72px; transition: box-shadow .15s; }
 .evcal-ev:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-.evcal-ev.open, .evcal-wk.live .evcal-ev { box-shadow: 3px 3px 0 var(--text); }
-.evcal-ic { width: 24px; height: 24px; flex: none; margin-top: 1px; color: var(--accent); }
+.evcal-ev:hover, .evcal-ev.open, .evcal-wk.live .evcal-ev { box-shadow: 3px 3px 0 var(--text); }
+.evcal-ic { width: 34px; height: 34px; justify-self: center; color: var(--accent); }
 .evcal-tx { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.evcal-tx b { font-size: .92rem; line-height: 1.2; }
+.evcal-tx b { font-size: 1rem; line-height: 1.2; }
 .evcal-day { font: 800 .75rem var(--font-body); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
-.evcal-more { display: none; font-size: .8rem; color: var(--muted); line-height: 1.4; margin-top: 4px; }
-.evcal-more em { display: block; font-style: normal; font-weight: 800; color: var(--text); margin-top: 4px; }
-.evcal-ev.open .evcal-more { display: block; animation: evOpen .25s ease both; }
+.evcal-more { font-size: 13.5px; color: var(--muted); line-height: 1.4; }
+.evcal-more em { display: none; font-style: normal; font-weight: 800; color: var(--text); margin-top: 4px; }
+.evcal-ev.open .evcal-more em { display: block; animation: evOpen .25s ease both; }
 @keyframes evOpen { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 .evcal-ev.c5 { background: color-mix(in srgb, var(--hl, #fbef7a) 45%, var(--card)); }
-.evcal-stamp { position: absolute; right: 0; top: 4px; font: 800 .75rem var(--font-body); letter-spacing: .06em; text-transform: uppercase; color: var(--margin, #e0435a); border: 2px solid currentColor; border-radius: 4px; padding: 2px 6px; transform: rotate(6deg); background: var(--bg, #fbfaf6); z-index: 1; }
-.evcal-wk.live .evcal-evs { padding-top: 18px; }
+.evcal-stamp { position: absolute; right: 0; top: -2px; font: 800 .75rem var(--font-body); letter-spacing: .06em; text-transform: uppercase; color: var(--red); border: 2px solid currentColor; border-radius: 4px; padding: 2px 6px; transform: rotate(6deg); background: var(--bg, #fbfaf6); z-index: 1; }
 .evcal-note, .evcal-empty { text-align: center; font: 600 1.05rem var(--font-hand); color: var(--muted); margin: 14px 0 0; }
-@media (prefers-reduced-motion: reduce) { .evcal-ev.open .evcal-more { animation: none; } }
+@media (max-width: 380px) { .evcal-ev { gap: 9px; padding: 9px; } }
+@media (prefers-reduced-motion: reduce) { .evcal-ev.open .evcal-more em { animation: none; } }
 .arcade-lb-title { margin: 0; padding: 2px 4px 0; font: 800 .9rem var(--font-body); color: var(--accent); }
 /* Arcade sur ordinateur : les jeux cote a cote. */
 .arcade-games { width: 100%; display: flex; flex-direction: column; align-items: center; }
